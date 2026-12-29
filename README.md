@@ -1,17 +1,52 @@
-# flight_tracker
+# Flight Tracker
 
-A new Flutter project.
+An offline-first, cross-platform Flutter flight tracker (**iOS, Android, and Web**) inspired by Flighty's airport departure-board visual language.
+
+> **Multi-user & Privacy First:** The app launches clean with zero bundled personal data. Flights are loaded only at runtime via manual entry, notes/JSON/SQLite dump import, linked feed import, or upcoming Google Drive `appDataFolder` sync. Generic sample flights are strictly opt-in via Demo Mode.
+
+## Highlights
+
+- **15-State Smart Flight Engine:** Context-aware departure-board cards that automatically adapt across Pre-Flight, Airport & Boarding, Airborne, Post-Flight, and Disruption phases with tabular numerals (`FontFeature.tabularFigures()`) and Green/Amber/Red severity pills.
+- **Interactive Great-Circle Map & Dead-Reckoning Telemetry:** Spherical Haversine / SLERP route arcs and offline in-flight position/ETA interpolation rendered on keyless Esri World Dark Gray Canvas tiles (`flutter_map`).
+- **Adaptive Cross-Platform Layout:** Full-bleed map behind a draggable bottom sheet on mobile; 380px fixed dashboard sidebar paired with an interactive map canvas on desktop and web.
+- **Offline-First Local Persistence (Drift):** Native SQLite on mobile/desktop and SQLite WASM (`sqlite3.wasm` + IndexedDB/OPFS) on web, storing flights, airports, soft-delete tombstones, LWW vector timestamps, and lightweight UI state atomically.
+- **Portable Import & Export:** Supports freeform flight notes, canonical JSON (`flighty_backup_v1.json`), SQLite text dumps (`.sql`), binary SQLite databases (`.sqlite` / `.db`), and linked Google Docs feeds.
+
+## Tech Stack
+
+- **Framework:** Flutter (iOS, Android, Web)
+- **State Management:** Riverpod (`flutter_riverpod`)
+- **Local Database:** Drift (`drift`, `drift_flutter`, `sqlite3`, Web WASM worker)
+- **Map:** `flutter_map` + `latlong2` (Esri World Dark Gray Canvas)
+- **Cloud Sync (Phase 3):** `google_sign_in`, `googleapis` (`drive.appdata`), `flutter_secure_storage`
 
 ## Getting Started
 
-This project is a starting point for a Flutter application.
+```bash
+# Install dependencies
+flutter pub get
 
-A few resources to get you started if this is your first Flutter project:
+# Run unit & widget tests
+flutter test
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+# Run locally on Web
+flutter run -d web-server --web-port 8080
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+# Or run on a connected Android / iOS device
+flutter run
+```
+
+## Roadmap & Design Docs
+
+See the full architecture, 15-state UX matrix, and persistence specification in:
+- [docs/flighty_app_blueprint.md](docs/flighty_app_blueprint.md)
+- [docs/persistence_design_doc.md](docs/persistence_design_doc.md)
+
+### Milestone Status
+
+- **Phase 1 — Core Models & Offline DB (M1–M3):** Done
+- **Phase 2 — Flighty UI & 15-State Smart Engine (M4–M6):** Done
+- **Local Persistence & SQLite Dump Import/Export:** Done
+- **Phase 3 — Auth & Google Drive `appDataFolder` Sync (M7–M9):** Up Next
+- **Phase 4 — Platform Polish (Live Activities, Android Notifications, Passport Logbook, M10–M12):** Planned
+- **Phase 5 — Online Flight Enrichment & Aviation Weather (M13–M14):** Planned
