@@ -1,0 +1,395 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+import 'package:uuid/uuid.dart';
+
+import '../../domain/models/models.dart';
+import 'database/app_database.dart';
+
+/// Lightweight UI preferences persisted inside Drift's `sync_metadata` table
+/// (Option 1 "All DB" — zero extra plugins, atomic with flights/airports).
+class PersistedUiState {
+  const PersistedUiState({
+    this.filterName,
+    this.selectedFlightId,
+    this.dateRangeStartUtc,
+    this.dateRangeEndUtc,
+    this.dateSliceLabel,
+    this.linkedFeedUrl,
+    this.linkedFeedTitle,
+  });
+
+  final String? filterName;
+  final String? selectedFlightId;
+  final DateTime? dateRangeStartUtc;
+  final DateTime? dateRangeEndUtc;
+  final String? dateSliceLabel;
+  final String? linkedFeedUrl;
+  final String? linkedFeedTitle;
+}
+
+/// Offline-first local repository translating between Drift SQLite/IndexedDB
+/// rows and immutable domain [Flight] / [Airport] entities.
+class FlightLocalRepository {
+  FlightLocalRepository(
+    this._db, {
+    Uuid? uuid,
+    DateTime Function()? clock,
+  })  : _uuid = uuid ?? const Uuid(),
+        _clock = clock ?? (() => DateTime.now().toUtc());
+
+  static const String _deviceIdMetaKey = 'device_id';
+  static const String _lastSyncedAtMetaKey = 'last_synced_at_utc';
+  static const String _uiFilterKey = 'ui_filter';
+  static const String _uiSelectedFlightIdKey = 'ui_selected_flight_id';
+  static const String _uiDateStartKey = 'ui_date_slice_start_utc';
+  static const String _uiDateEndKey = 'ui_date_slice_end_utc';
+  static const String _uiDateLabelKey = 'ui_date_slice_label';
+  static const String _linkedFeedUrlKey = 'linked_feed_url';
+  static const String _linkedFeedTitleKey = 'linked_feed_title';
+
+  final AppDatabase _db;
+  final Uuid _uuid;
+  final DateTime Function() _clock;
+
+  // ---------------------------------------------------------------------------
+  // Device & Sync Metadata
+  // ---------------------------------------------------------------------------
+
+  /// Returns a stable per-install device identifier used in [VectorTimestamp].
+  Future<String> getOrCreateDeviceId() async {
+    final existing = await _db.getSyncMetadataValue(_deviceIdMetaKey);
+    if (existing != null && existing.isNotEmpty) {
+      return existing;
+    }
+    final generated = _uuid.v4();
+    await _db.setSyncMetadataValue(
+      _deviceIdMetaKey,
+      generated,
+      updatedAtUtc: _clock(),
+    );
+    return generated;
+  }
+
+  Future<DateTime?> getLastSyncedAt() async {
+    final raw = await _db.getSyncMetadataValue(_lastSyncedAtMetaKey);
+    if (raw == null || raw.isEmpty) return null;
+    return DateTime.tryParse(raw)?.toUtc();
+  }
+
+  Future<void> setLastSyncedAt(DateTime timestampUtc) {
+    return _db.setSyncMetadataValue(
+      _lastSyncedAtMetaKey,
+      timestampUtc.toUtc().toIso8601String(),
+      updatedAtUtc: _clock(),
+    );
+  }
+
+  /// Loads lightweight UI preferences from the `sync_metadata` table.
+  Future<PersistedUiState> loadUiState() async {
+    Future<String?> readNonEmpty(String key) async {
+      final v = await _db.getSyncMetadataValue(key);
+      return (v == null || v.isEmpty) ? null : v;
+    }
+
+    final startRaw = await readNonEmpty(_uiDateStartKey);
+    final endRaw = await readNonEmpty(_uiDateEndKey);
+
+    return PersistedUiState(
+      filterName: await readNonEmpty(_uiFilterKey),
+      selectedFlightId: await readNonEmpty(_uiSelectedFlightIdKey),
+      dateRangeStartUtc:
+          startRaw == null ? null : DateTime.tryParse(startRaw)?.toUtc(),
+      dateRangeEndUtc:
+          endRaw == null ? null : DateTime.tryParse(endRaw)?.toUtc(),
+      dateSliceLabel: await readNonEmpty(_uiDateLabelKey),
+      linkedFeedUrl: await readNonEmpty(_linkedFeedUrlKey),
+      linkedFeedTitle: await readNonEmpty(_linkedFeedTitleKey),
+    );
+  }
+
+  /// Persists lightweight UI state atomically into `sync_metadata`.
+  Future<void> saveUiState(PersistedUiState uiState) {
+    final now = _clock();
+    return _db.transaction(() async {
+      await _db.setSyncMetadataValue(
+        _uiFilterKey,
+        uiState.filterName ?? '',
+        updatedAtUtc: now,
+      );
+      await _db.setSyncMetadataValue(
+        _uiSelectedFlightIdKey,
+        uiState.selectedFlightId ?? '',
+        updatedAtUtc: now,
+      );
+      await _db.setSyncMetadataValue(
+        _uiDateStartKey,
+        uiState.dateRangeStartUtc?.toUtc().toIso8601String() ?? '',
+        updatedAtUtc: now,
+      );
+      await _db.setSyncMetadataValue(
+        _uiDateEndKey,
+        uiState.dateRangeEndUtc?.toUtc().toIso8601String() ?? '',
+        updatedAtUtc: now,
+      );
+      await _db.setSyncMetadataValue(
+        _uiDateLabelKey,
+        uiState.dateSliceLabel ?? '',
+        updatedAtUtc: now,
+      );
+      await _db.setSyncMetadataValue(
+        _linkedFeedUrlKey,
+        uiState.linkedFeedUrl ?? '',
+        updatedAtUtc: now,
+      );
+      await _db.setSyncMetadataValue(
+        _linkedFeedTitleKey,
+        uiState.linkedFeedTitle ?? '',
+        updatedAtUtc: now,
+      );
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Airports
+  // ---------------------------------------------------------------------------
+
+  Future<void> upsertAirport(Airport airport) {
+    return _db.upsertAirportRow(_airportToCompanion(airport));
+  }
+
+  Future<Airport?> getAirportByIata(String iataCode) async {
+    final row = await _db.getAirportRowByIata(iataCode);
+    return row == null ? null : _rowToAirport(row);
+  }
+
+  Stream<List<Airport>> watchAllAirports() {
+    return _db
+        .watchAllAirportRows()
+        .map((rows) => rows.map(_rowToAirport).toList(growable: false));
+  }
+
+  // ---------------------------------------------------------------------------
+  // Flights (Offline-First CRUD & Reactive Streams)
+  // ---------------------------------------------------------------------------
+
+  /// Inserts or updates a [flight] atomically alongside its origin and
+  /// destination airports so foreign-key invariants are always satisfied.
+  Future<void> upsertFlight(Flight flight) {
+    return _db.transaction(() async {
+      await _db.upsertAirportRow(_airportToCompanion(flight.origin));
+      await _db.upsertAirportRow(_airportToCompanion(flight.destination));
+      await _db.upsertFlightRow(_flightToCompanion(flight));
+    });
+  }
+
+  /// Inserts or updates a batch of flights in a single database transaction.
+  Future<void> upsertFlights(Iterable<Flight> flights) {
+    return _db.transaction(() async {
+      for (final flight in flights) {
+        await _db.upsertAirportRow(_airportToCompanion(flight.origin));
+        await _db.upsertAirportRow(_airportToCompanion(flight.destination));
+        await _db.upsertFlightRow(_flightToCompanion(flight));
+      }
+    });
+  }
+
+  Future<Flight?> getFlightById(String id) async {
+    final row = await _db.getFlightRowById(id);
+    return row == null ? null : _rowToFlight(row);
+  }
+
+  Stream<Flight?> watchFlightById(String id) {
+    return _db
+        .watchFlightRowById(id)
+        .map((row) => row == null ? null : _rowToFlight(row));
+  }
+
+  /// Watches upcoming and in-progress flights (non-deleted, non-archived).
+  Stream<List<Flight>> watchActiveFlights() {
+    return _db
+        .watchActiveFlightRows()
+        .map((rows) => rows.map(_rowToFlight).toList(growable: false));
+  }
+
+  /// Watches completed flights logged to the Passport (non-deleted, archived).
+  Stream<List<Flight>> watchArchivedFlights() {
+    return _db
+        .watchArchivedFlightRows()
+        .map((rows) => rows.map(_rowToFlight).toList(growable: false));
+  }
+
+  /// Marks a flight as archived (logged to Passport) and increments its LWW
+  /// vector timestamp.
+  Future<Flight?> archiveFlight(String id) async {
+    final existing = await getFlightById(id);
+    if (existing == null) return null;
+
+    final now = _clock();
+    final deviceId = await getOrCreateDeviceId();
+    final updated = existing.copyWith(
+      isArchived: true,
+      updatedAt: now,
+      syncVersion: existing.syncVersion.increment(
+        deviceId: deviceId,
+        atUtc: now,
+      ),
+    );
+    await upsertFlight(updated);
+    return updated;
+  }
+
+  /// Soft-deletes a flight by writing a tombstone (`isDeleted: true`) with an
+  /// incremented [VectorTimestamp] so the deletion propagates during Drive sync.
+  Future<Flight?> softDeleteFlight(String id) async {
+    final existing = await getFlightById(id);
+    if (existing == null) return null;
+
+    final now = _clock();
+    final deviceId = await getOrCreateDeviceId();
+    final tombstoned = existing.copyWith(
+      isDeleted: true,
+      updatedAt: now,
+      syncVersion: existing.syncVersion.increment(
+        deviceId: deviceId,
+        atUtc: now,
+      ),
+    );
+    await upsertFlight(tombstoned);
+    return tombstoned;
+  }
+
+  /// Returns all non-deleted flights ordered newest-first for fast startup hydration.
+  Future<List<Flight>> getAllNonDeletedFlights() async {
+    final rows = await _db.getAllFlightRowsForSync();
+    final flights = rows
+        .where((r) => !r.isDeleted)
+        .map(_rowToFlight)
+        .toList();
+    flights.sort(
+      (a, b) => b.schedule.scheduledDeparture
+          .compareTo(a.schedule.scheduledDeparture),
+    );
+    return flights;
+  }
+
+  /// Replaces all stored flights atomically inside a single transaction.
+  Future<void> replaceAllFlights(Iterable<Flight> flights) {
+    return _db.transaction(() async {
+      await _db.delete(_db.flightsTable).go();
+      for (final flight in flights) {
+        await _db.upsertAirportRow(_airportToCompanion(flight.origin));
+        await _db.upsertAirportRow(_airportToCompanion(flight.destination));
+        await _db.upsertFlightRow(_flightToCompanion(flight));
+      }
+    });
+  }
+
+  /// Removes all local flights (used by explicit "Clear All Flights").
+  Future<void> clearAllFlights() {
+    return _db.transaction(() async {
+      await _db.delete(_db.flightsTable).go();
+    });
+  }
+
+  /// Returns all flights including tombstones for full Google Drive backup.
+  Future<List<Flight>> getAllFlightsForSync() async {
+    final rows = await _db.getAllFlightRowsForSync();
+    return rows.map(_rowToFlight).toList(growable: false);
+  }
+
+  /// Merges [remoteFlights] into local storage using deterministic
+  /// Last-Write-Wins (LWW) comparison on [Flight.syncVersion].
+  ///
+  /// Returns the number of local records inserted or updated.
+  Future<int> mergeRemoteFlights(Iterable<Flight> remoteFlights) async {
+    var appliedCount = 0;
+    await _db.transaction(() async {
+      for (final remote in remoteFlights) {
+        final localRow = await _db.getFlightRowById(remote.id);
+        if (localRow == null) {
+          await _db.upsertAirportRow(_airportToCompanion(remote.origin));
+          await _db.upsertAirportRow(_airportToCompanion(remote.destination));
+          await _db.upsertFlightRow(_flightToCompanion(remote));
+          appliedCount++;
+          continue;
+        }
+
+        final local = _rowToFlight(localRow);
+        if (remote.syncVersion.isNewerThan(local.syncVersion)) {
+          await _db.upsertAirportRow(_airportToCompanion(remote.origin));
+          await _db.upsertAirportRow(_airportToCompanion(remote.destination));
+          await _db.upsertFlightRow(_flightToCompanion(remote));
+          appliedCount++;
+        }
+      }
+    });
+    return appliedCount;
+  }
+
+  /// Cumulative logged miles across all archived, non-deleted Passport flights.
+  Future<double> getTotalLoggedMiles() => _db.getTotalLoggedMiles();
+
+  // ---------------------------------------------------------------------------
+  // Mapping Helpers
+  // ---------------------------------------------------------------------------
+
+  AirportsTableCompanion _airportToCompanion(Airport airport) {
+    return AirportsTableCompanion(
+      iataCode: Value<String>(airport.iataCode.toUpperCase()),
+      icaoCode: Value<String?>(airport.icaoCode?.toUpperCase()),
+      name: Value<String>(airport.name),
+      city: Value<String>(airport.city),
+      countryCode: Value<String>(airport.countryCode.toUpperCase()),
+      latitude: Value<double>(airport.latitude),
+      longitude: Value<double>(airport.longitude),
+      timezoneId: Value<String>(airport.timezoneId),
+      utcOffsetMinutes: Value<int?>(airport.utcOffsetMinutes),
+    );
+  }
+
+  Airport _rowToAirport(AirportRow row) {
+    return Airport(
+      iataCode: row.iataCode,
+      icaoCode: row.icaoCode,
+      name: row.name,
+      city: row.city,
+      countryCode: row.countryCode,
+      latitude: row.latitude,
+      longitude: row.longitude,
+      timezoneId: row.timezoneId,
+      utcOffsetMinutes: row.utcOffsetMinutes,
+    );
+  }
+
+  FlightsTableCompanion _flightToCompanion(Flight flight) {
+    return FlightsTableCompanion(
+      id: Value<String>(flight.id),
+      airlineCode: Value<String>(flight.airlineCode.toUpperCase()),
+      flightNumber: Value<String>(flight.flightNumber),
+      originIata: Value<String>(flight.origin.iataCode.toUpperCase()),
+      destinationIata: Value<String>(flight.destination.iataCode.toUpperCase()),
+      scheduledDepartureUtc:
+          Value<DateTime>(flight.schedule.scheduledDeparture.toUtc()),
+      scheduledArrivalUtc:
+          Value<DateTime>(flight.schedule.scheduledArrival.toUtc()),
+      phase: Value<String>(flight.status.phase.name),
+      severity: Value<String>(flight.status.severity.name),
+      distanceMiles: Value<double?>(flight.distanceMiles),
+      isArchived: Value<bool>(flight.isArchived),
+      isDeleted: Value<bool>(flight.isDeleted),
+      createdAtUtc: Value<DateTime>(flight.createdAt.toUtc()),
+      updatedAtUtc: Value<DateTime>(flight.updatedAt.toUtc()),
+      syncModifiedAtUtc:
+          Value<DateTime>(flight.syncVersion.modifiedAtUtc.toUtc()),
+      syncDeviceId: Value<String>(flight.syncVersion.deviceId),
+      syncRevision: Value<int>(flight.syncVersion.revision),
+      payloadJson: Value<String>(jsonEncode(flight.toJson())),
+    );
+  }
+
+  Flight _rowToFlight(FlightRow row) {
+    final decoded = jsonDecode(row.payloadJson) as Map<String, dynamic>;
+    return Flight.fromJson(decoded);
+  }
+}

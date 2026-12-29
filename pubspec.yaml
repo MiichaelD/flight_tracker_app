@@ -1,0 +1,54 @@
+name: flight_tracker
+description: "Cross-platform Flighty-inspired flight tracker with a 15-state UX engine, offline-first Drift database, and Google Drive appDataFolder sync."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.0-113.1.beta
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  # State Management
+  flutter_riverpod: ^2.6.1
+
+  # Offline-First Local Database (SQLite on Mobile, IndexedDB WASM on Web)
+  drift: ^2.36.0
+  drift_flutter: ^0.3.1
+  sqlite3: ^3.9.3
+  path: ^1.9.1
+  path_provider: ^2.1.5
+
+  # Auth & Google Drive appDataFolder Sync (Phase 3)
+  google_sign_in: ^7.2.0
+  googleapis: ^19.0.0
+  flutter_secure_storage: ^11.2.0
+  http: ^1.7.0
+
+  # Interactive Cross-Platform Map & Coordinates
+  flutter_map: ^8.1.1
+  latlong2: ^0.9.1
+
+  # Formatting & Utilities
+  archive: ^4.0.7
+  intl: ^0.20.2
+  uuid: ^4.5.1
+  file_picker: ^13.6.3
+  xml: ^7.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0
+
+  # Code Generation for Drift (Phase 1 M2)
+  drift_dev: ^2.36.0
+  build_runner: ^2.15.1
+
+flutter:
+  uses-material-design: true
