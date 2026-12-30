@@ -2,6 +2,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/l10n/locale_controller.dart';
 import '../../../app/theme/flighty_theme.dart';
 import '../../../core/utils/flight_file_decoder.dart';
 import '../../../core/utils/flight_notes_importer.dart';
@@ -346,9 +347,9 @@ class _ImportFlightsSheetState extends ConsumerState<ImportFlightsSheet>
               ),
             ),
             const SizedBox(height: 14),
-            const Text(
-              'Load Your Flight Data',
-              style: TextStyle(
+            Text(
+              context.l10n.importTitle,
+              style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
                 color: FlightyColors.textPrimary,
@@ -373,10 +374,10 @@ class _ImportFlightsSheetState extends ConsumerState<ImportFlightsSheet>
                 labelColor: FlightyColors.accent,
                 unselectedLabelColor: FlightyColors.textSecondary,
                 labelStyle: FlightyTextStyles.monoPill.copyWith(fontSize: 11),
-                tabs: const <Tab>[
-                  Tab(text: 'Drive / File'),
-                  Tab(text: 'Docs / Keep URL'),
-                  Tab(text: 'Paste'),
+                tabs: <Tab>[
+                  Tab(text: context.l10n.importTabFile),
+                  Tab(text: context.l10n.importTabUrl),
+                  Tab(text: context.l10n.importTabPaste),
                 ],
               ),
             ),

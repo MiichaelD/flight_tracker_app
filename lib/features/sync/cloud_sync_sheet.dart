@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../app/l10n/locale_controller.dart';
 import '../../app/theme/flighty_theme.dart';
 import '../../domain/models/sync_models.dart';
+import '../../l10n/app_localizations.dart';
 import '../flights/state/flights_controller.dart';
 import 'sync_controller.dart';
 
@@ -45,13 +47,14 @@ class _CloudSyncSheetState extends ConsumerState<CloudSyncSheet> {
     } else {
       await notifier.disableDriveSync(signOut: false);
       if (!mounted) return;
-      _showSnack('Google Drive sync disabled. Local flights kept on device.');
+      _showSnack(context.l10n.cloudSyncDisabledSnack);
     }
   }
 
   Future<void> _onSyncNow() async {
-    final outcome =
-        await ref.read(syncControllerProvider.notifier).syncNow(interactive: true);
+    final outcome = await ref
+        .read(syncControllerProvider.notifier)
+        .syncNow(interactive: true);
     if (!mounted) return;
     _showSnack(outcome.message);
   }
@@ -61,10 +64,11 @@ class _CloudSyncSheetState extends ConsumerState<CloudSyncSheet> {
         .read(syncControllerProvider.notifier)
         .disableDriveSync(signOut: true);
     if (!mounted) return;
-    _showSnack('Signed out of Google Drive and disabled sync.');
+    _showSnack(context.l10n.cloudSyncSignedOutSnack);
   }
 
   Future<void> _onClearCloudBackup() async {
+    final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (BuildContext dialogContext) {
@@ -74,17 +78,18 @@ class _CloudSyncSheetState extends ConsumerState<CloudSyncSheet> {
             borderRadius: BorderRadius.circular(20),
             side: const BorderSide(color: FlightyColors.border),
           ),
-          title: const Text('Clear Google Drive Backup?'),
-          content: const Text(
-            'This permanently deletes flighty_backup_v1.json from your hidden '
-            'Google Drive appDataFolder and disables Drive sync.\n\n'
-            'Your local flights on this device will NOT be deleted.',
-            style: TextStyle(color: FlightyColors.textSecondary, height: 1.4),
+          title: Text(l10n.cloudSyncClearDialogTitle),
+          content: Text(
+            l10n.cloudSyncClearDialogBody,
+            style: const TextStyle(
+              color: FlightyColors.textSecondary,
+              height: 1.4,
+            ),
           ),
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Cancel'),
+              child: Text(l10n.actionCancel),
             ),
             FilledButton(
               style: FilledButton.styleFrom(
@@ -92,7 +97,7 @@ class _CloudSyncSheetState extends ConsumerState<CloudSyncSheet> {
                 foregroundColor: FlightyColors.textPrimary,
               ),
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('Delete Cloud Backup'),
+              child: Text(l10n.cloudSyncClearDialogConfirm),
             ),
           ],
         );
@@ -114,8 +119,8 @@ class _CloudSyncSheetState extends ConsumerState<CloudSyncSheet> {
     if (!mounted) return;
     _showSnack(
       _clientIdController.text.trim().isEmpty
-          ? 'Cleared saved Web OAuth Client ID.'
-          : 'Saved Web OAuth Client ID.',
+          ? context.l10n.cloudSyncClientIdCleared
+          : context.l10n.cloudSyncClientIdSaved,
     );
   }
 
@@ -127,6 +132,7 @@ class _CloudSyncSheetState extends ConsumerState<CloudSyncSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final sync = ref.watch(syncControllerProvider);
     final dashboard = ref.watch(flightsControllerProvider);
 
@@ -139,10 +145,10 @@ class _CloudSyncSheetState extends ConsumerState<CloudSyncSheet> {
       _clientIdSyncedFromState = true;
     }
 
-    final statusVisual = _statusVisual(sync);
+    final statusVisual = _statusVisual(l10n, sync);
     final lastSyncedLabel = sync.status.lastSyncedAt == null
-        ? 'Never'
-        : DateFormat('MMM d, y · HH:mm')
+        ? l10n.cloudSyncNever
+        : DateFormat('MMM d, y · HH:mm', l10n.localeName)
             .format(sync.status.lastSyncedAt!.toLocal());
 
     return SafeArea(
@@ -179,21 +185,21 @@ class _CloudSyncSheetState extends ConsumerState<CloudSyncSheet> {
                     size: 22,
                   ),
                   const SizedBox(width: 10),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
-                          'Google Drive Sync',
-                          style: TextStyle(
+                          l10n.cloudSyncTitle,
+                          style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
                             color: FlightyColors.textPrimary,
                           ),
                         ),
                         Text(
-                          'Private appDataFolder · Opt-in backup',
-                          style: TextStyle(
+                          l10n.cloudSyncSubtitle,
+                          style: const TextStyle(
                             fontSize: 12,
                             color: FlightyColors.textSecondary,
                           ),
@@ -237,17 +243,16 @@ class _CloudSyncSheetState extends ConsumerState<CloudSyncSheet> {
                       value: sync.isEnabled,
                       onChanged: sync.isBusy ? null : _onToggleEnabled,
                       activeThumbColor: FlightyColors.green,
-                      title: const Text(
-                        'Enable Google Drive Sync',
-                        style: TextStyle(
+                      title: Text(
+                        l10n.cloudSyncEnableTitle,
+                        style: const TextStyle(
                           fontWeight: FontWeight.w700,
                           color: FlightyColors.textPrimary,
                         ),
                       ),
-                      subtitle: const Text(
-                        'Off by default. Syncs your flights via Drive\'s hidden '
-                        'appDataFolder without accessing your regular Drive files.',
-                        style: TextStyle(
+                      subtitle: Text(
+                        l10n.cloudSyncEnableSubtitle,
+                        style: const TextStyle(
                           fontSize: 12,
                           color: FlightyColors.textSecondary,
                         ),
@@ -263,18 +268,17 @@ class _CloudSyncSheetState extends ConsumerState<CloudSyncSheet> {
                                 .read(syncControllerProvider.notifier)
                                 .setAutoSyncOnChange(value),
                         activeThumbColor: FlightyColors.accent,
-                        title: const Text(
-                          'Auto-Sync Local Changes',
-                          style: TextStyle(
+                        title: Text(
+                          l10n.cloudSyncAutoTitle,
+                          style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                             color: FlightyColors.textPrimary,
                           ),
                         ),
-                        subtitle: const Text(
-                          'Automatically merge & back up after adding, editing, '
-                          'importing, or deleting flights.',
-                          style: TextStyle(
+                        subtitle: Text(
+                          l10n.cloudSyncAutoSubtitle,
+                          style: const TextStyle(
                             fontSize: 12,
                             color: FlightyColors.textSecondary,
                           ),
@@ -298,18 +302,18 @@ class _CloudSyncSheetState extends ConsumerState<CloudSyncSheet> {
                       color: FlightyColors.amber.withValues(alpha: 0.4),
                     ),
                   ),
-                  child: const Row(
+                  child: Row(
                     children: <Widget>[
-                      Icon(
+                      const Icon(
                         Icons.info_outline_rounded,
                         color: FlightyColors.amber,
                         size: 18,
                       ),
-                      SizedBox(width: 8),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Demo Mode is active. Sample flights are never uploaded to Google Drive.',
-                          style: TextStyle(
+                          l10n.cloudSyncDemoWarning,
+                          style: const TextStyle(
                             fontSize: 12,
                             color: FlightyColors.amber,
                           ),
@@ -331,22 +335,22 @@ class _CloudSyncSheetState extends ConsumerState<CloudSyncSheet> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     _InfoRow(
-                      label: 'ACCOUNT',
+                      label: l10n.cloudSyncAccountLabel,
                       value: sync.signedInEmail ??
                           (sync.isAuthenticated
-                              ? 'Connected'
-                              : 'Not signed in'),
+                              ? l10n.cloudSyncConnected
+                              : l10n.cloudSyncNotSignedIn),
                     ),
                     const SizedBox(height: 8),
                     _InfoRow(
-                      label: 'LAST SYNCED',
+                      label: l10n.cloudSyncLastSyncedLabel,
                       value: lastSyncedLabel,
                     ),
                     const SizedBox(height: 8),
                     _InfoRow(
-                      label: 'LOCAL FLIGHTS',
+                      label: l10n.cloudSyncLocalFlightsLabel,
                       value: dashboard.isDemoData
-                          ? 'Demo Mode (paused)'
+                          ? l10n.cloudSyncDemoPaused
                           : '${dashboard.flights.length}',
                     ),
                     if (sync.lastMessage != null &&
@@ -386,7 +390,9 @@ class _CloudSyncSheetState extends ConsumerState<CloudSyncSheet> {
                         ),
                       )
                     : const Icon(Icons.sync_rounded, size: 18),
-                label: Text(sync.isBusy ? 'Syncing…' : 'Sync Now'),
+                label: Text(
+                  sync.isBusy ? l10n.cloudSyncSyncing : l10n.cloudSyncSyncNow,
+                ),
                 style: FilledButton.styleFrom(
                   backgroundColor: FlightyColors.accent,
                   foregroundColor: FlightyColors.canvas,
@@ -406,7 +412,7 @@ class _CloudSyncSheetState extends ConsumerState<CloudSyncSheet> {
                           ? null
                           : _onSignOutAndDisable,
                       icon: const Icon(Icons.logout_rounded, size: 16),
-                      label: const Text('Sign Out'),
+                      label: Text(l10n.cloudSyncSignOut),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: FlightyColors.textSecondary,
                         side: const BorderSide(color: FlightyColors.border),
@@ -419,7 +425,7 @@ class _CloudSyncSheetState extends ConsumerState<CloudSyncSheet> {
                     child: OutlinedButton.icon(
                       onPressed: sync.isBusy ? null : _onClearCloudBackup,
                       icon: const Icon(Icons.delete_outline_rounded, size: 16),
-                      label: const Text('Clear Cloud Backup'),
+                      label: Text(l10n.cloudSyncClearBackup),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: FlightyColors.red,
                         side: BorderSide(
@@ -449,13 +455,15 @@ class _CloudSyncSheetState extends ConsumerState<CloudSyncSheet> {
                         color: FlightyColors.textMuted,
                       ),
                       const SizedBox(width: 4),
-                      Text(
-                        kIsWeb
-                            ? 'Web OAuth Client ID (required for browser sign-in)'
-                            : 'Advanced: Web OAuth Client ID',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: FlightyColors.textMuted,
+                      Expanded(
+                        child: Text(
+                          kIsWeb
+                              ? l10n.cloudSyncAdvancedWeb
+                              : l10n.cloudSyncAdvancedOther,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: FlightyColors.textMuted,
+                          ),
                         ),
                       ),
                     ],
@@ -470,9 +478,9 @@ class _CloudSyncSheetState extends ConsumerState<CloudSyncSheet> {
                       child: TextField(
                         controller: _clientIdController,
                         style: const TextStyle(fontSize: 13),
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           isDense: true,
-                          labelText: 'Google OAuth Web Client ID',
+                          labelText: l10n.cloudSyncClientIdLabel,
                           hintText: 'xxxx.apps.googleusercontent.com',
                         ),
                       ),
@@ -480,7 +488,7 @@ class _CloudSyncSheetState extends ConsumerState<CloudSyncSheet> {
                     const SizedBox(width: 8),
                     FilledButton.tonal(
                       onPressed: sync.isBusy ? null : _saveWebClientId,
-                      child: const Text('Save'),
+                      child: Text(l10n.actionSave),
                     ),
                   ],
                 ),
@@ -488,10 +496,9 @@ class _CloudSyncSheetState extends ConsumerState<CloudSyncSheet> {
               ],
 
               const SizedBox(height: 6),
-              const Text(
-                'You can also inspect hidden app data size or delete it anytime '
-                'at drive.google.com → Settings → Manage apps.',
-                style: TextStyle(
+              Text(
+                l10n.cloudSyncFooterHint,
+                style: const TextStyle(
                   fontSize: 11,
                   color: FlightyColors.textMuted,
                   height: 1.35,
@@ -504,54 +511,54 @@ class _CloudSyncSheetState extends ConsumerState<CloudSyncSheet> {
     );
   }
 
-  _StatusVisual _statusVisual(CloudSyncState sync) {
+  _StatusVisual _statusVisual(AppLocalizations l10n, CloudSyncState sync) {
     if (!sync.isEnabled) {
-      return const _StatusVisual(
-        label: 'DISABLED',
+      return _StatusVisual(
+        label: l10n.cloudSyncStatusDisabled,
         foreground: FlightyColors.textSecondary,
         background: FlightyColors.surfaceElevated,
       );
     }
     switch (sync.status.state) {
       case SyncState.authenticating:
-        return const _StatusVisual(
-          label: 'SIGNING IN',
+        return _StatusVisual(
+          label: l10n.cloudSyncStatusSigningIn,
           foreground: FlightyColors.accent,
           background: FlightyColors.accentContainer,
         );
       case SyncState.syncing:
-        return const _StatusVisual(
-          label: 'SYNCING',
+        return _StatusVisual(
+          label: l10n.cloudSyncStatusSyncing,
           foreground: FlightyColors.accent,
           background: FlightyColors.accentContainer,
         );
       case SyncState.synced:
-        return const _StatusVisual(
-          label: 'SYNCED',
+        return _StatusVisual(
+          label: l10n.cloudSyncStatusSynced,
           foreground: FlightyColors.green,
           background: FlightyColors.greenContainer,
         );
       case SyncState.offline:
-        return const _StatusVisual(
-          label: 'OFFLINE',
+        return _StatusVisual(
+          label: l10n.cloudSyncStatusOffline,
           foreground: FlightyColors.amber,
           background: FlightyColors.amberContainer,
         );
       case SyncState.conflict:
-        return const _StatusVisual(
-          label: 'CONFLICT',
+        return _StatusVisual(
+          label: l10n.cloudSyncStatusConflict,
           foreground: FlightyColors.amber,
           background: FlightyColors.amberContainer,
         );
       case SyncState.error:
-        return const _StatusVisual(
-          label: 'ERROR',
+        return _StatusVisual(
+          label: l10n.cloudSyncStatusError,
           foreground: FlightyColors.red,
           background: FlightyColors.redContainer,
         );
       case SyncState.idle:
-        return const _StatusVisual(
-          label: 'ENABLED',
+        return _StatusVisual(
+          label: l10n.cloudSyncStatusEnabled,
           foreground: FlightyColors.green,
           background: FlightyColors.greenContainer,
         );

@@ -1,0 +1,452 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Spanish Castilian (`es`).
+class AppLocalizationsEs extends AppLocalizations {
+  AppLocalizationsEs([String locale = 'es']) : super(locale);
+
+  @override
+  String get appTitle => 'Rastreador de Vuelos';
+
+  @override
+  String get language => 'Idioma';
+
+  @override
+  String get languageSystem => 'Predeterminado del sistema';
+
+  @override
+  String get languageSystemSubtitle =>
+      'Usar el idioma del dispositivo o navegador';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageSpanish => 'Español';
+
+  @override
+  String languageUpdated(String language) {
+    return 'Idioma cambiado a $language.';
+  }
+
+  @override
+  String get tooltipCloudSyncOff =>
+      'Sincronización con Google Drive (desactivada)';
+
+  @override
+  String tooltipCloudSyncStatus(String status) {
+    return 'Sincronización con Google Drive ($status)';
+  }
+
+  @override
+  String get tooltipRefreshFeed => 'Actualizar Google Doc vinculado';
+
+  @override
+  String get tooltipToggleMap => 'Mostrar / Ocultar mapa';
+
+  @override
+  String get tooltipImport => 'Importar notas o JSON';
+
+  @override
+  String get tooltipAddFlight => 'Agregar vuelo';
+
+  @override
+  String get tooltipLanguage => 'Cambiar idioma';
+
+  @override
+  String get tooltipDataOptions => 'Opciones de datos';
+
+  @override
+  String get tooltipFlightDetailsEdit => 'Detalles y edición del vuelo';
+
+  @override
+  String get tooltipFocusSelectedRoute => 'Centrar ruta seleccionada';
+
+  @override
+  String get tooltipShowAllRoutes => 'Mostrar todas las rutas';
+
+  @override
+  String get menuCloudSync => 'Sincronización con Google Drive…';
+
+  @override
+  String get menuLanguage => 'Idioma…';
+
+  @override
+  String get menuExportJson => 'Copiar respaldo JSON';
+
+  @override
+  String get menuExportSql => 'Copiar volcado SQLite (.sql)';
+
+  @override
+  String get menuLoadDemo => 'Cargar demo de ejemplo';
+
+  @override
+  String get menuClearAll => 'Borrar todos los vuelos';
+
+  @override
+  String get snackFlightUpdated => 'Vuelo actualizado.';
+
+  @override
+  String get snackFlightDeleted => 'Vuelo eliminado.';
+
+  @override
+  String snackImportedFlights(int count, int miles) {
+    return 'Se importaron $count vuelos ($miles mi).';
+  }
+
+  @override
+  String snackSyncedGoogleDoc(int count) {
+    return 'Se sincronizaron $count vuelos desde Google Doc.';
+  }
+
+  @override
+  String snackSyncFailed(String error) {
+    return 'Error de sincronización: $error';
+  }
+
+  @override
+  String get snackCopiedJson =>
+      'flighty_backup_v1.json copiado al portapapeles.';
+
+  @override
+  String get snackCopiedSql => 'Volcado SQLite (.sql) copiado al portapapeles.';
+
+  @override
+  String get emptyEyebrow => 'TABLERO DE SALIDAS LISTO';
+
+  @override
+  String get emptyTitle => 'Carga tus vuelos';
+
+  @override
+  String get emptyBody =>
+      'Esta app no incluye datos personales. Pega tus notas de vuelos o un respaldo JSON para llenar tu tablero de salidas y tu mapa global de gran círculo.';
+
+  @override
+  String get emptyCtaImport => 'Importar desde Google Docs / Notas';
+
+  @override
+  String get emptyCtaAdd => 'Agregar un vuelo manualmente';
+
+  @override
+  String get emptyCtaDemo => 'Probar vuelos de demo (Vista de 15 estados)';
+
+  @override
+  String get demoBannerText =>
+      'Vuelos de demo cargados. Importa tus propias notas o JSON cuando quieras.';
+
+  @override
+  String get demoBannerImport => 'Importar';
+
+  @override
+  String get noFlightsInDateRange => 'No hay vuelos en este rango de fechas.';
+
+  @override
+  String get resetToAllTime => 'Ver todo el historial';
+
+  @override
+  String get filterAll => 'Todos';
+
+  @override
+  String get filterUpcoming => 'Próximos';
+
+  @override
+  String get filterLogbook => 'Bitácora';
+
+  @override
+  String flightsShownCount(int count) {
+    return '$count MOSTRADOS';
+  }
+
+  @override
+  String get noFlightsInFilterView => 'No hay vuelos en esta vista.';
+
+  @override
+  String get dateSliceTitle => 'FILTRO DE FECHAS';
+
+  @override
+  String get dateSliceAllTimeUpper => 'TODO';
+
+  @override
+  String get dateSliceAllTime => 'Todo';
+
+  @override
+  String dateSliceYtd(int year) {
+    return '$year YTD';
+  }
+
+  @override
+  String get dateSliceLast12M => 'Últimos 12M';
+
+  @override
+  String get dateSliceCustom => 'Rango...';
+
+  @override
+  String get dateSliceCustomActive => 'Rango ✓';
+
+  @override
+  String get dateSliceReset => 'RESTABLECER';
+
+  @override
+  String get dateSlicePickerHelp => 'FILTRAR VUELOS POR RANGO DE FECHAS';
+
+  @override
+  String get dateSlicePickerSave => 'APLICAR';
+
+  @override
+  String dateSliceFrom(String date) {
+    return 'DESDE $date';
+  }
+
+  @override
+  String dateSliceTo(String date) {
+    return 'HASTA $date';
+  }
+
+  @override
+  String get mapReadyHud => 'MAPA DE GRAN CÍRCULO LISTO';
+
+  @override
+  String get mapEmptyPrompt =>
+      'IMPORTA NOTAS, AGREGA UN VUELO O CARGA EL MODO DEMO';
+
+  @override
+  String mapStatsHud(int flights, int airports, String miles) {
+    return '$flights VUELOS · $airports AEROPUERTOS · $miles MI';
+  }
+
+  @override
+  String get simulatorTitle => 'MOTOR INTELIGENTE DE 15 ESTADOS';
+
+  @override
+  String get simulatorLiveAuto => 'AUTO EN VIVO';
+
+  @override
+  String get simulatorSimulating => 'SIMULANDO';
+
+  @override
+  String get simulatorAuto => 'Auto';
+
+  @override
+  String get phaseFarOut => 'Anticipado (>24h)';
+
+  @override
+  String get phaseCheckInOpen => 'Ventana de Check-In';
+
+  @override
+  String get phaseHeadToAirport => 'Rumbo al aeropuerto';
+
+  @override
+  String get phaseInboundTracking => 'Avión entrante';
+
+  @override
+  String get phaseAtGate => 'En puerta';
+
+  @override
+  String get phaseBoardingActive => 'Abordaje activo';
+
+  @override
+  String get phaseTaxiingDeparture => 'Rodaje y despegue';
+
+  @override
+  String get phaseAirborneClimb => 'Ascenso en vuelo';
+
+  @override
+  String get phaseInFlightCruising => 'En crucero';
+
+  @override
+  String get phaseDescentApproach => 'Descenso y aprox.';
+
+  @override
+  String get phaseLandedTaxiToGate => 'Aterrizado y rodaje';
+
+  @override
+  String get phaseConnectionAssistant => 'Asistente de conexión';
+
+  @override
+  String get phaseBaggageClaim => 'Reclamo de equipaje';
+
+  @override
+  String get phaseTripCompleted => 'Viaje completado';
+
+  @override
+  String get phaseDisrupted => 'Retraso / Cancelación';
+
+  @override
+  String get addFlightTitle => 'Agregar viaje / vuelo';
+
+  @override
+  String get addFlightInferFromNumber => 'Inferir por #';
+
+  @override
+  String get addFlightAirlineOpt => 'Aerolínea (opc.)';
+
+  @override
+  String get addFlightNumberOpt => 'Vuelo # (opc.)';
+
+  @override
+  String get addFlightOriginIata => 'IATA origen';
+
+  @override
+  String get addFlightDestIata => 'IATA destino';
+
+  @override
+  String get addFlightDateTimeHeader => 'FECHA Y HORA OPCIONAL (UTC)';
+
+  @override
+  String get addFlightTimeOptional => 'Hora: Opcional';
+
+  @override
+  String get addFlightSave => 'Guardar vuelo';
+
+  @override
+  String get deleteFlightTitle => '¿Eliminar vuelo?';
+
+  @override
+  String deleteFlightPrompt(String route, String date) {
+    return '¿Quitar $route ($date) de tu lista?';
+  }
+
+  @override
+  String get actionCancel => 'Cancelar';
+
+  @override
+  String get actionDelete => 'Eliminar';
+
+  @override
+  String get actionSave => 'Guardar';
+
+  @override
+  String get importTitle => 'Cargar datos de vuelos';
+
+  @override
+  String get importTabFile => 'Drive / Archivo';
+
+  @override
+  String get importTabUrl => 'URL Docs / Keep';
+
+  @override
+  String get importTabPaste => 'Pegar';
+
+  @override
+  String get cloudSyncTitle => 'Sincronización con Google Drive';
+
+  @override
+  String get cloudSyncSubtitle => 'appDataFolder privado · Respaldo opcional';
+
+  @override
+  String get cloudSyncEnableTitle => 'Activar sincronización con Google Drive';
+
+  @override
+  String get cloudSyncEnableSubtitle =>
+      'Desactivada por defecto. Sincroniza tus vuelos en la carpeta oculta appDataFolder sin acceder a tus archivos normales de Drive.';
+
+  @override
+  String get cloudSyncAutoTitle =>
+      'Sincronizar cambios locales automáticamente';
+
+  @override
+  String get cloudSyncAutoSubtitle =>
+      'Combina y respalda automáticamente al agregar, editar, importar o eliminar vuelos.';
+
+  @override
+  String get cloudSyncDemoWarning =>
+      'El modo demo está activo. Los vuelos de ejemplo nunca se suben a Google Drive.';
+
+  @override
+  String get cloudSyncAccountLabel => 'CUENTA';
+
+  @override
+  String get cloudSyncLastSyncedLabel => 'ÚLTIMA SINCRONIZACIÓN';
+
+  @override
+  String get cloudSyncLocalFlightsLabel => 'VUELOS LOCALES';
+
+  @override
+  String get cloudSyncConnected => 'Conectada';
+
+  @override
+  String get cloudSyncNotSignedIn => 'Sin iniciar sesión';
+
+  @override
+  String get cloudSyncNever => 'Nunca';
+
+  @override
+  String get cloudSyncDemoPaused => 'Modo demo (en pausa)';
+
+  @override
+  String get cloudSyncSyncNow => 'Sincronizar ahora';
+
+  @override
+  String get cloudSyncSyncing => 'Sincronizando…';
+
+  @override
+  String get cloudSyncSignOut => 'Cerrar sesión';
+
+  @override
+  String get cloudSyncClearBackup => 'Borrar respaldo en la nube';
+
+  @override
+  String get cloudSyncClearDialogTitle => '¿Borrar respaldo de Google Drive?';
+
+  @override
+  String get cloudSyncClearDialogBody =>
+      'Esto elimina permanentemente flighty_backup_v1.json de tu carpeta oculta appDataFolder en Google Drive y desactiva la sincronización.\n\nTus vuelos locales en este dispositivo NO se eliminarán.';
+
+  @override
+  String get cloudSyncClearDialogConfirm => 'Eliminar respaldo';
+
+  @override
+  String get cloudSyncAdvancedWeb =>
+      'ID de cliente OAuth Web (requerido en navegador)';
+
+  @override
+  String get cloudSyncAdvancedOther => 'Avanzado: ID de cliente OAuth Web';
+
+  @override
+  String get cloudSyncClientIdLabel => 'ID de cliente OAuth Web de Google';
+
+  @override
+  String get cloudSyncFooterHint =>
+      'También puedes consultar el tamaño de los datos ocultos o borrarlos en cualquier momento en drive.google.com → Configuración → Administrar aplicaciones.';
+
+  @override
+  String get cloudSyncDisabledSnack =>
+      'Sincronización con Google Drive desactivada. Los vuelos locales siguen en este dispositivo.';
+
+  @override
+  String get cloudSyncSignedOutSnack =>
+      'Se cerró la sesión de Google Drive y se desactivó la sincronización.';
+
+  @override
+  String get cloudSyncClientIdCleared => 'ID de cliente OAuth Web borrado.';
+
+  @override
+  String get cloudSyncClientIdSaved => 'ID de cliente OAuth Web guardado.';
+
+  @override
+  String get cloudSyncStatusDisabled => 'DESACTIVADA';
+
+  @override
+  String get cloudSyncStatusSigningIn => 'INICIANDO SESIÓN';
+
+  @override
+  String get cloudSyncStatusSyncing => 'SINCRONIZANDO';
+
+  @override
+  String get cloudSyncStatusSynced => 'SINCRONIZADA';
+
+  @override
+  String get cloudSyncStatusOffline => 'SIN CONEXIÓN';
+
+  @override
+  String get cloudSyncStatusConflict => 'CONFLICTO';
+
+  @override
+  String get cloudSyncStatusError => 'ERROR';
+
+  @override
+  String get cloudSyncStatusEnabled => 'ACTIVADA';
+}

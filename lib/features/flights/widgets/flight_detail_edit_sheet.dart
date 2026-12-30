@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../app/l10n/locale_controller.dart';
 import '../../../app/theme/flighty_theme.dart';
 import '../../../core/data/airport_directory.dart';
 import '../../../core/math/geo_point.dart';
@@ -228,19 +229,23 @@ class _FlightDetailEditSheetState extends ConsumerState<FlightDetailEditSheet> {
   }
 
   Future<void> _confirmDelete() async {
+    final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (BuildContext dialogContext) {
         return AlertDialog(
           backgroundColor: FlightyColors.surface,
-          title: const Text('Delete Flight?'),
+          title: Text(l10n.deleteFlightTitle),
           content: Text(
-            'Remove ${widget.flight.routeLabel} (${DateFormat('MMM yyyy').format(_departureUtc)}) from your list?',
+            l10n.deleteFlightPrompt(
+              widget.flight.routeLabel,
+              DateFormat('MMM yyyy', l10n.localeName).format(_departureUtc),
+            ),
           ),
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Cancel'),
+              child: Text(l10n.actionCancel),
             ),
             FilledButton(
               style: FilledButton.styleFrom(
@@ -248,7 +253,7 @@ class _FlightDetailEditSheetState extends ConsumerState<FlightDetailEditSheet> {
                 foregroundColor: Colors.white,
               ),
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('Delete'),
+              child: Text(l10n.actionDelete),
             ),
           ],
         );

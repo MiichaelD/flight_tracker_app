@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../app/l10n/locale_controller.dart';
 import '../../app/theme/flighty_theme.dart';
 import '../../core/math/geo_point.dart';
 import '../../core/math/great_circle_engine.dart';
@@ -445,9 +446,9 @@ class _GreatCircleMapCanvasState extends State<GreatCircleMapCanvas> {
                                 FlightyColors.foregroundFor(selected.severity),
                           )
                         else
-                          const _HudPill(
+                          _HudPill(
                             icon: Icons.radar_rounded,
-                            label: 'GREAT-CIRCLE MAP READY',
+                            label: context.l10n.mapReadyHud,
                             accentColor: FlightyColors.accent,
                           ),
                         if (isAirborne && telemetry != null)
@@ -461,7 +462,7 @@ class _GreatCircleMapCanvasState extends State<GreatCircleMapCanvas> {
                           _HudPill(
                             icon: Icons.flight_rounded,
                             label:
-                                '${widget.dateSliceLabel != null ? '${widget.dateSliceLabel!.toUpperCase()} · ' : ''}${widget.allFlights.length} FLIGHTS · ${widget.uniqueAirportCount} AIRPORTS · ${_formatMiles(widget.totalMiles)} MI',
+                                '${widget.dateSliceLabel != null ? '${widget.dateSliceLabel!.toUpperCase()} · ' : ''}${context.l10n.mapStatsHud(widget.allFlights.length, widget.uniqueAirportCount, _formatMiles(widget.totalMiles))}',
                             accentColor: FlightyColors.accent,
                           ),
                       ],
@@ -473,13 +474,13 @@ class _GreatCircleMapCanvasState extends State<GreatCircleMapCanvas> {
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
                         _MapControlButton(
-                          tooltip: 'Focus Selected Route',
+                          tooltip: context.l10n.tooltipFocusSelectedRoute,
                           icon: Icons.center_focus_strong_rounded,
                           onTap: _fitSelectedFlight,
                         ),
                         const SizedBox(height: 6),
                         _MapControlButton(
-                          tooltip: 'Show All Routes',
+                          tooltip: context.l10n.tooltipShowAllRoutes,
                           icon: Icons.zoom_out_map_rounded,
                           onTap: _fitAllFlights,
                         ),
@@ -505,8 +506,8 @@ class _GreatCircleMapCanvasState extends State<GreatCircleMapCanvas> {
                     borderRadius: BorderRadius.circular(999),
                     border: Border.all(color: FlightyColors.border),
                   ),
-                  child: const Text(
-                    'IMPORT NOTES, ADD A FLIGHT, OR LOAD DEMO MODE',
+                  child: Text(
+                    context.l10n.mapEmptyPrompt,
                     style: FlightyTextStyles.monoCaption,
                     textAlign: TextAlign.center,
                   ),

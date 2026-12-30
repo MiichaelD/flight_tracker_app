@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/l10n/locale_controller.dart';
 import '../../../app/theme/flighty_theme.dart';
 import '../../../domain/models/operational_status.dart';
 
@@ -17,18 +18,21 @@ class PhaseSimulatorBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Row(
           children: <Widget>[
-            const Text(
-              '15-STATE SMART ENGINE',
+            Text(
+              l10n.simulatorTitle,
               style: FlightyTextStyles.monoCaption,
             ),
             const Spacer(),
             Text(
-              selectedPhase == null ? 'LIVE AUTO' : 'SIMULATING',
+              selectedPhase == null
+                  ? l10n.simulatorLiveAuto
+                  : l10n.simulatorSimulating,
               style: FlightyTextStyles.monoCaption.copyWith(
                 color: selectedPhase == null
                     ? FlightyColors.green
@@ -44,7 +48,7 @@ class PhaseSimulatorBar extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             children: <Widget>[
               _PhaseChip(
-                label: 'Auto',
+                label: l10n.simulatorAuto,
                 selected: selectedPhase == null,
                 accentColor: FlightyColors.accent,
                 onTap: () => onPhaseSelected(null),
@@ -52,7 +56,8 @@ class PhaseSimulatorBar extends StatelessWidget {
               const SizedBox(width: 6),
               for (final phase in FlightPhase.values) ...<Widget>[
                 _PhaseChip(
-                  label: '${phase.phaseNumber}. ${phase.displayName}',
+                  label:
+                      '${phase.phaseNumber}. ${localizedPhaseName(l10n, phase)}',
                   selected: selectedPhase == phase,
                   accentColor:
                       FlightyColors.foregroundFor(phase.defaultSeverity),

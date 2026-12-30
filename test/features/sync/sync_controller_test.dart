@@ -12,6 +12,7 @@ import 'package:flight_tracker/domain/repositories/storage_provider.dart';
 import 'package:flight_tracker/features/flights/state/flights_controller.dart';
 import 'package:flight_tracker/features/sync/cloud_sync_sheet.dart';
 import 'package:flight_tracker/features/sync/sync_controller.dart';
+import 'package:flight_tracker/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -421,6 +422,8 @@ PTY - SFO 2026 Dec
         ],
         child: MaterialApp(
           theme: FlightyTheme.dark(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: const Scaffold(body: CloudSyncSheet()),
         ),
       ),

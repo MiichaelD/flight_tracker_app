@@ -1,0 +1,447 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Flight Tracker';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get languageSystem => 'System Default';
+
+  @override
+  String get languageSystemSubtitle => 'Follow your device or browser language';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageSpanish => 'Español';
+
+  @override
+  String languageUpdated(String language) {
+    return 'Language set to $language.';
+  }
+
+  @override
+  String get tooltipCloudSyncOff => 'Google Drive Sync (off)';
+
+  @override
+  String tooltipCloudSyncStatus(String status) {
+    return 'Google Drive Sync ($status)';
+  }
+
+  @override
+  String get tooltipRefreshFeed => 'Refresh Linked Google Doc';
+
+  @override
+  String get tooltipToggleMap => 'Show / Hide Map';
+
+  @override
+  String get tooltipImport => 'Import Notes or JSON';
+
+  @override
+  String get tooltipAddFlight => 'Add Flight';
+
+  @override
+  String get tooltipLanguage => 'Change Language';
+
+  @override
+  String get tooltipDataOptions => 'Data Options';
+
+  @override
+  String get tooltipFlightDetailsEdit => 'Flight Details & Edit';
+
+  @override
+  String get tooltipFocusSelectedRoute => 'Focus Selected Route';
+
+  @override
+  String get tooltipShowAllRoutes => 'Show All Routes';
+
+  @override
+  String get menuCloudSync => 'Google Drive Sync…';
+
+  @override
+  String get menuLanguage => 'Language…';
+
+  @override
+  String get menuExportJson => 'Copy JSON Backup';
+
+  @override
+  String get menuExportSql => 'Copy SQLite Dump (.sql)';
+
+  @override
+  String get menuLoadDemo => 'Load Sample Demo';
+
+  @override
+  String get menuClearAll => 'Clear All Flights';
+
+  @override
+  String get snackFlightUpdated => 'Flight updated.';
+
+  @override
+  String get snackFlightDeleted => 'Flight deleted.';
+
+  @override
+  String snackImportedFlights(int count, int miles) {
+    return 'Imported $count flights ($miles mi).';
+  }
+
+  @override
+  String snackSyncedGoogleDoc(int count) {
+    return 'Synced $count flights from Google Doc.';
+  }
+
+  @override
+  String snackSyncFailed(String error) {
+    return 'Sync failed: $error';
+  }
+
+  @override
+  String get snackCopiedJson => 'Copied flighty_backup_v1.json to clipboard.';
+
+  @override
+  String get snackCopiedSql => 'Copied SQLite .sql dump to clipboard.';
+
+  @override
+  String get emptyEyebrow => 'DEPARTURE BOARD READY';
+
+  @override
+  String get emptyTitle => 'Load Your Flights';
+
+  @override
+  String get emptyBody =>
+      'No personal data is bundled in this app. Paste your flight notes or JSON backup to populate your departure board and global great-circle map.';
+
+  @override
+  String get emptyCtaImport => 'Import from Google Docs / Notes';
+
+  @override
+  String get emptyCtaAdd => 'Add a Flight Manually';
+
+  @override
+  String get emptyCtaDemo => 'Try Sample Demo Flights (15-State Preview)';
+
+  @override
+  String get demoBannerText =>
+      'Demo flights loaded. Import your own notes or JSON anytime.';
+
+  @override
+  String get demoBannerImport => 'Import';
+
+  @override
+  String get noFlightsInDateRange => 'No flights in this date range.';
+
+  @override
+  String get resetToAllTime => 'Reset to All Time';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterUpcoming => 'Upcoming';
+
+  @override
+  String get filterLogbook => 'Logbook';
+
+  @override
+  String flightsShownCount(int count) {
+    return '$count SHOWN';
+  }
+
+  @override
+  String get noFlightsInFilterView => 'No flights in this filter view.';
+
+  @override
+  String get dateSliceTitle => 'DATE SLICE';
+
+  @override
+  String get dateSliceAllTimeUpper => 'ALL TIME';
+
+  @override
+  String get dateSliceAllTime => 'All Time';
+
+  @override
+  String dateSliceYtd(int year) {
+    return '$year YTD';
+  }
+
+  @override
+  String get dateSliceLast12M => 'Last 12M';
+
+  @override
+  String get dateSliceCustom => 'Custom...';
+
+  @override
+  String get dateSliceCustomActive => 'Custom ✓';
+
+  @override
+  String get dateSliceReset => 'RESET';
+
+  @override
+  String get dateSlicePickerHelp => 'SLICE FLIGHTS BY DATE RANGE';
+
+  @override
+  String get dateSlicePickerSave => 'APPLY';
+
+  @override
+  String dateSliceFrom(String date) {
+    return 'FROM $date';
+  }
+
+  @override
+  String dateSliceTo(String date) {
+    return 'TO $date';
+  }
+
+  @override
+  String get mapReadyHud => 'GREAT-CIRCLE MAP READY';
+
+  @override
+  String get mapEmptyPrompt => 'IMPORT NOTES, ADD A FLIGHT, OR LOAD DEMO MODE';
+
+  @override
+  String mapStatsHud(int flights, int airports, String miles) {
+    return '$flights FLIGHTS · $airports AIRPORTS · $miles MI';
+  }
+
+  @override
+  String get simulatorTitle => '15-STATE SMART ENGINE';
+
+  @override
+  String get simulatorLiveAuto => 'LIVE AUTO';
+
+  @override
+  String get simulatorSimulating => 'SIMULATING';
+
+  @override
+  String get simulatorAuto => 'Auto';
+
+  @override
+  String get phaseFarOut => 'Far Out (>24h)';
+
+  @override
+  String get phaseCheckInOpen => 'Check-In Window';
+
+  @override
+  String get phaseHeadToAirport => 'Head to Airport';
+
+  @override
+  String get phaseInboundTracking => 'Inbound Tracking';
+
+  @override
+  String get phaseAtGate => 'At Gate';
+
+  @override
+  String get phaseBoardingActive => 'Boarding Active';
+
+  @override
+  String get phaseTaxiingDeparture => 'Taxiing & Departure';
+
+  @override
+  String get phaseAirborneClimb => 'Airborne Climb';
+
+  @override
+  String get phaseInFlightCruising => 'In-Flight Cruising';
+
+  @override
+  String get phaseDescentApproach => 'Descent & Approach';
+
+  @override
+  String get phaseLandedTaxiToGate => 'Landed & Taxi';
+
+  @override
+  String get phaseConnectionAssistant => 'Connection Assistant';
+
+  @override
+  String get phaseBaggageClaim => 'Baggage Claim';
+
+  @override
+  String get phaseTripCompleted => 'Trip Completed';
+
+  @override
+  String get phaseDisrupted => 'Delay / Cancellation';
+
+  @override
+  String get addFlightTitle => 'Add Trip / Flight';
+
+  @override
+  String get addFlightInferFromNumber => 'Infer from #';
+
+  @override
+  String get addFlightAirlineOpt => 'Airline (opt)';
+
+  @override
+  String get addFlightNumberOpt => 'Flight # (opt)';
+
+  @override
+  String get addFlightOriginIata => 'Origin IATA';
+
+  @override
+  String get addFlightDestIata => 'Dest IATA';
+
+  @override
+  String get addFlightDateTimeHeader => 'DATE & OPTIONAL TIME (UTC)';
+
+  @override
+  String get addFlightTimeOptional => 'Time: Optional';
+
+  @override
+  String get addFlightSave => 'Save Flight';
+
+  @override
+  String get deleteFlightTitle => 'Delete Flight?';
+
+  @override
+  String deleteFlightPrompt(String route, String date) {
+    return 'Remove $route ($date) from your list?';
+  }
+
+  @override
+  String get actionCancel => 'Cancel';
+
+  @override
+  String get actionDelete => 'Delete';
+
+  @override
+  String get actionSave => 'Save';
+
+  @override
+  String get importTitle => 'Load Your Flight Data';
+
+  @override
+  String get importTabFile => 'Drive / File';
+
+  @override
+  String get importTabUrl => 'Docs / Keep URL';
+
+  @override
+  String get importTabPaste => 'Paste';
+
+  @override
+  String get cloudSyncTitle => 'Google Drive Sync';
+
+  @override
+  String get cloudSyncSubtitle => 'Private appDataFolder · Opt-in backup';
+
+  @override
+  String get cloudSyncEnableTitle => 'Enable Google Drive Sync';
+
+  @override
+  String get cloudSyncEnableSubtitle =>
+      'Off by default. Syncs your flights via Drive\'s hidden appDataFolder without accessing your regular Drive files.';
+
+  @override
+  String get cloudSyncAutoTitle => 'Auto-Sync Local Changes';
+
+  @override
+  String get cloudSyncAutoSubtitle =>
+      'Automatically merge & back up after adding, editing, importing, or deleting flights.';
+
+  @override
+  String get cloudSyncDemoWarning =>
+      'Demo Mode is active. Sample flights are never uploaded to Google Drive.';
+
+  @override
+  String get cloudSyncAccountLabel => 'ACCOUNT';
+
+  @override
+  String get cloudSyncLastSyncedLabel => 'LAST SYNCED';
+
+  @override
+  String get cloudSyncLocalFlightsLabel => 'LOCAL FLIGHTS';
+
+  @override
+  String get cloudSyncConnected => 'Connected';
+
+  @override
+  String get cloudSyncNotSignedIn => 'Not signed in';
+
+  @override
+  String get cloudSyncNever => 'Never';
+
+  @override
+  String get cloudSyncDemoPaused => 'Demo Mode (paused)';
+
+  @override
+  String get cloudSyncSyncNow => 'Sync Now';
+
+  @override
+  String get cloudSyncSyncing => 'Syncing…';
+
+  @override
+  String get cloudSyncSignOut => 'Sign Out';
+
+  @override
+  String get cloudSyncClearBackup => 'Clear Cloud Backup';
+
+  @override
+  String get cloudSyncClearDialogTitle => 'Clear Google Drive Backup?';
+
+  @override
+  String get cloudSyncClearDialogBody =>
+      'This permanently deletes flighty_backup_v1.json from your hidden Google Drive appDataFolder and disables Drive sync.\n\nYour local flights on this device will NOT be deleted.';
+
+  @override
+  String get cloudSyncClearDialogConfirm => 'Delete Cloud Backup';
+
+  @override
+  String get cloudSyncAdvancedWeb =>
+      'Web OAuth Client ID (required for browser sign-in)';
+
+  @override
+  String get cloudSyncAdvancedOther => 'Advanced: Web OAuth Client ID';
+
+  @override
+  String get cloudSyncClientIdLabel => 'Google OAuth Web Client ID';
+
+  @override
+  String get cloudSyncFooterHint =>
+      'You can also inspect hidden app data size or delete it anytime at drive.google.com → Settings → Manage apps.';
+
+  @override
+  String get cloudSyncDisabledSnack =>
+      'Google Drive sync disabled. Local flights kept on device.';
+
+  @override
+  String get cloudSyncSignedOutSnack =>
+      'Signed out of Google Drive and disabled sync.';
+
+  @override
+  String get cloudSyncClientIdCleared => 'Cleared saved Web OAuth Client ID.';
+
+  @override
+  String get cloudSyncClientIdSaved => 'Saved Web OAuth Client ID.';
+
+  @override
+  String get cloudSyncStatusDisabled => 'DISABLED';
+
+  @override
+  String get cloudSyncStatusSigningIn => 'SIGNING IN';
+
+  @override
+  String get cloudSyncStatusSyncing => 'SYNCING';
+
+  @override
+  String get cloudSyncStatusSynced => 'SYNCED';
+
+  @override
+  String get cloudSyncStatusOffline => 'OFFLINE';
+
+  @override
+  String get cloudSyncStatusConflict => 'CONFLICT';
+
+  @override
+  String get cloudSyncStatusError => 'ERROR';
+
+  @override
+  String get cloudSyncStatusEnabled => 'ENABLED';
+}

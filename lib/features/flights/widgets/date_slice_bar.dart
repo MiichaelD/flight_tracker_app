@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../app/l10n/locale_controller.dart';
 import '../../../app/theme/flighty_theme.dart';
 import '../state/flights_controller.dart';
 
@@ -36,6 +37,7 @@ class DateSliceBar extends StatelessWidget {
         DateTime.utc(now.year, 1, 1);
     final initialEnd = dashboard.dateRangeEndUtc ?? now;
 
+    final l10n = context.l10n;
     final picked = await showDateRangePicker(
       context: context,
       firstDate: firstDate,
@@ -44,8 +46,8 @@ class DateSliceBar extends StatelessWidget {
         start: initialStart.isBefore(firstDate) ? firstDate : initialStart,
         end: initialEnd.isAfter(lastDate) ? lastDate : initialEnd,
       ),
-      helpText: 'SLICE FLIGHTS BY DATE RANGE',
-      saveText: 'APPLY',
+      helpText: l10n.dateSlicePickerHelp,
+      saveText: l10n.dateSlicePickerSave,
       builder: (BuildContext ctx, Widget? child) {
         return Theme(
           data: FlightyTheme.dark(),
@@ -61,24 +63,29 @@ class DateSliceBar extends StatelessWidget {
     );
   }
 
-  String _rangeSummaryLabel() {
-    if (!dashboard.hasDateFilter) return 'ALL TIME';
-    final fmt = DateFormat('MMM d, yyyy');
+  String _rangeSummaryLabel(BuildContext context) {
+    final l10n = context.l10n;
+    if (!dashboard.hasDateFilter) return l10n.dateSliceAllTimeUpper;
+    final fmt = DateFormat('MMM d, yyyy', l10n.localeName);
     final start = dashboard.dateRangeStartUtc;
     final end = dashboard.dateRangeEndUtc;
     if (start != null && end != null) {
       return '${fmt.format(start).toUpperCase()} → ${fmt.format(end).toUpperCase()}';
     }
-    if (start != null) return 'FROM ${fmt.format(start).toUpperCase()}';
-    return 'TO ${fmt.format(end!).toUpperCase()}';
+    if (start != null) {
+      return l10n.dateSliceFrom(fmt.format(start).toUpperCase());
+    }
+    return l10n.dateSliceTo(fmt.format(end!).toUpperCase());
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final currentYear = dashboard.nowUtc.toUtc().year;
-    final ytdLabel = '$currentYear YTD';
+    final ytdLabel = l10n.dateSliceYtd(currentYear);
     final activeLabel = dashboard.dateSliceLabel;
     final isCustomActive = dashboard.hasDateFilter &&
+        activeLabel != '$currentYear YTD' &&
         activeLabel != ytdLabel &&
         activeLabel != 'Last 12M' &&
         !dashboard.availableYears.any((y) => activeLabel == '$y');
@@ -94,14 +101,14 @@ class DateSliceBar extends StatelessWidget {
               color: FlightyColors.accent,
             ),
             const SizedBox(width: 5),
-            const Text(
-              'DATE SLICE',
+            Text(
+              l10n.dateSliceTitle,
               style: FlightyTextStyles.monoCaption,
             ),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                _rangeSummaryLabel(),
+                _rangeSummaryLabel(context),
                 style: FlightyTextStyles.monoCaption.copyWith(
                   color: dashboard.hasDateFilter
                       ? FlightyColors.accent
@@ -120,7 +127,7 @@ class DateSliceBar extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   child: Text(
-                    'RESET',
+                    l10n.dateSliceReset,
                     style: FlightyTextStyles.monoCaption.copyWith(
                       color: FlightyColors.amber,
                     ),
@@ -137,25 +144,28 @@ class DateSliceBar extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             children: <Widget>[
               _SliceChip(
-                label: 'All Time',
+                label: l10n.dateSliceAllTime,
                 selected: !dashboard.hasDateFilter,
                 onTap: onClear,
               ),
               const SizedBox(width: 6),
               _SliceChip(
                 label: ytdLabel,
-                selected: activeLabel == ytdLabel,
+                selected:
+                    activeLabel == '$currentYear YTD' || activeLabel == ytdLabel,
                 onTap: onSelectYtd,
               ),
               const SizedBox(width: 6),
               _SliceChip(
-                label: 'Last 12M',
+                label: l10n.dateSliceLast12M,
                 selected: activeLabel == 'Last 12M',
                 onTap: onSelectLast12Months,
               ),
               const SizedBox(width: 6),
               _SliceChip(
-                label: isCustomActive ? 'Custom ✓' : 'Custom...',
+                label: isCustomActive
+                    ? l10n.dateSliceCustomActive
+                    : l10n.dateSliceCustom,
                 selected: isCustomActive,
                 icon: Icons.calendar_month_rounded,
                 onTap: () => _openCustomRangePicker(context),

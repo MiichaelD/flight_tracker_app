@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../../../app/l10n/locale_controller.dart';
 import '../../../app/theme/flighty_theme.dart';
 import '../../../domain/models/models.dart';
 import '../engine/smart_state_engine.dart';
@@ -22,9 +23,10 @@ class FlightCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final flight = cardState.flight;
     final accentColor = FlightyColors.foregroundFor(cardState.severity);
-    final depDateLabel = DateFormat('MMM yyyy').format(
+    final depDateLabel = DateFormat('MMM yyyy', l10n.localeName).format(
       flight.schedule.scheduledDeparture.toUtc(),
     );
     final depTimeLabel = DateFormat('HH:mm').format(
@@ -79,7 +81,7 @@ class FlightCard extends StatelessWidget {
               if (onEditTap != null) ...<Widget>[
                 const SizedBox(width: 4),
                 IconButton(
-                  tooltip: 'Flight Details & Edit',
+                  tooltip: l10n.tooltipFlightDetailsEdit,
                   onPressed: onEditTap,
                   visualDensity: VisualDensity.compact,
                   padding: EdgeInsets.zero,

@@ -1,0 +1,941 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations? of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations);
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegates.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('es'),
+  ];
+
+  /// Application title shown in header and OS task switcher
+  ///
+  /// In en, this message translates to:
+  /// **'Flight Tracker'**
+  String get appTitle;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @languageSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System Default'**
+  String get languageSystem;
+
+  /// No description provided for @languageSystemSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow your device or browser language'**
+  String get languageSystemSubtitle;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// No description provided for @languageSpanish.
+  ///
+  /// In en, this message translates to:
+  /// **'Español'**
+  String get languageSpanish;
+
+  /// No description provided for @languageUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Language set to {language}.'**
+  String languageUpdated(String language);
+
+  /// No description provided for @tooltipCloudSyncOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive Sync (off)'**
+  String get tooltipCloudSyncOff;
+
+  /// No description provided for @tooltipCloudSyncStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive Sync ({status})'**
+  String tooltipCloudSyncStatus(String status);
+
+  /// No description provided for @tooltipRefreshFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh Linked Google Doc'**
+  String get tooltipRefreshFeed;
+
+  /// No description provided for @tooltipToggleMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Show / Hide Map'**
+  String get tooltipToggleMap;
+
+  /// No description provided for @tooltipImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import Notes or JSON'**
+  String get tooltipImport;
+
+  /// No description provided for @tooltipAddFlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Flight'**
+  String get tooltipAddFlight;
+
+  /// No description provided for @tooltipLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Language'**
+  String get tooltipLanguage;
+
+  /// No description provided for @tooltipDataOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Data Options'**
+  String get tooltipDataOptions;
+
+  /// No description provided for @tooltipFlightDetailsEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Flight Details & Edit'**
+  String get tooltipFlightDetailsEdit;
+
+  /// No description provided for @tooltipFocusSelectedRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus Selected Route'**
+  String get tooltipFocusSelectedRoute;
+
+  /// No description provided for @tooltipShowAllRoutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Show All Routes'**
+  String get tooltipShowAllRoutes;
+
+  /// No description provided for @menuCloudSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive Sync…'**
+  String get menuCloudSync;
+
+  /// No description provided for @menuLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language…'**
+  String get menuLanguage;
+
+  /// No description provided for @menuExportJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy JSON Backup'**
+  String get menuExportJson;
+
+  /// No description provided for @menuExportSql.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy SQLite Dump (.sql)'**
+  String get menuExportSql;
+
+  /// No description provided for @menuLoadDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Load Sample Demo'**
+  String get menuLoadDemo;
+
+  /// No description provided for @menuClearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear All Flights'**
+  String get menuClearAll;
+
+  /// No description provided for @snackFlightUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Flight updated.'**
+  String get snackFlightUpdated;
+
+  /// No description provided for @snackFlightDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Flight deleted.'**
+  String get snackFlightDeleted;
+
+  /// No description provided for @snackImportedFlights.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported {count} flights ({miles} mi).'**
+  String snackImportedFlights(int count, int miles);
+
+  /// No description provided for @snackSyncedGoogleDoc.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced {count} flights from Google Doc.'**
+  String snackSyncedGoogleDoc(int count);
+
+  /// No description provided for @snackSyncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync failed: {error}'**
+  String snackSyncFailed(String error);
+
+  /// No description provided for @snackCopiedJson.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied flighty_backup_v1.json to clipboard.'**
+  String get snackCopiedJson;
+
+  /// No description provided for @snackCopiedSql.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied SQLite .sql dump to clipboard.'**
+  String get snackCopiedSql;
+
+  /// No description provided for @emptyEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'DEPARTURE BOARD READY'**
+  String get emptyEyebrow;
+
+  /// No description provided for @emptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Load Your Flights'**
+  String get emptyTitle;
+
+  /// No description provided for @emptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'No personal data is bundled in this app. Paste your flight notes or JSON backup to populate your departure board and global great-circle map.'**
+  String get emptyBody;
+
+  /// No description provided for @emptyCtaImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from Google Docs / Notes'**
+  String get emptyCtaImport;
+
+  /// No description provided for @emptyCtaAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a Flight Manually'**
+  String get emptyCtaAdd;
+
+  /// No description provided for @emptyCtaDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Try Sample Demo Flights (15-State Preview)'**
+  String get emptyCtaDemo;
+
+  /// No description provided for @demoBannerText.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo flights loaded. Import your own notes or JSON anytime.'**
+  String get demoBannerText;
+
+  /// No description provided for @demoBannerImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get demoBannerImport;
+
+  /// No description provided for @noFlightsInDateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'No flights in this date range.'**
+  String get noFlightsInDateRange;
+
+  /// No description provided for @resetToAllTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to All Time'**
+  String get resetToAllTime;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// No description provided for @filterUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get filterUpcoming;
+
+  /// No description provided for @filterLogbook.
+  ///
+  /// In en, this message translates to:
+  /// **'Logbook'**
+  String get filterLogbook;
+
+  /// No description provided for @flightsShownCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} SHOWN'**
+  String flightsShownCount(int count);
+
+  /// No description provided for @noFlightsInFilterView.
+  ///
+  /// In en, this message translates to:
+  /// **'No flights in this filter view.'**
+  String get noFlightsInFilterView;
+
+  /// No description provided for @dateSliceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'DATE SLICE'**
+  String get dateSliceTitle;
+
+  /// No description provided for @dateSliceAllTimeUpper.
+  ///
+  /// In en, this message translates to:
+  /// **'ALL TIME'**
+  String get dateSliceAllTimeUpper;
+
+  /// No description provided for @dateSliceAllTime.
+  ///
+  /// In en, this message translates to:
+  /// **'All Time'**
+  String get dateSliceAllTime;
+
+  /// No description provided for @dateSliceYtd.
+  ///
+  /// In en, this message translates to:
+  /// **'{year} YTD'**
+  String dateSliceYtd(int year);
+
+  /// No description provided for @dateSliceLast12M.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 12M'**
+  String get dateSliceLast12M;
+
+  /// No description provided for @dateSliceCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom...'**
+  String get dateSliceCustom;
+
+  /// No description provided for @dateSliceCustomActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom ✓'**
+  String get dateSliceCustomActive;
+
+  /// No description provided for @dateSliceReset.
+  ///
+  /// In en, this message translates to:
+  /// **'RESET'**
+  String get dateSliceReset;
+
+  /// No description provided for @dateSlicePickerHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'SLICE FLIGHTS BY DATE RANGE'**
+  String get dateSlicePickerHelp;
+
+  /// No description provided for @dateSlicePickerSave.
+  ///
+  /// In en, this message translates to:
+  /// **'APPLY'**
+  String get dateSlicePickerSave;
+
+  /// No description provided for @dateSliceFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'FROM {date}'**
+  String dateSliceFrom(String date);
+
+  /// No description provided for @dateSliceTo.
+  ///
+  /// In en, this message translates to:
+  /// **'TO {date}'**
+  String dateSliceTo(String date);
+
+  /// No description provided for @mapReadyHud.
+  ///
+  /// In en, this message translates to:
+  /// **'GREAT-CIRCLE MAP READY'**
+  String get mapReadyHud;
+
+  /// No description provided for @mapEmptyPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'IMPORT NOTES, ADD A FLIGHT, OR LOAD DEMO MODE'**
+  String get mapEmptyPrompt;
+
+  /// No description provided for @mapStatsHud.
+  ///
+  /// In en, this message translates to:
+  /// **'{flights} FLIGHTS · {airports} AIRPORTS · {miles} MI'**
+  String mapStatsHud(int flights, int airports, String miles);
+
+  /// No description provided for @simulatorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'15-STATE SMART ENGINE'**
+  String get simulatorTitle;
+
+  /// No description provided for @simulatorLiveAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'LIVE AUTO'**
+  String get simulatorLiveAuto;
+
+  /// No description provided for @simulatorSimulating.
+  ///
+  /// In en, this message translates to:
+  /// **'SIMULATING'**
+  String get simulatorSimulating;
+
+  /// No description provided for @simulatorAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get simulatorAuto;
+
+  /// No description provided for @phaseFarOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Far Out (>24h)'**
+  String get phaseFarOut;
+
+  /// No description provided for @phaseCheckInOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-In Window'**
+  String get phaseCheckInOpen;
+
+  /// No description provided for @phaseHeadToAirport.
+  ///
+  /// In en, this message translates to:
+  /// **'Head to Airport'**
+  String get phaseHeadToAirport;
+
+  /// No description provided for @phaseInboundTracking.
+  ///
+  /// In en, this message translates to:
+  /// **'Inbound Tracking'**
+  String get phaseInboundTracking;
+
+  /// No description provided for @phaseAtGate.
+  ///
+  /// In en, this message translates to:
+  /// **'At Gate'**
+  String get phaseAtGate;
+
+  /// No description provided for @phaseBoardingActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Boarding Active'**
+  String get phaseBoardingActive;
+
+  /// No description provided for @phaseTaxiingDeparture.
+  ///
+  /// In en, this message translates to:
+  /// **'Taxiing & Departure'**
+  String get phaseTaxiingDeparture;
+
+  /// No description provided for @phaseAirborneClimb.
+  ///
+  /// In en, this message translates to:
+  /// **'Airborne Climb'**
+  String get phaseAirborneClimb;
+
+  /// No description provided for @phaseInFlightCruising.
+  ///
+  /// In en, this message translates to:
+  /// **'In-Flight Cruising'**
+  String get phaseInFlightCruising;
+
+  /// No description provided for @phaseDescentApproach.
+  ///
+  /// In en, this message translates to:
+  /// **'Descent & Approach'**
+  String get phaseDescentApproach;
+
+  /// No description provided for @phaseLandedTaxiToGate.
+  ///
+  /// In en, this message translates to:
+  /// **'Landed & Taxi'**
+  String get phaseLandedTaxiToGate;
+
+  /// No description provided for @phaseConnectionAssistant.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection Assistant'**
+  String get phaseConnectionAssistant;
+
+  /// No description provided for @phaseBaggageClaim.
+  ///
+  /// In en, this message translates to:
+  /// **'Baggage Claim'**
+  String get phaseBaggageClaim;
+
+  /// No description provided for @phaseTripCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip Completed'**
+  String get phaseTripCompleted;
+
+  /// No description provided for @phaseDisrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'Delay / Cancellation'**
+  String get phaseDisrupted;
+
+  /// No description provided for @addFlightTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Trip / Flight'**
+  String get addFlightTitle;
+
+  /// No description provided for @addFlightInferFromNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Infer from #'**
+  String get addFlightInferFromNumber;
+
+  /// No description provided for @addFlightAirlineOpt.
+  ///
+  /// In en, this message translates to:
+  /// **'Airline (opt)'**
+  String get addFlightAirlineOpt;
+
+  /// No description provided for @addFlightNumberOpt.
+  ///
+  /// In en, this message translates to:
+  /// **'Flight # (opt)'**
+  String get addFlightNumberOpt;
+
+  /// No description provided for @addFlightOriginIata.
+  ///
+  /// In en, this message translates to:
+  /// **'Origin IATA'**
+  String get addFlightOriginIata;
+
+  /// No description provided for @addFlightDestIata.
+  ///
+  /// In en, this message translates to:
+  /// **'Dest IATA'**
+  String get addFlightDestIata;
+
+  /// No description provided for @addFlightDateTimeHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'DATE & OPTIONAL TIME (UTC)'**
+  String get addFlightDateTimeHeader;
+
+  /// No description provided for @addFlightTimeOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Time: Optional'**
+  String get addFlightTimeOptional;
+
+  /// No description provided for @addFlightSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Flight'**
+  String get addFlightSave;
+
+  /// No description provided for @deleteFlightTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Flight?'**
+  String get deleteFlightTitle;
+
+  /// No description provided for @deleteFlightPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {route} ({date}) from your list?'**
+  String deleteFlightPrompt(String route, String date);
+
+  /// No description provided for @actionCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get actionCancel;
+
+  /// No description provided for @actionDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get actionDelete;
+
+  /// No description provided for @actionSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get actionSave;
+
+  /// No description provided for @importTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Load Your Flight Data'**
+  String get importTitle;
+
+  /// No description provided for @importTabFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Drive / File'**
+  String get importTabFile;
+
+  /// No description provided for @importTabUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Docs / Keep URL'**
+  String get importTabUrl;
+
+  /// No description provided for @importTabPaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get importTabPaste;
+
+  /// No description provided for @cloudSyncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive Sync'**
+  String get cloudSyncTitle;
+
+  /// No description provided for @cloudSyncSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Private appDataFolder · Opt-in backup'**
+  String get cloudSyncSubtitle;
+
+  /// No description provided for @cloudSyncEnableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Google Drive Sync'**
+  String get cloudSyncEnableTitle;
+
+  /// No description provided for @cloudSyncEnableSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Off by default. Syncs your flights via Drive\'\'s hidden appDataFolder without accessing your regular Drive files.'**
+  String get cloudSyncEnableSubtitle;
+
+  /// No description provided for @cloudSyncAutoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-Sync Local Changes'**
+  String get cloudSyncAutoTitle;
+
+  /// No description provided for @cloudSyncAutoSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatically merge & back up after adding, editing, importing, or deleting flights.'**
+  String get cloudSyncAutoSubtitle;
+
+  /// No description provided for @cloudSyncDemoWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo Mode is active. Sample flights are never uploaded to Google Drive.'**
+  String get cloudSyncDemoWarning;
+
+  /// No description provided for @cloudSyncAccountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'ACCOUNT'**
+  String get cloudSyncAccountLabel;
+
+  /// No description provided for @cloudSyncLastSyncedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'LAST SYNCED'**
+  String get cloudSyncLastSyncedLabel;
+
+  /// No description provided for @cloudSyncLocalFlightsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'LOCAL FLIGHTS'**
+  String get cloudSyncLocalFlightsLabel;
+
+  /// No description provided for @cloudSyncConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get cloudSyncConnected;
+
+  /// No description provided for @cloudSyncNotSignedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Not signed in'**
+  String get cloudSyncNotSignedIn;
+
+  /// No description provided for @cloudSyncNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get cloudSyncNever;
+
+  /// No description provided for @cloudSyncDemoPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo Mode (paused)'**
+  String get cloudSyncDemoPaused;
+
+  /// No description provided for @cloudSyncSyncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync Now'**
+  String get cloudSyncSyncNow;
+
+  /// No description provided for @cloudSyncSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing…'**
+  String get cloudSyncSyncing;
+
+  /// No description provided for @cloudSyncSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign Out'**
+  String get cloudSyncSignOut;
+
+  /// No description provided for @cloudSyncClearBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Cloud Backup'**
+  String get cloudSyncClearBackup;
+
+  /// No description provided for @cloudSyncClearDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Google Drive Backup?'**
+  String get cloudSyncClearDialogTitle;
+
+  /// No description provided for @cloudSyncClearDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This permanently deletes flighty_backup_v1.json from your hidden Google Drive appDataFolder and disables Drive sync.\n\nYour local flights on this device will NOT be deleted.'**
+  String get cloudSyncClearDialogBody;
+
+  /// No description provided for @cloudSyncClearDialogConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Cloud Backup'**
+  String get cloudSyncClearDialogConfirm;
+
+  /// No description provided for @cloudSyncAdvancedWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Web OAuth Client ID (required for browser sign-in)'**
+  String get cloudSyncAdvancedWeb;
+
+  /// No description provided for @cloudSyncAdvancedOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced: Web OAuth Client ID'**
+  String get cloudSyncAdvancedOther;
+
+  /// No description provided for @cloudSyncClientIdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Google OAuth Web Client ID'**
+  String get cloudSyncClientIdLabel;
+
+  /// No description provided for @cloudSyncFooterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can also inspect hidden app data size or delete it anytime at drive.google.com → Settings → Manage apps.'**
+  String get cloudSyncFooterHint;
+
+  /// No description provided for @cloudSyncDisabledSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Google Drive sync disabled. Local flights kept on device.'**
+  String get cloudSyncDisabledSnack;
+
+  /// No description provided for @cloudSyncSignedOutSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed out of Google Drive and disabled sync.'**
+  String get cloudSyncSignedOutSnack;
+
+  /// No description provided for @cloudSyncClientIdCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleared saved Web OAuth Client ID.'**
+  String get cloudSyncClientIdCleared;
+
+  /// No description provided for @cloudSyncClientIdSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved Web OAuth Client ID.'**
+  String get cloudSyncClientIdSaved;
+
+  /// No description provided for @cloudSyncStatusDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'DISABLED'**
+  String get cloudSyncStatusDisabled;
+
+  /// No description provided for @cloudSyncStatusSigningIn.
+  ///
+  /// In en, this message translates to:
+  /// **'SIGNING IN'**
+  String get cloudSyncStatusSigningIn;
+
+  /// No description provided for @cloudSyncStatusSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'SYNCING'**
+  String get cloudSyncStatusSyncing;
+
+  /// No description provided for @cloudSyncStatusSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'SYNCED'**
+  String get cloudSyncStatusSynced;
+
+  /// No description provided for @cloudSyncStatusOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'OFFLINE'**
+  String get cloudSyncStatusOffline;
+
+  /// No description provided for @cloudSyncStatusConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'CONFLICT'**
+  String get cloudSyncStatusConflict;
+
+  /// No description provided for @cloudSyncStatusError.
+  ///
+  /// In en, this message translates to:
+  /// **'ERROR'**
+  String get cloudSyncStatusError;
+
+  /// No description provided for @cloudSyncStatusEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'ENABLED'**
+  String get cloudSyncStatusEnabled;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'es'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

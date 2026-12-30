@@ -11,6 +11,7 @@ An offline-first, cross-platform Flutter flight tracker (**iOS, Android, and Web
 - **Adaptive Cross-Platform Layout:** Full-bleed map behind a draggable bottom sheet on mobile; 380px fixed dashboard sidebar paired with an interactive map canvas on desktop and web.
 - **Offline-First Local Persistence (Drift):** Native SQLite on mobile/desktop and SQLite WASM (`sqlite3.wasm` + IndexedDB/OPFS) on web, storing flights, airports, soft-delete tombstones, LWW vector timestamps, and lightweight UI state atomically.
 - **Portable Import & Export:** Supports freeform flight notes, canonical JSON (`flighty_backup_v1.json`), SQLite text dumps (`.sql`), binary SQLite databases (`.sqlite` / `.db`), and linked Google Docs feeds.
+- **Multi-Language Support (i18n):** Built with Flutter `gen-l10n` ARB catalogs (`lib/l10n/app_en.arb`, `lib/l10n/app_es.arb`) supporting **English** and **Español** (with a persisted System / English / Español switcher ready for additional locales).
 
 ## Tech Stack
 

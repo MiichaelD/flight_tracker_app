@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../app/l10n/locale_controller.dart';
 import '../../../app/theme/flighty_theme.dart';
 import '../../../core/data/airport_directory.dart';
 import '../../../core/math/geo_point.dart';
@@ -175,8 +176,9 @@ class _AddFlightSheetState extends ConsumerState<AddFlightSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final timeLabel = _optionalTimeUtc == null
-        ? 'Time: Optional'
+        ? l10n.addFlightTimeOptional
         : '${_optionalTimeUtc!.hour.toString().padLeft(2, '0')}:${_optionalTimeUtc!.minute.toString().padLeft(2, '0')}Z';
 
     return Padding(
@@ -204,10 +206,10 @@ class _AddFlightSheetState extends ConsumerState<AddFlightSheet> {
             const SizedBox(height: 14),
             Row(
               children: <Widget>[
-                const Expanded(
+                Expanded(
                   child: Text(
-                    'Add Trip / Flight',
-                    style: TextStyle(
+                    l10n.addFlightTitle,
+                    style: const TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w800,
                       color: FlightyColors.textPrimary,
@@ -217,7 +219,7 @@ class _AddFlightSheetState extends ConsumerState<AddFlightSheet> {
                 TextButton.icon(
                   onPressed: _inferFromFlightNumber,
                   icon: const Icon(Icons.auto_awesome_rounded, size: 16),
-                  label: const Text('Infer from #'),
+                  label: Text(l10n.addFlightInferFromNumber),
                 ),
               ],
             ),
@@ -249,8 +251,8 @@ class _AddFlightSheetState extends ConsumerState<AddFlightSheet> {
                   child: TextField(
                     controller: _airlineController,
                     textCapitalization: TextCapitalization.characters,
-                    decoration: const InputDecoration(
-                      labelText: 'Airline (opt)',
+                    decoration: InputDecoration(
+                      labelText: l10n.addFlightAirlineOpt,
                       hintText: 'BA',
                     ),
                   ),
@@ -261,8 +263,8 @@ class _AddFlightSheetState extends ConsumerState<AddFlightSheet> {
                   child: TextField(
                     controller: _numberController,
                     textCapitalization: TextCapitalization.characters,
-                    decoration: const InputDecoration(
-                      labelText: 'Flight # (opt)',
+                    decoration: InputDecoration(
+                      labelText: l10n.addFlightNumberOpt,
                       hintText: '286 or BA 286',
                     ),
                   ),
@@ -276,7 +278,9 @@ class _AddFlightSheetState extends ConsumerState<AddFlightSheet> {
                   child: TextField(
                     controller: _originController,
                     textCapitalization: TextCapitalization.characters,
-                    decoration: const InputDecoration(labelText: 'Origin IATA'),
+                    decoration: InputDecoration(
+                      labelText: l10n.addFlightOriginIata,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -284,14 +288,16 @@ class _AddFlightSheetState extends ConsumerState<AddFlightSheet> {
                   child: TextField(
                     controller: _destController,
                     textCapitalization: TextCapitalization.characters,
-                    decoration: const InputDecoration(labelText: 'Dest IATA'),
+                    decoration: InputDecoration(
+                      labelText: l10n.addFlightDestIata,
+                    ),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 12),
-            const Text(
-              'DATE & OPTIONAL TIME (UTC)',
+            Text(
+              l10n.addFlightDateTimeHeader,
               style: FlightyTextStyles.monoCaption,
             ),
             const SizedBox(height: 8),
@@ -377,7 +383,7 @@ class _AddFlightSheetState extends ConsumerState<AddFlightSheet> {
             FilledButton.icon(
               onPressed: _save,
               icon: const Icon(Icons.add_rounded),
-              label: const Text('Add Trip'),
+              label: Text(l10n.addFlightSave),
             ),
           ],
         ),

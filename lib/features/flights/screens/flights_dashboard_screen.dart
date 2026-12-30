@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../app/l10n/language_picker_sheet.dart';
+import '../../../app/l10n/locale_controller.dart';
 import '../../../app/theme/flighty_theme.dart';
 import '../../../core/utils/flight_notes_importer.dart';
 import '../../../data/remote/google_docs_feed_service.dart';
@@ -122,17 +124,18 @@ class _FlightsDashboardScreenState
     );
 
     if (!mounted) return;
+    final l10n = context.l10n;
     if (result == 'saved') {
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
         ..showSnackBar(
-          const SnackBar(content: Text('Flight updated.')),
+          SnackBar(content: Text(l10n.snackFlightUpdated)),
         );
     } else if (result == 'deleted') {
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
         ..showSnackBar(
-          const SnackBar(content: Text('Flight deleted.')),
+          SnackBar(content: Text(l10n.snackFlightDeleted)),
         );
     }
   }
@@ -152,7 +155,10 @@ class _FlightsDashboardScreenState
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Imported ${result.flights.length} flights (${result.totalMiles.round()} mi).',
+            context.l10n.snackImportedFlights(
+              result.flights.length,
+              result.totalMiles.round(),
+            ),
           ),
         ),
       );
@@ -183,6 +189,17 @@ class _FlightsDashboardScreenState
     );
   }
 
+  Future<void> _openLanguageSheet() async {
+    await showModalBottomSheet<AppLanguage>(
+      context: context,
+      backgroundColor: FlightyColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => const LanguagePickerSheet(),
+    );
+  }
+
   Future<void> _refreshLinkedFeed() async {
     try {
       final result = await ref
@@ -194,7 +211,7 @@ class _FlightsDashboardScreenState
         ..showSnackBar(
           SnackBar(
             content: Text(
-              'Synced ${result.flights.length} flights from Google Doc.',
+              context.l10n.snackSyncedGoogleDoc(result.flights.length),
             ),
           ),
         );
@@ -207,7 +224,9 @@ class _FlightsDashboardScreenState
       if (!mounted) return;
       ScaffoldMessenger.of(context)
         ..clearSnackBars()
-        ..showSnackBar(SnackBar(content: Text('Sync failed: $e')));
+        ..showSnackBar(
+          SnackBar(content: Text(context.l10n.snackSyncFailed('$e'))),
+        );
     }
   }
 
@@ -218,8 +237,8 @@ class _FlightsDashboardScreenState
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
       ..showSnackBar(
-        const SnackBar(
-          content: Text('Copied flighty_backup_v1.json to clipboard.'),
+        SnackBar(
+          content: Text(context.l10n.snackCopiedJson),
         ),
       );
   }
@@ -231,8 +250,8 @@ class _FlightsDashboardScreenState
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
       ..showSnackBar(
-        const SnackBar(
-          content: Text('Copied SQLite .sql dump to clipboard.'),
+        SnackBar(
+          content: Text(context.l10n.snackCopiedSql),
         ),
       );
   }
@@ -282,6 +301,7 @@ class _FlightsDashboardScreenState
                             isSyncingFeed: dashboard.isSyncingFeed,
                             cloudSync: cloudSync,
                             onOpenCloudSync: _openCloudSyncSheet,
+                            onOpenLanguage: _openLanguageSheet,
                             onRefreshFeed: _refreshLinkedFeed,
                             onImport: _openImportSheet,
                             onAdd: _openAddSheet,
@@ -392,6 +412,7 @@ class _FlightsDashboardScreenState
                                 isSyncingFeed: dashboard.isSyncingFeed,
                                 cloudSync: cloudSync,
                                 onOpenCloudSync: _openCloudSyncSheet,
+                                onOpenLanguage: _openLanguageSheet,
                                 onRefreshFeed: _refreshLinkedFeed,
                                 onTogglePeek: _toggleSheetPeek,
                                 onImport: _openImportSheet,
@@ -445,6 +466,7 @@ class _PanelHeaderBar extends StatelessWidget {
     required this.isMobileSheet,
     required this.cloudSync,
     required this.onOpenCloudSync,
+    required this.onOpenLanguage,
     required this.onImport,
     required this.onAdd,
     required this.onExportJson,
@@ -461,6 +483,7 @@ class _PanelHeaderBar extends StatelessWidget {
   final bool isMobileSheet;
   final CloudSyncState cloudSync;
   final VoidCallback onOpenCloudSync;
+  final VoidCallback onOpenLanguage;
   final bool hasLinkedFeed;
   final bool isSyncingFeed;
   final VoidCallback onImport;
@@ -520,6 +543,7 @@ class _PanelHeaderBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 8, 6),
       child: Row(
@@ -530,10 +554,10 @@ class _PanelHeaderBar extends StatelessWidget {
             size: 20,
           ),
           const SizedBox(width: 8),
-          const Expanded(
+          Expanded(
             child: Text(
-              'Flight Tracker',
-              style: TextStyle(
+              l10n.appTitle,
+              style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.4,
@@ -544,14 +568,14 @@ class _PanelHeaderBar extends StatelessWidget {
           ),
           IconButton(
             tooltip: cloudSync.isEnabled
-                ? 'Google Drive Sync (${cloudSync.status.state.name})'
-                : 'Google Drive Sync (off)',
+                ? l10n.tooltipCloudSyncStatus(cloudSync.status.state.name)
+                : l10n.tooltipCloudSyncOff,
             onPressed: onOpenCloudSync,
             icon: _buildCloudSyncIcon(),
           ),
           if (hasLinkedFeed && onRefreshFeed != null)
             IconButton(
-              tooltip: 'Refresh Linked Google Doc',
+              tooltip: l10n.tooltipRefreshFeed,
               onPressed: isSyncingFeed ? null : onRefreshFeed,
               icon: isSyncingFeed
                   ? const SizedBox(
@@ -567,27 +591,35 @@ class _PanelHeaderBar extends StatelessWidget {
             ),
           if (isMobileSheet && onTogglePeek != null)
             IconButton(
-              tooltip: 'Show / Hide Map',
+              tooltip: l10n.tooltipToggleMap,
               onPressed: onTogglePeek,
               icon: const Icon(Icons.map_outlined, size: 20),
             ),
           IconButton(
-            tooltip: 'Import Notes or JSON',
+            tooltip: l10n.tooltipImport,
             onPressed: onImport,
             icon: const Icon(Icons.upload_file_rounded, size: 20),
           ),
           IconButton(
-            tooltip: 'Add Flight',
+            tooltip: l10n.tooltipAddFlight,
             onPressed: onAdd,
             icon: const Icon(Icons.add_circle_outline_rounded, size: 20),
           ),
+          if (!hasFlights)
+            IconButton(
+              tooltip: l10n.tooltipLanguage,
+              onPressed: onOpenLanguage,
+              icon: const Icon(Icons.translate_rounded, size: 20),
+            ),
           if (hasFlights)
             PopupMenuButton<String>(
-              tooltip: 'Data Options',
+              tooltip: l10n.tooltipDataOptions,
               icon: const Icon(Icons.more_horiz_rounded, size: 20),
               onSelected: (String value) {
                 if (value == 'cloud_sync') {
                   onOpenCloudSync();
+                } else if (value == 'language') {
+                  onOpenLanguage();
                 } else if (value == 'export_json') {
                   onExportJson();
                 } else if (value == 'export_sql') {
@@ -598,26 +630,30 @@ class _PanelHeaderBar extends StatelessWidget {
                   onClear();
                 }
               },
-              itemBuilder: (_) => const <PopupMenuEntry<String>>[
+              itemBuilder: (_) => <PopupMenuEntry<String>>[
                 PopupMenuItem<String>(
                   value: 'cloud_sync',
-                  child: Text('Google Drive Sync…'),
+                  child: Text(l10n.menuCloudSync),
+                ),
+                PopupMenuItem<String>(
+                  value: 'language',
+                  child: Text(l10n.menuLanguage),
                 ),
                 PopupMenuItem<String>(
                   value: 'export_json',
-                  child: Text('Copy JSON Backup'),
+                  child: Text(l10n.menuExportJson),
                 ),
                 PopupMenuItem<String>(
                   value: 'export_sql',
-                  child: Text('Copy SQLite Dump (.sql)'),
+                  child: Text(l10n.menuExportSql),
                 ),
                 PopupMenuItem<String>(
                   value: 'demo',
-                  child: Text('Load Sample Demo'),
+                  child: Text(l10n.menuLoadDemo),
                 ),
                 PopupMenuItem<String>(
                   value: 'clear',
-                  child: Text('Clear All Flights'),
+                  child: Text(l10n.menuClearAll),
                 ),
               ],
             ),
@@ -650,7 +686,19 @@ class _DashboardListContent extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final controller = ref.read(flightsControllerProvider.notifier);
+
+    String filterLabel(FlightListFilter filter) {
+      switch (filter) {
+        case FlightListFilter.all:
+          return l10n.filterAll;
+        case FlightListFilter.upcoming:
+          return l10n.filterUpcoming;
+        case FlightListFilter.passport:
+          return l10n.filterLogbook;
+      }
+    }
 
     return ListView(
       controller: scrollController,
@@ -685,10 +733,10 @@ class _DashboardListContent extends ConsumerWidget {
                       color: FlightyColors.amber,
                     ),
                     const SizedBox(width: 8),
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Demo flights loaded. Import your own notes or JSON anytime.',
-                        style: TextStyle(
+                        l10n.demoBannerText,
+                        style: const TextStyle(
                           fontSize: 12,
                           color: FlightyColors.textPrimary,
                         ),
@@ -696,7 +744,7 @@ class _DashboardListContent extends ConsumerWidget {
                     ),
                     TextButton(
                       onPressed: onImport,
-                      child: const Text('Import'),
+                      child: Text(l10n.demoBannerImport),
                     ),
                   ],
                 ),
@@ -711,11 +759,11 @@ class _DashboardListContent extends ConsumerWidget {
             onSelectLast12Months: controller.setLast12Months,
             onSelectYear: controller.setYearSlice,
             onSelectCustomRange: (DateTime start, DateTime end) {
+              final fmt = DateFormat('MMM d, yy', l10n.localeName);
               controller.setDateRange(
                 startUtc: start,
                 endUtc: end,
-                label:
-                    '${DateFormat('MMM d, yy').format(start)}–${DateFormat('MMM d, yy').format(end)}',
+                label: '${fmt.format(start)}–${fmt.format(end)}',
               );
             },
           ),
@@ -749,9 +797,9 @@ class _DashboardListContent extends ConsumerWidget {
               ),
               child: Column(
                 children: <Widget>[
-                  const Text(
-                    'No flights in this date range.',
-                    style: TextStyle(
+                  Text(
+                    l10n.noFlightsInDateRange,
+                    style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                       color: FlightyColors.textPrimary,
@@ -761,7 +809,7 @@ class _DashboardListContent extends ConsumerWidget {
                   OutlinedButton.icon(
                     onPressed: controller.clearDateRange,
                     icon: const Icon(Icons.restart_alt_rounded, size: 16),
-                    label: const Text('Reset to All Time'),
+                    label: Text(l10n.resetToAllTime),
                   ),
                 ],
               ),
@@ -787,7 +835,7 @@ class _DashboardListContent extends ConsumerWidget {
             children: <Widget>[
               for (final filter in FlightListFilter.values)
                 ChoiceChip(
-                  label: Text(filter.label),
+                  label: Text(filterLabel(filter)),
                   selected: dashboard.filter == filter,
                   onSelected: (_) => controller.setFilter(filter),
                   labelStyle: FlightyTextStyles.monoPill.copyWith(
@@ -804,7 +852,7 @@ class _DashboardListContent extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.only(left: 4),
                 child: Text(
-                  '${filteredCards.length} SHOWN',
+                  l10n.flightsShownCount(filteredCards.length),
                   style: FlightyTextStyles.monoCaption,
                 ),
               ),
@@ -821,9 +869,9 @@ class _DashboardListContent extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: FlightyColors.borderSubtle),
               ),
-              child: const Text(
-                'No flights in this filter view.',
-                style: TextStyle(color: FlightyColors.textSecondary),
+              child: Text(
+                l10n.noFlightsInFilterView,
+                style: const TextStyle(color: FlightyColors.textSecondary),
                 textAlign: TextAlign.center,
               ),
             )
@@ -862,6 +910,7 @@ class _EmptyBoardCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -872,23 +921,23 @@ class _EmptyBoardCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          const Text(
-            'DEPARTURE BOARD READY',
+          Text(
+            l10n.emptyEyebrow,
             style: FlightyTextStyles.monoCaption,
           ),
           const SizedBox(height: 6),
-          const Text(
-            'Load Your Flights',
-            style: TextStyle(
+          Text(
+            l10n.emptyTitle,
+            style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w800,
               color: FlightyColors.textPrimary,
             ),
           ),
           const SizedBox(height: 6),
-          const Text(
-            'No personal data is bundled in this app. Paste your flight notes or JSON backup to populate your departure board and global great-circle map.',
-            style: TextStyle(
+          Text(
+            l10n.emptyBody,
+            style: const TextStyle(
               fontSize: 13,
               height: 1.4,
               color: FlightyColors.textSecondary,
@@ -898,7 +947,7 @@ class _EmptyBoardCard extends StatelessWidget {
           FilledButton.icon(
             onPressed: onImportTap,
             icon: const Icon(Icons.upload_file_rounded),
-            label: const Text('Import from Google Docs / Notes'),
+            label: Text(l10n.emptyCtaImport),
           ),
           const SizedBox(height: 8),
           OutlinedButton.icon(
@@ -908,13 +957,13 @@ class _EmptyBoardCard extends StatelessWidget {
               side: const BorderSide(color: FlightyColors.border),
             ),
             icon: const Icon(Icons.add_rounded),
-            label: const Text('Add a Flight Manually'),
+            label: Text(l10n.emptyCtaAdd),
           ),
           const SizedBox(height: 6),
           TextButton.icon(
             onPressed: onLoadDemoTap,
             icon: const Icon(Icons.play_circle_outline_rounded, size: 18),
-            label: const Text('Try Sample Demo Flights (15-State Preview)'),
+            label: Text(l10n.emptyCtaDemo),
           ),
         ],
       ),

@@ -1,0 +1,230 @@
+{
+  "@@locale": "en",
+  "appTitle": "Flight Tracker",
+  "@appTitle": {
+    "description": "Application title shown in header and OS task switcher"
+  },
+  "language": "Language",
+  "languageSystem": "System Default",
+  "languageSystemSubtitle": "Follow your device or browser language",
+  "languageEnglish": "English",
+  "languageSpanish": "Español",
+  "languageUpdated": "Language set to {language}.",
+  "@languageUpdated": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "tooltipCloudSyncOff": "Google Drive Sync (off)",
+  "tooltipCloudSyncStatus": "Google Drive Sync ({status})",
+  "@tooltipCloudSyncStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "tooltipRefreshFeed": "Refresh Linked Google Doc",
+  "tooltipToggleMap": "Show / Hide Map",
+  "tooltipImport": "Import Notes or JSON",
+  "tooltipAddFlight": "Add Flight",
+  "tooltipLanguage": "Change Language",
+  "tooltipDataOptions": "Data Options",
+  "tooltipFlightDetailsEdit": "Flight Details & Edit",
+  "tooltipFocusSelectedRoute": "Focus Selected Route",
+  "tooltipShowAllRoutes": "Show All Routes",
+  "menuCloudSync": "Google Drive Sync…",
+  "menuLanguage": "Language…",
+  "menuExportJson": "Copy JSON Backup",
+  "menuExportSql": "Copy SQLite Dump (.sql)",
+  "menuLoadDemo": "Load Sample Demo",
+  "menuClearAll": "Clear All Flights",
+  "snackFlightUpdated": "Flight updated.",
+  "snackFlightDeleted": "Flight deleted.",
+  "snackImportedFlights": "Imported {count} flights ({miles} mi).",
+  "@snackImportedFlights": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "miles": {
+        "type": "int"
+      }
+    }
+  },
+  "snackSyncedGoogleDoc": "Synced {count} flights from Google Doc.",
+  "@snackSyncedGoogleDoc": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "snackSyncFailed": "Sync failed: {error}",
+  "@snackSyncFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "snackCopiedJson": "Copied flighty_backup_v1.json to clipboard.",
+  "snackCopiedSql": "Copied SQLite .sql dump to clipboard.",
+  "emptyEyebrow": "DEPARTURE BOARD READY",
+  "emptyTitle": "Load Your Flights",
+  "emptyBody": "No personal data is bundled in this app. Paste your flight notes or JSON backup to populate your departure board and global great-circle map.",
+  "emptyCtaImport": "Import from Google Docs / Notes",
+  "emptyCtaAdd": "Add a Flight Manually",
+  "emptyCtaDemo": "Try Sample Demo Flights (15-State Preview)",
+  "demoBannerText": "Demo flights loaded. Import your own notes or JSON anytime.",
+  "demoBannerImport": "Import",
+  "noFlightsInDateRange": "No flights in this date range.",
+  "resetToAllTime": "Reset to All Time",
+  "filterAll": "All",
+  "filterUpcoming": "Upcoming",
+  "filterLogbook": "Logbook",
+  "flightsShownCount": "{count} SHOWN",
+  "@flightsShownCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noFlightsInFilterView": "No flights in this filter view.",
+  "dateSliceTitle": "DATE SLICE",
+  "dateSliceAllTimeUpper": "ALL TIME",
+  "dateSliceAllTime": "All Time",
+  "dateSliceYtd": "{year} YTD",
+  "@dateSliceYtd": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "dateSliceLast12M": "Last 12M",
+  "dateSliceCustom": "Custom...",
+  "dateSliceCustomActive": "Custom ✓",
+  "dateSliceReset": "RESET",
+  "dateSlicePickerHelp": "SLICE FLIGHTS BY DATE RANGE",
+  "dateSlicePickerSave": "APPLY",
+  "dateSliceFrom": "FROM {date}",
+  "@dateSliceFrom": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dateSliceTo": "TO {date}",
+  "@dateSliceTo": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "mapReadyHud": "GREAT-CIRCLE MAP READY",
+  "mapEmptyPrompt": "IMPORT NOTES, ADD A FLIGHT, OR LOAD DEMO MODE",
+  "mapStatsHud": "{flights} FLIGHTS · {airports} AIRPORTS · {miles} MI",
+  "@mapStatsHud": {
+    "placeholders": {
+      "flights": {
+        "type": "int"
+      },
+      "airports": {
+        "type": "int"
+      },
+      "miles": {
+        "type": "String"
+      }
+    }
+  },
+  "simulatorTitle": "15-STATE SMART ENGINE",
+  "simulatorLiveAuto": "LIVE AUTO",
+  "simulatorSimulating": "SIMULATING",
+  "simulatorAuto": "Auto",
+  "phaseFarOut": "Far Out (>24h)",
+  "phaseCheckInOpen": "Check-In Window",
+  "phaseHeadToAirport": "Head to Airport",
+  "phaseInboundTracking": "Inbound Tracking",
+  "phaseAtGate": "At Gate",
+  "phaseBoardingActive": "Boarding Active",
+  "phaseTaxiingDeparture": "Taxiing & Departure",
+  "phaseAirborneClimb": "Airborne Climb",
+  "phaseInFlightCruising": "In-Flight Cruising",
+  "phaseDescentApproach": "Descent & Approach",
+  "phaseLandedTaxiToGate": "Landed & Taxi",
+  "phaseConnectionAssistant": "Connection Assistant",
+  "phaseBaggageClaim": "Baggage Claim",
+  "phaseTripCompleted": "Trip Completed",
+  "phaseDisrupted": "Delay / Cancellation",
+  "addFlightTitle": "Add Trip / Flight",
+  "addFlightInferFromNumber": "Infer from #",
+  "addFlightAirlineOpt": "Airline (opt)",
+  "addFlightNumberOpt": "Flight # (opt)",
+  "addFlightOriginIata": "Origin IATA",
+  "addFlightDestIata": "Dest IATA",
+  "addFlightDateTimeHeader": "DATE & OPTIONAL TIME (UTC)",
+  "addFlightTimeOptional": "Time: Optional",
+  "addFlightSave": "Save Flight",
+  "deleteFlightTitle": "Delete Flight?",
+  "deleteFlightPrompt": "Remove {route} ({date}) from your list?",
+  "@deleteFlightPrompt": {
+    "placeholders": {
+      "route": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "actionCancel": "Cancel",
+  "actionDelete": "Delete",
+  "actionSave": "Save",
+  "importTitle": "Load Your Flight Data",
+  "importTabFile": "Drive / File",
+  "importTabUrl": "Docs / Keep URL",
+  "importTabPaste": "Paste",
+  "cloudSyncTitle": "Google Drive Sync",
+  "cloudSyncSubtitle": "Private appDataFolder · Opt-in backup",
+  "cloudSyncEnableTitle": "Enable Google Drive Sync",
+  "cloudSyncEnableSubtitle": "Off by default. Syncs your flights via Drive''s hidden appDataFolder without accessing your regular Drive files.",
+  "cloudSyncAutoTitle": "Auto-Sync Local Changes",
+  "cloudSyncAutoSubtitle": "Automatically merge & back up after adding, editing, importing, or deleting flights.",
+  "cloudSyncDemoWarning": "Demo Mode is active. Sample flights are never uploaded to Google Drive.",
+  "cloudSyncAccountLabel": "ACCOUNT",
+  "cloudSyncLastSyncedLabel": "LAST SYNCED",
+  "cloudSyncLocalFlightsLabel": "LOCAL FLIGHTS",
+  "cloudSyncConnected": "Connected",
+  "cloudSyncNotSignedIn": "Not signed in",
+  "cloudSyncNever": "Never",
+  "cloudSyncDemoPaused": "Demo Mode (paused)",
+  "cloudSyncSyncNow": "Sync Now",
+  "cloudSyncSyncing": "Syncing…",
+  "cloudSyncSignOut": "Sign Out",
+  "cloudSyncClearBackup": "Clear Cloud Backup",
+  "cloudSyncClearDialogTitle": "Clear Google Drive Backup?",
+  "cloudSyncClearDialogBody": "This permanently deletes flighty_backup_v1.json from your hidden Google Drive appDataFolder and disables Drive sync.\n\nYour local flights on this device will NOT be deleted.",
+  "cloudSyncClearDialogConfirm": "Delete Cloud Backup",
+  "cloudSyncAdvancedWeb": "Web OAuth Client ID (required for browser sign-in)",
+  "cloudSyncAdvancedOther": "Advanced: Web OAuth Client ID",
+  "cloudSyncClientIdLabel": "Google OAuth Web Client ID",
+  "cloudSyncFooterHint": "You can also inspect hidden app data size or delete it anytime at drive.google.com → Settings → Manage apps.",
+  "cloudSyncDisabledSnack": "Google Drive sync disabled. Local flights kept on device.",
+  "cloudSyncSignedOutSnack": "Signed out of Google Drive and disabled sync.",
+  "cloudSyncClientIdCleared": "Cleared saved Web OAuth Client ID.",
+  "cloudSyncClientIdSaved": "Saved Web OAuth Client ID.",
+  "cloudSyncStatusDisabled": "DISABLED",
+  "cloudSyncStatusSigningIn": "SIGNING IN",
+  "cloudSyncStatusSyncing": "SYNCING",
+  "cloudSyncStatusSynced": "SYNCED",
+  "cloudSyncStatusOffline": "OFFLINE",
+  "cloudSyncStatusConflict": "CONFLICT",
+  "cloudSyncStatusError": "ERROR",
+  "cloudSyncStatusEnabled": "ENABLED"
+}

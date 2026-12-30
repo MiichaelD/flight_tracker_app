@@ -95,6 +95,7 @@ class FlightLocalRepository {
   static const String _driveWebClientIdKey = 'drive_web_client_id';
   static const String _driveFileIdKey = 'drive_file_id';
   static const String _driveSignedInEmailKey = 'drive_signed_in_email';
+  static const String _uiLocaleKey = 'ui_locale';
 
   final AppDatabase _db;
   final Uuid _uuid;
@@ -201,6 +202,21 @@ class FlightLocalRepository {
     return _db.setSyncMetadataValue(
       _driveFileIdKey,
       fileId?.trim() ?? '',
+      updatedAtUtc: _clock(),
+    );
+  }
+
+  /// Reads the persisted user language code (`en`, `es`, or `null` for system).
+  Future<String?> getAppLocaleCode() async {
+    final v = await _db.getSyncMetadataValue(_uiLocaleKey);
+    return (v == null || v.isEmpty) ? null : v;
+  }
+
+  /// Saves the preferred app language code (`null` resets to system default).
+  Future<void> setAppLocaleCode(String? code) {
+    return _db.setSyncMetadataValue(
+      _uiLocaleKey,
+      code?.trim().toLowerCase() ?? '',
       updatedAtUtc: _clock(),
     );
   }
