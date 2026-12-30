@@ -72,6 +72,7 @@
   },
   "snackCopiedJson": "Copied flighty_backup_v1.json to clipboard.",
   "snackCopiedSql": "Copied SQLite .sql dump to clipboard.",
+  "snackCopyFailed": "Automatic clipboard copy failed — select and copy below.",
   "emptyEyebrow": "DEPARTURE BOARD READY",
   "emptyTitle": "Load Your Flights",
   "emptyBody": "No personal data is bundled in this app. Paste your flight notes or JSON backup to populate your departure board and global great-circle map.",
@@ -273,5 +274,29 @@
       }
     }
   },
-  "liveActivityStoppedSnack": "Stopped live flight telemetry."
+  "liveActivityStoppedSnack": "Stopped live flight telemetry.",
+  "actionClear": "Clear",
+  "actionCopy": "Copy",
+  "actionDone": "Done",
+  "passportManualCopyHint": "Select and copy the summary above if your browser restricts automatic clipboard access over HTTP.",
+  "passportTapToFilterHint": "Tap any airport stamp, route, hub, or year to stack filters.",
+  "passportSelectedCount": "{count} SELECTED",
+  "@passportSelectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "passportViewMatchingFlights": "View {count} Matching Flights",
+  "@passportViewMatchingFlights": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activeFiltersLabel": "ACTIVE FILTERS",
+  "noFlightsMatchingFilters": "No flights match the active filters.",
+  "resetAllFilters": "Reset All Filters"
 }

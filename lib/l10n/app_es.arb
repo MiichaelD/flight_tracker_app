@@ -31,6 +31,7 @@
   "snackSyncFailed": "Error de sincronización: {error}",
   "snackCopiedJson": "flighty_backup_v1.json copiado al portapapeles.",
   "snackCopiedSql": "Volcado SQLite (.sql) copiado al portapapeles.",
+  "snackCopyFailed": "No se pudo copiar automáticamente — selecciona y copia abajo.",
   "emptyEyebrow": "TABLERO DE SALIDAS LISTO",
   "emptyTitle": "Carga tus vuelos",
   "emptyBody": "Esta app no incluye datos personales. Pega tus notas de vuelos o un respaldo JSON para llenar tu tablero de salidas y tu mapa global de gran círculo.",
@@ -174,5 +175,15 @@
   "liveActivityPinSelected": "Fijar vuelo seleccionado",
   "liveActivityStop": "Detener",
   "liveActivityPinnedSnack": "Se fijó {route} a la telemetría en vivo.",
-  "liveActivityStoppedSnack": "Se detuvo la telemetría en vivo."
+  "liveActivityStoppedSnack": "Se detuvo la telemetría en vivo.",
+  "actionClear": "Limpiar",
+  "actionCopy": "Copiar",
+  "actionDone": "Listo",
+  "passportManualCopyHint": "Selecciona y copia el resumen arriba si tu navegador restringe el portapapeles automático por HTTP.",
+  "passportTapToFilterHint": "Toca cualquier sello de aeropuerto, ruta, hub o año para apilar filtros.",
+  "passportSelectedCount": "{count} SELECCIONADOS",
+  "passportViewMatchingFlights": "Ver {count} vuelos coincidentes",
+  "activeFiltersLabel": "FILTROS ACTIVOS",
+  "noFlightsMatchingFilters": "No hay vuelos que coincidan con los filtros activos.",
+  "resetAllFilters": "Restablecer filtros"
 }

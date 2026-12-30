@@ -115,6 +115,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get snackCopiedSql => 'Volcado SQLite (.sql) copiado al portapapeles.';
 
   @override
+  String get snackCopyFailed =>
+      'No se pudo copiar automáticamente — selecciona y copia abajo.';
+
+  @override
   String get emptyEyebrow => 'TABLERO DE SALIDAS LISTO';
 
   @override
@@ -578,4 +582,41 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get liveActivityStoppedSnack => 'Se detuvo la telemetría en vivo.';
+
+  @override
+  String get actionClear => 'Limpiar';
+
+  @override
+  String get actionCopy => 'Copiar';
+
+  @override
+  String get actionDone => 'Listo';
+
+  @override
+  String get passportManualCopyHint =>
+      'Selecciona y copia el resumen arriba si tu navegador restringe el portapapeles automático por HTTP.';
+
+  @override
+  String get passportTapToFilterHint =>
+      'Toca cualquier sello de aeropuerto, ruta, hub o año para apilar filtros.';
+
+  @override
+  String passportSelectedCount(int count) {
+    return '$count SELECCIONADOS';
+  }
+
+  @override
+  String passportViewMatchingFlights(int count) {
+    return 'Ver $count vuelos coincidentes';
+  }
+
+  @override
+  String get activeFiltersLabel => 'FILTROS ACTIVOS';
+
+  @override
+  String get noFlightsMatchingFilters =>
+      'No hay vuelos que coincidan con los filtros activos.';
+
+  @override
+  String get resetAllFilters => 'Restablecer filtros';
 }

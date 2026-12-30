@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/l10n/locale_controller.dart';
 import '../../app/theme/flighty_theme.dart';
+import '../../core/utils/clipboard_helper.dart';
 import '../flights/state/flights_controller.dart';
 import 'passport_stats_engine.dart';
 
@@ -11,14 +11,17 @@ final passportStatsEngineProvider = Provider<PassportStatsEngine>((ref) {
   return const PassportStatsEngine();
 });
 
-/// Reactive [PassportStats] computed from the currently sliced flights.
+/// Reactive [PassportStats] computed from the currently date-sliced flights
+/// (so tapping airport stamps or route cards keeps all stamps in the active
+/// timeframe visible for multi-select stacking!).
 final passportStatsProvider = Provider<PassportStats>((ref) {
   final dashboard = ref.watch(flightsControllerProvider);
   final engine = ref.watch(passportStatsEngineProvider);
   return engine.compute(dashboard.dateFilteredFlights);
 });
 
-/// Flighty-inspired Passport & Travel Stats Logbook bottom sheet (M12).
+/// Flighty-inspired Passport & Travel Stats Logbook bottom sheet (M12)
+/// with stackable multi-airport, route, and timeframe filtering.
 class PassportSheet extends ConsumerWidget {
   const PassportSheet({super.key});
 
@@ -40,11 +43,11 @@ class PassportSheet extends ConsumerWidget {
     return '${_formatInt(hours)}h ${mins}m';
   }
 
-  Future<void> _copySummary(
+  String _buildSummaryText(
     BuildContext context,
     PassportStats stats,
     String scopeLabel,
-  ) async {
+  ) {
     final l10n = context.l10n;
     final lines = <String>[
       '✈️ ${l10n.passportTitle} ($scopeLabel)',
@@ -58,19 +61,148 @@ class PassportSheet extends ConsumerWidget {
       if (stats.longestFlight != null)
         '• ${l10n.passportLongestFlight}: ${stats.longestFlight!.routeLabel} (${_formatInt((stats.longestFlight!.distanceMiles ?? 0).round())} mi)',
     ];
-    await Clipboard.setData(ClipboardData(text: lines.join('\n')));
+    return lines.join('\n');
+  }
+
+  Future<void> _openShareSummaryDialog(
+    BuildContext context,
+    PassportStats stats,
+    String scopeLabel,
+  ) async {
+    final l10n = context.l10n;
+    final summary = _buildSummaryText(context, stats, scopeLabel);
+
+    final copied = await ClipboardHelper.copyText(summary);
+
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context)
-      ..clearSnackBars()
-      ..showSnackBar(SnackBar(content: Text(l10n.passportCopiedSnack)));
+    await showDialog<void>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        var didCopy = copied;
+        return StatefulBuilder(
+          builder: (BuildContext ctx, StateSetter setDialogState) {
+            return AlertDialog(
+              backgroundColor: FlightyColors.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+                side: const BorderSide(color: FlightyColors.border),
+              ),
+              title: Row(
+                children: <Widget>[
+                  const Icon(
+                    Icons.ios_share_rounded,
+                    size: 20,
+                    color: FlightyColors.accent,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      l10n.passportCopySummary,
+                      style: const TextStyle(fontSize: 17),
+                    ),
+                  ),
+                ],
+              ),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: FlightyColors.surfaceElevated,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: FlightyColors.border),
+                    ),
+                    child: SelectableText(
+                      summary,
+                      style: const TextStyle(
+                        fontFamily: 'monospace',
+                        fontSize: 12,
+                        height: 1.45,
+                        color: FlightyColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: <Widget>[
+                      Icon(
+                        didCopy
+                            ? Icons.check_circle_rounded
+                            : Icons.info_outline_rounded,
+                        size: 15,
+                        color: didCopy
+                            ? FlightyColors.green
+                            : FlightyColors.amber,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          didCopy
+                              ? l10n.passportCopiedSnack
+                              : l10n.passportManualCopyHint,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: didCopy
+                                ? FlightyColors.green
+                                : FlightyColors.amber,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              actions: <Widget>[
+                TextButton.icon(
+                  onPressed: () async {
+                    final ok = await ClipboardHelper.copyText(summary);
+                    setDialogState(() => didCopy = ok);
+                  },
+                  icon: const Icon(Icons.copy_rounded, size: 16),
+                  label: Text(l10n.actionCopy),
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                  child: Text(l10n.actionDone),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final dashboard = ref.watch(flightsControllerProvider);
+    final controller = ref.read(flightsControllerProvider.notifier);
     final stats = ref.watch(passportStatsProvider);
     final scopeLabel = dashboard.dateSliceLabel ?? l10n.dateSliceAllTime;
+
+    final longestRouteKey = stats.longestFlight == null
+        ? null
+        : FlightsDashboardState.canonicalRouteKey(
+            stats.longestFlight!.origin.iataCode,
+            stats.longestFlight!.destination.iataCode,
+          );
+    final shortestRouteKey = stats.shortestFlight == null
+        ? null
+        : FlightsDashboardState.canonicalRouteKey(
+            stats.shortestFlight!.origin.iataCode,
+            stats.shortestFlight!.destination.iataCode,
+          );
+    final topRouteKey = stats.topRoute == null
+        ? null
+        : FlightsDashboardState.canonicalRouteKey(
+            stats.topRoute!.iataA,
+            stats.topRoute!.iataB,
+          );
+
+    final matchingCount = dashboard.scopedFlights.length;
 
     return SafeArea(
       child: ConstrainedBox(
@@ -129,7 +261,7 @@ class PassportSheet extends ConsumerWidget {
                     IconButton(
                       tooltip: l10n.passportCopySummary,
                       onPressed: () =>
-                          _copySummary(context, stats, scopeLabel),
+                          _openShareSummaryDialog(context, stats, scopeLabel),
                       icon: const Icon(Icons.ios_share_rounded, size: 20),
                     ),
                 ],
@@ -172,7 +304,7 @@ class PassportSheet extends ConsumerWidget {
                     ],
                   ),
                 )
-              else
+              else ...<Widget>[
                 Flexible(
                   child: SingleChildScrollView(
                     child: Column(
@@ -308,9 +440,31 @@ class PassportSheet extends ConsumerWidget {
                             ],
                           ),
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 12),
 
-                        // Highlights grid
+                        // Tap-to-filter guidance
+                        Row(
+                          children: <Widget>[
+                            const Icon(
+                              Icons.filter_alt_outlined,
+                              size: 13,
+                              color: FlightyColors.accent,
+                            ),
+                            const SizedBox(width: 5),
+                            Expanded(
+                              child: Text(
+                                l10n.passportTapToFilterHint,
+                                style: const TextStyle(
+                                  fontSize: 11.5,
+                                  color: FlightyColors.textSecondary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+
+                        // Tappable Highlights grid (stackable route & hub filters!)
                         Wrap(
                           spacing: 8,
                           runSpacing: 8,
@@ -322,6 +476,14 @@ class PassportSheet extends ConsumerWidget {
                                 detail:
                                     '${_formatInt((stats.longestFlight!.distanceMiles ?? 0).round())} mi',
                                 accent: FlightyColors.green,
+                                isSelected: longestRouteKey != null &&
+                                    dashboard.selectedRoutes
+                                        .contains(longestRouteKey),
+                                onTap: () => controller.toggleRouteFilter(
+                                  stats.longestFlight!.origin.iataCode,
+                                  stats.longestFlight!.destination.iataCode,
+                                  focusFlightId: stats.longestFlight!.id,
+                                ),
                               ),
                             if (stats.shortestFlight != null &&
                                 stats.shortestFlight!.id !=
@@ -332,6 +494,14 @@ class PassportSheet extends ConsumerWidget {
                                 detail:
                                     '${_formatInt((stats.shortestFlight!.distanceMiles ?? 0).round())} mi',
                                 accent: FlightyColors.accent,
+                                isSelected: shortestRouteKey != null &&
+                                    dashboard.selectedRoutes
+                                        .contains(shortestRouteKey),
+                                onTap: () => controller.toggleRouteFilter(
+                                  stats.shortestFlight!.origin.iataCode,
+                                  stats.shortestFlight!.destination.iataCode,
+                                  focusFlightId: stats.shortestFlight!.id,
+                                ),
                               ),
                             if (stats.topRoute != null)
                               _HighlightChip(
@@ -339,6 +509,13 @@ class PassportSheet extends ConsumerWidget {
                                 value: stats.topRoute!.label,
                                 detail: '${stats.topRoute!.flightCount}×',
                                 accent: FlightyColors.amber,
+                                isSelected: topRouteKey != null &&
+                                    dashboard.selectedRoutes
+                                        .contains(topRouteKey),
+                                onTap: () => controller.toggleRouteFilter(
+                                  stats.topRoute!.iataA,
+                                  stats.topRoute!.iataB,
+                                ),
                               ),
                             if (stats.topAirport != null)
                               _HighlightChip(
@@ -347,12 +524,19 @@ class PassportSheet extends ConsumerWidget {
                                 detail:
                                     '${stats.topAirport!.visitCount}× · ${stats.topAirport!.airport.city}',
                                 accent: FlightyColors.accent,
+                                isSelected: dashboard.selectedAirports.contains(
+                                  stats.topAirport!.airport.iataCode
+                                      .toUpperCase(),
+                                ),
+                                onTap: () => controller.toggleAirportFilter(
+                                  stats.topAirport!.airport.iataCode,
+                                ),
                               ),
                           ],
                         ),
                         const SizedBox(height: 16),
 
-                        // Yearly mileage breakdown
+                        // Yearly mileage breakdown (tapping a year stacks timeframe!)
                         if (stats.yearlyStats.isNotEmpty) ...<Widget>[
                           Text(
                             l10n.passportYearlyMiles.toUpperCase(),
@@ -361,23 +545,53 @@ class PassportSheet extends ConsumerWidget {
                           const SizedBox(height: 8),
                           _YearlyBarsCard(
                             yearlyStats: stats.yearlyStats,
+                            activeDateSliceLabel: dashboard.dateSliceLabel,
                             formatInt: _formatInt,
+                            onTapYear: (int year) {
+                              if (dashboard.dateSliceLabel == '$year') {
+                                controller.clearDateRange();
+                              } else {
+                                controller.setYearSlice(year);
+                              }
+                            },
                           ),
                           const SizedBox(height: 16),
                         ],
 
-                        // Airport Stamp Badges
-                        Text(
-                          '${l10n.passportAirportStamps.toUpperCase()} (${stats.uniqueAirportCount})',
-                          style: FlightyTextStyles.monoCaption,
+                        // Tappable Multi-Select Airport Stamp Badges
+                        Row(
+                          children: <Widget>[
+                            Text(
+                              '${l10n.passportAirportStamps.toUpperCase()} (${stats.uniqueAirportCount})',
+                              style: FlightyTextStyles.monoCaption,
+                            ),
+                            const Spacer(),
+                            if (dashboard.selectedAirports.isNotEmpty)
+                              Text(
+                                l10n.passportSelectedCount(
+                                  dashboard.selectedAirports.length,
+                                ),
+                                style: FlightyTextStyles.monoCaption.copyWith(
+                                  color: FlightyColors.accent,
+                                ),
+                              ),
+                          ],
                         ),
                         const SizedBox(height: 8),
                         Wrap(
                           spacing: 6,
                           runSpacing: 6,
                           children: <Widget>[
-                            for (final stat in stats.topAirports.take(24))
-                              _AirportStampBadge(stat: stat),
+                            for (final stat in stats.topAirports.take(36))
+                              _AirportStampBadge(
+                                stat: stat,
+                                isSelected: dashboard.selectedAirports.contains(
+                                  stat.airport.iataCode.toUpperCase(),
+                                ),
+                                onTap: () => controller.toggleAirportFilter(
+                                  stat.airport.iataCode,
+                                ),
+                              ),
                           ],
                         ),
 
@@ -408,11 +622,53 @@ class PassportSheet extends ConsumerWidget {
                             barColor: FlightyColors.accent,
                           ),
                         ],
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 12),
                       ],
                     ),
                   ),
                 ),
+
+                // Sticky stacked filter bar when airport/route filters are active
+                if (dashboard.hasSpatialFilter) ...<Widget>[
+                  const Divider(height: 1),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: <Widget>[
+                      OutlinedButton(
+                        onPressed: controller.clearSpatialFilters,
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: FlightyColors.amber,
+                          side: BorderSide(
+                            color: FlightyColors.amber.withValues(alpha: 0.5),
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 12,
+                          ),
+                        ),
+                        child: Text(l10n.actionClear),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: FilledButton.icon(
+                          onPressed: () => Navigator.of(context).pop(),
+                          icon: const Icon(Icons.filter_list_rounded, size: 18),
+                          label: Text(
+                            l10n.passportViewMatchingFlights(matchingCount),
+                          ),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: FlightyColors.accent,
+                            foregroundColor: FlightyColors.canvas,
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            textStyle:
+                                const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
             ],
           ),
         ),
@@ -454,103 +710,161 @@ class _HighlightChip extends StatelessWidget {
     required this.value,
     required this.detail,
     required this.accent,
+    required this.isSelected,
+    required this.onTap,
   });
 
   final String title;
   final String value;
   final String detail;
   final Color accent;
+  final bool isSelected;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: FlightyColors.surfaceElevated,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: FlightyColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Text(
-            title.toUpperCase(),
-            style: FlightyTextStyles.monoCaption.copyWith(fontSize: 10),
+    return Material(
+      color: isSelected
+          ? accent.withValues(alpha: 0.16)
+          : FlightyColors.surfaceElevated,
+      borderRadius: BorderRadius.circular(14),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: isSelected ? accent : FlightyColors.border,
+              width: isSelected ? 1.5 : 1.0,
+            ),
           ),
-          const SizedBox(height: 3),
-          Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Text(
-                value,
-                style: FlightyTextStyles.monoTelemetry.copyWith(
-                  fontSize: 14,
-                  color: accent,
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(
+                    title.toUpperCase(),
+                    style: FlightyTextStyles.monoCaption.copyWith(
+                      fontSize: 10,
+                      color: isSelected ? accent : FlightyColors.textMuted,
+                    ),
+                  ),
+                  if (isSelected) ...<Widget>[
+                    const SizedBox(width: 5),
+                    Icon(Icons.check_circle_rounded, size: 12, color: accent),
+                  ],
+                ],
               ),
-              const SizedBox(width: 6),
-              Text(
-                detail,
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: FlightyColors.textSecondary,
-                ),
+              const SizedBox(height: 3),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(
+                    value,
+                    style: FlightyTextStyles.monoTelemetry.copyWith(
+                      fontSize: 14,
+                      color: accent,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    detail,
+                    style: const TextStyle(
+                      fontSize: 11,
+                      color: FlightyColors.textSecondary,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }
 }
 
 class _AirportStampBadge extends StatelessWidget {
-  const _AirportStampBadge({required this.stat});
+  const _AirportStampBadge({
+    required this.stat,
+    required this.isSelected,
+    required this.onTap,
+  });
 
   final AirportVisitStat stat;
+  final bool isSelected;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final country =
         stat.airport.countryCode == 'XX' ? '' : ' · ${stat.airport.countryCode}';
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: FlightyColors.surfaceElevated,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: FlightyColors.border),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Text(
-            stat.airport.iataCode,
-            style: FlightyTextStyles.monoPill.copyWith(
-              color: FlightyColors.textPrimary,
-              fontSize: 12,
+    return Material(
+      color: isSelected
+          ? FlightyColors.accentContainer
+          : FlightyColors.surfaceElevated,
+      borderRadius: BorderRadius.circular(10),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: isSelected ? FlightyColors.accent : FlightyColors.border,
+              width: isSelected ? 1.5 : 1.0,
             ),
           ),
-          Text(
-            country,
-            style: FlightyTextStyles.monoCaption.copyWith(fontSize: 10),
-          ),
-          const SizedBox(width: 6),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-            decoration: BoxDecoration(
-              color: FlightyColors.accentContainer,
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: Text(
-              '×${stat.visitCount}',
-              style: FlightyTextStyles.monoCaption.copyWith(
-                color: FlightyColors.accent,
-                fontSize: 10,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              if (isSelected) ...<Widget>[
+                const Icon(
+                  Icons.check_rounded,
+                  size: 13,
+                  color: FlightyColors.accent,
+                ),
+                const SizedBox(width: 4),
+              ],
+              Text(
+                stat.airport.iataCode,
+                style: FlightyTextStyles.monoPill.copyWith(
+                  color: isSelected
+                      ? FlightyColors.accent
+                      : FlightyColors.textPrimary,
+                  fontSize: 12,
+                ),
               ),
-            ),
+              Text(
+                country,
+                style: FlightyTextStyles.monoCaption.copyWith(fontSize: 10),
+              ),
+              const SizedBox(width: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? FlightyColors.accent.withValues(alpha: 0.25)
+                      : FlightyColors.accentContainer,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  '×${stat.visitCount}',
+                  style: FlightyTextStyles.monoCaption.copyWith(
+                    color: FlightyColors.accent,
+                    fontSize: 10,
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -559,11 +873,15 @@ class _AirportStampBadge extends StatelessWidget {
 class _YearlyBarsCard extends StatelessWidget {
   const _YearlyBarsCard({
     required this.yearlyStats,
+    required this.activeDateSliceLabel,
     required this.formatInt,
+    required this.onTapYear,
   });
 
   final List<YearTravelStat> yearlyStats;
+  final String? activeDateSliceLabel;
   final String Function(int) formatInt;
+  final ValueChanged<int> onTapYear;
 
   @override
   Widget build(BuildContext context) {
@@ -572,58 +890,73 @@ class _YearlyBarsCard extends StatelessWidget {
       (m, s) => s.totalMiles > m ? s.totalMiles : m,
     );
 
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: FlightyColors.surfaceElevated,
+    return Material(
+      color: FlightyColors.surfaceElevated,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: FlightyColors.border),
+        side: const BorderSide(color: FlightyColors.border),
       ),
-      child: Column(
-        children: <Widget>[
-          for (final stat in yearlyStats) ...<Widget>[
-            Row(
-              children: <Widget>[
-                SizedBox(
-                  width: 44,
-                  child: Text(
-                    '${stat.year}',
-                    style: FlightyTextStyles.monoPill.copyWith(
-                      color: FlightyColors.textPrimary,
-                      fontSize: 12,
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(999),
-                    child: LinearProgressIndicator(
-                      value: (stat.totalMiles / maxMiles).clamp(0.05, 1.0),
-                      minHeight: 8,
-                      backgroundColor: FlightyColors.border,
-                      valueColor: const AlwaysStoppedAnimation<Color>(
-                        FlightyColors.amber,
+      child: Padding(
+        padding: const EdgeInsets.all(10),
+        child: Column(
+          children: <Widget>[
+            for (final stat in yearlyStats) ...<Widget>[
+              InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: () => onTapYear(stat.year),
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+                  child: Row(
+                    children: <Widget>[
+                      SizedBox(
+                        width: 44,
+                        child: Text(
+                          '${stat.year}',
+                          style: FlightyTextStyles.monoPill.copyWith(
+                            color: activeDateSliceLabel == '${stat.year}'
+                                ? FlightyColors.accent
+                                : FlightyColors.textPrimary,
+                            fontSize: 12,
+                          ),
+                        ),
                       ),
-                    ),
+                      Expanded(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(999),
+                          child: LinearProgressIndicator(
+                            value: (stat.totalMiles / maxMiles).clamp(0.05, 1.0),
+                            minHeight: 8,
+                            backgroundColor: FlightyColors.border,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              activeDateSliceLabel == '${stat.year}'
+                                  ? FlightyColors.accent
+                                  : FlightyColors.amber,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      SizedBox(
+                        width: 96,
+                        child: Text(
+                          '${formatInt(stat.totalMiles.round())} mi · ${stat.flightCount}',
+                          textAlign: TextAlign.right,
+                          style: FlightyTextStyles.monoCaption.copyWith(
+                            color: FlightyColors.textSecondary,
+                            fontSize: 10.5,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(width: 10),
-                SizedBox(
-                  width: 96,
-                  child: Text(
-                    '${formatInt(stat.totalMiles.round())} mi · ${stat.flightCount}',
-                    textAlign: TextAlign.right,
-                    style: FlightyTextStyles.monoCaption.copyWith(
-                      color: FlightyColors.textSecondary,
-                      fontSize: 10.5,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            if (stat != yearlyStats.last) const SizedBox(height: 8),
+              ),
+              if (stat != yearlyStats.last) const SizedBox(height: 2),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

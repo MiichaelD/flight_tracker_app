@@ -179,5 +179,83 @@ PTY - SFO 2026 Dec
     expect(find.text('SFO'), findsAtLeastNWidgets(1));
     expect(find.text('PTY'), findsAtLeastNWidgets(1));
     expect(find.text('2026'), findsOneWidget);
+
+    // Tapping share icon opens the selectable Passport Summary dialog
+    await tester.tap(find.byTooltip('Copiar resumen del pasaporte'));
+    await tester.pumpAndSettle();
+    expect(find.text('Copiar resumen del pasaporte'), findsOneWidget);
+    await tester.tap(find.text('Listo'));
+    await tester.pumpAndSettle();
+
+    // Tapping an airport stamp toggles filter & surfaces View Matching Flights CTA
+    final ptyStamp = find.text('PTY').last;
+    await tester.ensureVisible(ptyStamp);
+    await tester.pumpAndSettle();
+    await tester.tap(ptyStamp);
+    await tester.pumpAndSettle();
+    expect(container.read(flightsControllerProvider).selectedAirports, <String>{'PTY'});
+    expect(find.text('Ver 2 vuelos coincidentes'), findsOneWidget);
+  });
+
+  test('Stackable airport, route, and timeframe filters compose cleanly and persist across restarts', () async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+
+    final s1 = ProviderContainer(
+      overrides: <Override>[appDatabaseProvider.overrideWithValue(db)],
+    );
+    final c1 = s1.read(flightsControllerProvider.notifier);
+    await c1.whenHydrated;
+
+    c1.importFromText('''
+SFO - PTY 2026 Nov
+PTY - SFO 2026 Dec
+SFO - LHR 2025 Jun
+LAX - MEX 2026 Apr
+''');
+    await c1.whenIdle;
+    expect(s1.read(flightsControllerProvider).scopedFlights, hasLength(4));
+
+    // Filter to single airport LHR -> 1 flight
+    c1.toggleAirportFilter('LHR');
+    expect(s1.read(flightsControllerProvider).scopedFlights, hasLength(1));
+
+    // Stack second airport MEX (multi-airport selection) -> 2 flights (LHR + MEX)
+    c1.toggleAirportFilter('MEX');
+    expect(s1.read(flightsControllerProvider).scopedFlights, hasLength(2));
+
+    // Stack timeframe 2026 (AND with spatial filter) -> only LAX-MEX in 2026 remains!
+    c1.setYearSlice(2026);
+    expect(s1.read(flightsControllerProvider).scopedFlights, hasLength(1));
+    expect(
+      s1.read(flightsControllerProvider).scopedFlights.first.destination.iataCode,
+      'MEX',
+    );
+
+    // Also stack route PTY <-> SFO -> adds the two 2026 PTY/SFO flights (total 3)
+    c1.toggleRouteFilter('PTY', 'SFO');
+    expect(s1.read(flightsControllerProvider).scopedFlights, hasLength(3));
+    await c1.whenIdle;
+    s1.dispose();
+
+    // Restart app -> persisted stacked filters restore automatically!
+    final s2 = ProviderContainer(
+      overrides: <Override>[appDatabaseProvider.overrideWithValue(db)],
+    );
+    addTearDown(s2.dispose);
+    final c2 = s2.read(flightsControllerProvider.notifier);
+    await c2.whenHydrated;
+
+    final restored = s2.read(flightsControllerProvider);
+    expect(restored.selectedAirports, <String>{'LHR', 'MEX'});
+    expect(restored.selectedRoutes, <String>{'PTY-SFO'});
+    expect(restored.dateSliceLabel, '2026');
+    expect(restored.scopedFlights, hasLength(3));
+
+    // Clear spatial filters keeps timeframe 2026 (3 flights in 2026)
+    c2.clearSpatialFilters();
+    expect(s2.read(flightsControllerProvider).hasSpatialFilter, isFalse);
+    expect(s2.read(flightsControllerProvider).hasDateFilter, isTrue);
+    expect(s2.read(flightsControllerProvider).scopedFlights, hasLength(3));
   });
 }

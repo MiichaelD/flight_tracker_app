@@ -17,6 +17,8 @@ class PersistedUiState {
     this.dateSliceLabel,
     this.linkedFeedUrl,
     this.linkedFeedTitle,
+    this.selectedAirports = const <String>[],
+    this.selectedRoutes = const <String>[],
   });
 
   final String? filterName;
@@ -26,6 +28,8 @@ class PersistedUiState {
   final String? dateSliceLabel;
   final String? linkedFeedUrl;
   final String? linkedFeedTitle;
+  final List<String> selectedAirports;
+  final List<String> selectedRoutes;
 }
 
 /// User-controlled Google Drive `appDataFolder` sync preferences persisted
@@ -97,6 +101,8 @@ class FlightLocalRepository {
   static const String _driveSignedInEmailKey = 'drive_signed_in_email';
   static const String _uiLocaleKey = 'ui_locale';
   static const String _liveActivityEnabledKey = 'live_activity_enabled';
+  static const String _uiSelectedAirportsKey = 'ui_selected_airports';
+  static const String _uiSelectedRoutesKey = 'ui_selected_routes';
 
   final AppDatabase _db;
   final Uuid _uuid;
@@ -247,6 +253,17 @@ class FlightLocalRepository {
 
     final startRaw = await readNonEmpty(_uiDateStartKey);
     final endRaw = await readNonEmpty(_uiDateEndKey);
+    final airportsRaw = await readNonEmpty(_uiSelectedAirportsKey);
+    final routesRaw = await readNonEmpty(_uiSelectedRoutesKey);
+
+    List<String> splitCsv(String? raw) {
+      if (raw == null || raw.isEmpty) return const <String>[];
+      return raw
+          .split(',')
+          .map((e) => e.trim().toUpperCase())
+          .where((e) => e.isNotEmpty)
+          .toList(growable: false);
+    }
 
     return PersistedUiState(
       filterName: await readNonEmpty(_uiFilterKey),
@@ -258,6 +275,8 @@ class FlightLocalRepository {
       dateSliceLabel: await readNonEmpty(_uiDateLabelKey),
       linkedFeedUrl: await readNonEmpty(_linkedFeedUrlKey),
       linkedFeedTitle: await readNonEmpty(_linkedFeedTitleKey),
+      selectedAirports: splitCsv(airportsRaw),
+      selectedRoutes: splitCsv(routesRaw),
     );
   }
 
@@ -298,6 +317,16 @@ class FlightLocalRepository {
       await _db.setSyncMetadataValue(
         _linkedFeedTitleKey,
         uiState.linkedFeedTitle ?? '',
+        updatedAtUtc: now,
+      );
+      await _db.setSyncMetadataValue(
+        _uiSelectedAirportsKey,
+        uiState.selectedAirports.join(','),
+        updatedAtUtc: now,
+      );
+      await _db.setSyncMetadataValue(
+        _uiSelectedRoutesKey,
+        uiState.selectedRoutes.join(','),
         updatedAtUtc: now,
       );
     });

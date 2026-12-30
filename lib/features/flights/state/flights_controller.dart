@@ -49,6 +49,8 @@ class FlightsDashboardState {
     this.dateRangeStartUtc,
     this.dateRangeEndUtc,
     this.dateSliceLabel,
+    this.selectedAirports = const <String>{},
+    this.selectedRoutes = const <String>{},
     this.linkedFeedRef,
     this.linkedFeedBearerToken,
     this.linkedFeedTitle,
@@ -73,6 +75,14 @@ class FlightsDashboardState {
   /// Optional human-readable label for the active preset (e.g. `2026 YTD`).
   final String? dateSliceLabel;
 
+  /// Multi-select uppercase IATA airport codes (matches flights departing from
+  /// or arriving at any selected airport). Stacks with date slice and routes.
+  final Set<String> selectedAirports;
+
+  /// Multi-select canonical undirected route keys (`AAA-BBB`, alphabetically
+  /// ordered) matching flights between those two airports in either direction.
+  final Set<String> selectedRoutes;
+
   /// Runtime-linked Google Docs / Keep feed reference (never baked into app).
   final ParsedGoogleFeedRef? linkedFeedRef;
   final String? linkedFeedBearerToken;
@@ -87,6 +97,41 @@ class FlightsDashboardState {
 
   bool get hasDateFilter =>
       dateRangeStartUtc != null || dateRangeEndUtc != null;
+
+  bool get hasSpatialFilter =>
+      selectedAirports.isNotEmpty || selectedRoutes.isNotEmpty;
+
+  bool get hasAnyFilter => hasDateFilter || hasSpatialFilter;
+
+  /// Builds a canonical undirected route key (`AAA-BBB`) for any airport pair.
+  static String canonicalRouteKey(String iataA, String iataB) {
+    final a = iataA.trim().toUpperCase();
+    final b = iataB.trim().toUpperCase();
+    return a.compareTo(b) <= 0 ? '$a-$b' : '$b-$a';
+  }
+
+  /// Formats a canonical route key (`AAA-BBB`) for display (`AAA ↔ BBB`).
+  static String formatRouteKey(String routeKey) {
+    final parts = routeKey.split('-');
+    if (parts.length == 2) return '${parts[0]} ↔ ${parts[1]}';
+    return routeKey;
+  }
+
+  /// Compact label combining active date slice and spatial filters for HUDs.
+  String? get activeScopeBadge {
+    final parts = <String>[
+      if (dateSliceLabel != null && dateSliceLabel!.isNotEmpty) dateSliceLabel!,
+      if (selectedAirports.isNotEmpty)
+        selectedAirports.length <= 2
+            ? (selectedAirports.toList()..sort()).join('+')
+            : '${selectedAirports.length} IATA',
+      if (selectedRoutes.isNotEmpty)
+        selectedRoutes.length == 1
+            ? formatRouteKey(selectedRoutes.first)
+            : '${selectedRoutes.length} ROUTES',
+    ];
+    return parts.isEmpty ? null : parts.join(' · ');
+  }
 
   /// Distinct departure years across all non-deleted flights, newest first.
   List<int> get availableYears {
@@ -132,9 +177,28 @@ class FlightsDashboardState {
     }).toList(growable: false);
   }
 
-  /// Flights matching both the active date slice and the All/Upcoming/Logbook tab.
+  /// Flights matching both the active date slice and any selected airport or
+  /// route filters (multi-selection within airports/routes, stacked with AND
+  /// against the active date slice).
+  List<Flight> get scopedFlights {
+    final dated = dateFilteredFlights;
+    if (!hasSpatialFilter) return dated;
+    return dated.where((f) {
+      final orig = f.origin.iataCode.toUpperCase();
+      final dest = f.destination.iataCode.toUpperCase();
+      final matchesAirport = selectedAirports.contains(orig) ||
+          selectedAirports.contains(dest);
+      final matchesRoute = selectedRoutes.contains(
+        canonicalRouteKey(orig, dest),
+      );
+      return matchesAirport || matchesRoute;
+    }).toList(growable: false);
+  }
+
+  /// Flights matching the active date slice, spatial filters, and the
+  /// All/Upcoming/Logbook tab.
   List<Flight> get filteredFlights {
-    final scoped = dateFilteredFlights;
+    final scoped = scopedFlights;
     switch (filter) {
       case FlightListFilter.all:
         return scoped;
@@ -145,10 +209,10 @@ class FlightsDashboardState {
     }
   }
 
-  /// Active selected flight, automatically staying inside [dateFilteredFlights]
-  /// when a date slice is applied.
+  /// Active selected flight, automatically staying inside [scopedFlights]
+  /// when a date slice or airport/route filter is applied.
   Flight? get selectedFlight {
-    final scoped = dateFilteredFlights;
+    final scoped = scopedFlights;
     if (scoped.isEmpty) return null;
     if (selectedFlightId != null) {
       for (final flight in scoped) {
@@ -159,13 +223,13 @@ class FlightsDashboardState {
     return filtered.isNotEmpty ? filtered.first : scoped.first;
   }
 
-  double get totalMiles => dateFilteredFlights
+  double get totalMiles => scopedFlights
       .where((f) => !f.status.isCanceled)
       .fold<double>(0.0, (sum, f) => sum + (f.distanceMiles ?? 0.0));
 
   int get uniqueAirportCount {
     final codes = <String>{};
-    for (final f in dateFilteredFlights) {
+    for (final f in scopedFlights) {
       if (f.status.isCanceled) continue;
       codes.add(f.origin.iataCode);
       codes.add(f.destination.iataCode);
@@ -175,7 +239,7 @@ class FlightsDashboardState {
 
   int get uniqueCountryCount {
     final countries = <String>{};
-    for (final f in dateFilteredFlights) {
+    for (final f in scopedFlights) {
       if (f.status.isCanceled) continue;
       if (f.origin.countryCode != 'XX') countries.add(f.origin.countryCode);
       if (f.destination.countryCode != 'XX') {
@@ -195,6 +259,8 @@ class FlightsDashboardState {
     DateTime? dateRangeStartUtc,
     DateTime? dateRangeEndUtc,
     String? dateSliceLabel,
+    Set<String>? selectedAirports,
+    Set<String>? selectedRoutes,
     ParsedGoogleFeedRef? linkedFeedRef,
     String? linkedFeedBearerToken,
     String? linkedFeedTitle,
@@ -204,6 +270,7 @@ class FlightsDashboardState {
     bool clearSelectedFlight = false,
     bool clearSimulatedPhase = false,
     bool clearDateRange = false,
+    bool clearSpatialFilters = false,
     bool clearLinkedFeed = false,
   }) {
     return FlightsDashboardState(
@@ -226,6 +293,12 @@ class FlightsDashboardState {
       dateSliceLabel: clearDateRange
           ? null
           : (dateSliceLabel ?? this.dateSliceLabel),
+      selectedAirports: clearSpatialFilters
+          ? const <String>{}
+          : (selectedAirports ?? this.selectedAirports),
+      selectedRoutes: clearSpatialFilters
+          ? const <String>{}
+          : (selectedRoutes ?? this.selectedRoutes),
       linkedFeedRef:
           clearLinkedFeed ? null : (linkedFeedRef ?? this.linkedFeedRef),
       linkedFeedBearerToken: clearLinkedFeed
@@ -344,6 +417,8 @@ class FlightsController extends Notifier<FlightsDashboardState> {
         dateRangeStartUtc: uiState.dateRangeStartUtc,
         dateRangeEndUtc: uiState.dateRangeEndUtc,
         dateSliceLabel: uiState.dateSliceLabel,
+        selectedAirports: uiState.selectedAirports.toSet(),
+        selectedRoutes: uiState.selectedRoutes.toSet(),
         linkedFeedRef: linkedRef,
         linkedFeedTitle: uiState.linkedFeedTitle,
         isDemoData: false,
@@ -392,6 +467,8 @@ class FlightsController extends Notifier<FlightsDashboardState> {
       dateSliceLabel: state.dateSliceLabel,
       linkedFeedUrl: state.linkedFeedRef?.originalUrl,
       linkedFeedTitle: state.linkedFeedTitle,
+      selectedAirports: state.selectedAirports.toList()..sort(),
+      selectedRoutes: state.selectedRoutes.toList()..sort(),
     );
     _enqueuePersistence((repo) => repo.saveUiState(snapshot));
   }
@@ -536,6 +613,92 @@ class FlightsController extends Notifier<FlightsDashboardState> {
     _persistUiStateSnapshot();
   }
 
+  // ---------------------------------------------------------------------------
+  // Stackable Airport & Route Filters (Multi-Select)
+  // ---------------------------------------------------------------------------
+
+  /// Toggles an IATA airport code in [FlightsDashboardState.selectedAirports].
+  /// Stacks with other selected airports, routes, and the active date slice.
+  void toggleAirportFilter(String rawIata) {
+    final code = rawIata.trim().toUpperCase();
+    if (code.isEmpty) return;
+
+    final updated = Set<String>.from(state.selectedAirports);
+    if (!updated.remove(code)) {
+      updated.add(code);
+    }
+
+    final next = state.copyWith(
+      selectedAirports: Set<String>.unmodifiable(updated),
+      clearSimulatedPhase: true,
+    );
+    final nextSelected = next.selectedFlight?.id;
+    state = next.copyWith(
+      selectedFlightId: nextSelected,
+      clearSelectedFlight: nextSelected == null,
+    );
+    _persistUiStateSnapshot();
+  }
+
+  /// Toggles an undirected route (`iataA ↔ iataB`) in
+  /// [FlightsDashboardState.selectedRoutes]. Optionally focuses [focusFlightId]
+  /// when enabling (e.g. when tapping Longest or Shortest Flight in Passport).
+  void toggleRouteFilter(
+    String iataA,
+    String iataB, {
+    String? focusFlightId,
+  }) {
+    final key = FlightsDashboardState.canonicalRouteKey(iataA, iataB);
+    final updated = Set<String>.from(state.selectedRoutes);
+    final added = !updated.remove(key);
+    if (added) {
+      updated.add(key);
+    }
+
+    final next = state.copyWith(
+      selectedRoutes: Set<String>.unmodifiable(updated),
+      selectedFlightId: added && focusFlightId != null
+          ? focusFlightId
+          : state.selectedFlightId,
+      clearSimulatedPhase: true,
+    );
+    final nextSelected = next.selectedFlight?.id;
+    state = next.copyWith(
+      selectedFlightId: nextSelected,
+      clearSelectedFlight: nextSelected == null,
+    );
+    _persistUiStateSnapshot();
+  }
+
+  /// Clears all selected airport and route filters while preserving Date Slice.
+  void clearSpatialFilters() {
+    final next = state.copyWith(
+      clearSpatialFilters: true,
+      clearSimulatedPhase: true,
+    );
+    final nextSelected = next.selectedFlight?.id;
+    state = next.copyWith(
+      selectedFlightId: nextSelected,
+      clearSelectedFlight: nextSelected == null,
+    );
+    _persistUiStateSnapshot();
+  }
+
+  /// Clears both date slice and airport/route filters in one tap.
+  void clearAllFilters() {
+    final next = state.copyWith(
+      clearDateRange: true,
+      clearSpatialFilters: true,
+      clearSimulatedPhase: true,
+    );
+    final nextSelected = next.selectedFlight?.id;
+    state = next.copyWith(
+      selectedFlightId: nextSelected,
+      clearSelectedFlight: nextSelected == null,
+    );
+    _persistUiStateSnapshot();
+  }
+
   /// Loads generic non-personal sample flights strictly in-memory so evaluating
   /// Demo Mode never pollutes or overwrites persisted user data in Drift.
   void loadDemoFlights() {
@@ -608,6 +771,7 @@ class FlightsController extends Notifier<FlightsDashboardState> {
       isHydrated: true,
       clearSimulatedPhase: true,
       clearDateRange: true,
+      clearSpatialFilters: true,
     );
 
     if (shouldReplace) {

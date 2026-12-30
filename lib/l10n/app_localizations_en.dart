@@ -112,6 +112,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get snackCopiedSql => 'Copied SQLite .sql dump to clipboard.';
 
   @override
+  String get snackCopyFailed =>
+      'Automatic clipboard copy failed — select and copy below.';
+
+  @override
   String get emptyEyebrow => 'DEPARTURE BOARD READY';
 
   @override
@@ -572,4 +576,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get liveActivityStoppedSnack => 'Stopped live flight telemetry.';
+
+  @override
+  String get actionClear => 'Clear';
+
+  @override
+  String get actionCopy => 'Copy';
+
+  @override
+  String get actionDone => 'Done';
+
+  @override
+  String get passportManualCopyHint =>
+      'Select and copy the summary above if your browser restricts automatic clipboard access over HTTP.';
+
+  @override
+  String get passportTapToFilterHint =>
+      'Tap any airport stamp, route, hub, or year to stack filters.';
+
+  @override
+  String passportSelectedCount(int count) {
+    return '$count SELECTED';
+  }
+
+  @override
+  String passportViewMatchingFlights(int count) {
+    return 'View $count Matching Flights';
+  }
+
+  @override
+  String get activeFiltersLabel => 'ACTIVE FILTERS';
+
+  @override
+  String get noFlightsMatchingFilters => 'No flights match the active filters.';
+
+  @override
+  String get resetAllFilters => 'Reset All Filters';
 }

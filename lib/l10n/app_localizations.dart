@@ -281,6 +281,12 @@ abstract class AppLocalizations {
   /// **'Copied SQLite .sql dump to clipboard.'**
   String get snackCopiedSql;
 
+  /// No description provided for @snackCopyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic clipboard copy failed — select and copy below.'**
+  String get snackCopyFailed;
+
   /// No description provided for @emptyEyebrow.
   ///
   /// In en, this message translates to:
@@ -1144,6 +1150,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Stopped live flight telemetry.'**
   String get liveActivityStoppedSnack;
+
+  /// No description provided for @actionClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get actionClear;
+
+  /// No description provided for @actionCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get actionCopy;
+
+  /// No description provided for @actionDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get actionDone;
+
+  /// No description provided for @passportManualCopyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select and copy the summary above if your browser restricts automatic clipboard access over HTTP.'**
+  String get passportManualCopyHint;
+
+  /// No description provided for @passportTapToFilterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap any airport stamp, route, hub, or year to stack filters.'**
+  String get passportTapToFilterHint;
+
+  /// No description provided for @passportSelectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} SELECTED'**
+  String passportSelectedCount(int count);
+
+  /// No description provided for @passportViewMatchingFlights.
+  ///
+  /// In en, this message translates to:
+  /// **'View {count} Matching Flights'**
+  String passportViewMatchingFlights(int count);
+
+  /// No description provided for @activeFiltersLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'ACTIVE FILTERS'**
+  String get activeFiltersLabel;
+
+  /// No description provided for @noFlightsMatchingFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'No flights match the active filters.'**
+  String get noFlightsMatchingFilters;
+
+  /// No description provided for @resetAllFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset All Filters'**
+  String get resetAllFilters;
 }
 
 class _AppLocalizationsDelegate

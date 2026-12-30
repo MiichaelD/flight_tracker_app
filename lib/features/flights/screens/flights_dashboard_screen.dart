@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../app/l10n/language_picker_sheet.dart';
 import '../../../app/l10n/locale_controller.dart';
 import '../../../app/theme/flighty_theme.dart';
+import '../../../core/utils/clipboard_helper.dart';
 import '../../../core/utils/flight_notes_importer.dart';
 import '../../../data/remote/google_docs_feed_service.dart';
 import '../../../domain/models/models.dart';
@@ -49,11 +49,36 @@ class _FlightsDashboardScreenState
 
   final DraggableScrollableController _sheetController =
       DraggableScrollableController();
+  bool _isSheetExpanded = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _sheetController.addListener(_onSheetSizeChanged);
+  }
 
   @override
   void dispose() {
+    _sheetController.removeListener(_onSheetSizeChanged);
     _sheetController.dispose();
     super.dispose();
+  }
+
+  void _onSheetSizeChanged() {
+    if (!_sheetController.isAttached) return;
+    final expanded = _sheetController.size > _minSheetSize + 0.03;
+    if (expanded != _isSheetExpanded && mounted) {
+      setState(() => _isSheetExpanded = expanded);
+    }
+  }
+
+  void _collapseSheetToMin() {
+    if (!_sheetController.isAttached) return;
+    _sheetController.animateTo(
+      _minSheetSize,
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+    );
   }
 
   /// Directly drags the bottom sheet from the pinned handle bar regardless of
@@ -257,30 +282,105 @@ class _FlightsDashboardScreenState
     }
   }
 
-  Future<void> _exportJson() async {
-    final json = ref.read(flightsControllerProvider.notifier).exportBackupJson();
-    await Clipboard.setData(ClipboardData(text: json));
-    if (!mounted) return;
+  void _showCopyToast({
+    required bool succeeded,
+    required String successText,
+    required String failureText,
+  }) {
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
       ..showSnackBar(
         SnackBar(
-          content: Text(context.l10n.snackCopiedJson),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: succeeded
+              ? FlightyColors.surfaceElevated
+              : FlightyColors.redContainer,
+          content: Row(
+            children: <Widget>[
+              Icon(
+                succeeded
+                    ? Icons.check_circle_rounded
+                    : Icons.error_outline_rounded,
+                size: 18,
+                color: succeeded ? FlightyColors.green : FlightyColors.red,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  succeeded ? successText : failureText,
+                  style: const TextStyle(color: FlightyColors.textPrimary),
+                ),
+              ),
+            ],
+          ),
         ),
       );
   }
 
+  Future<void> _showFallbackCopyDialog(String title, String payload) async {
+    final l10n = context.l10n;
+    await showDialog<void>(
+      context: context,
+      builder: (BuildContext dialogContext) {
+        return AlertDialog(
+          backgroundColor: FlightyColors.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: const BorderSide(color: FlightyColors.border),
+          ),
+          title: Text(title),
+          content: SizedBox(
+            width: 420,
+            child: SingleChildScrollView(
+              child: SelectableText(
+                payload,
+                style: const TextStyle(
+                  fontFamily: 'monospace',
+                  fontSize: 11,
+                  color: FlightyColors.textPrimary,
+                ),
+              ),
+            ),
+          ),
+          actions: <Widget>[
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(l10n.actionDone),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _exportJson() async {
+    final json = ref.read(flightsControllerProvider.notifier).exportBackupJson();
+    final ok = await ClipboardHelper.copyText(json);
+    if (!mounted) return;
+    final l10n = context.l10n;
+    _showCopyToast(
+      succeeded: ok,
+      successText: l10n.snackCopiedJson,
+      failureText: l10n.snackCopyFailed,
+    );
+    if (!ok) {
+      await _showFallbackCopyDialog(l10n.menuExportJson, json);
+    }
+  }
+
   Future<void> _exportSql() async {
     final sql = ref.read(flightsControllerProvider.notifier).exportSqlDump();
-    await Clipboard.setData(ClipboardData(text: sql));
+    final ok = await ClipboardHelper.copyText(sql);
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..clearSnackBars()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(context.l10n.snackCopiedSql),
-        ),
-      );
+    final l10n = context.l10n;
+    _showCopyToast(
+      succeeded: ok,
+      successText: l10n.snackCopiedSql,
+      failureText: l10n.snackCopyFailed,
+    );
+    if (!ok) {
+      await _showFallbackCopyDialog(l10n.menuExportSql, sql);
+    }
   }
 
   @override
@@ -291,205 +391,235 @@ class _FlightsDashboardScreenState
     final selectedCard = ref.watch(selectedFlightCardStateProvider);
     final filteredCards = ref.watch(filteredFlightCardStatesProvider);
 
-    return Scaffold(
-      body: LayoutBuilder(
-        builder: (BuildContext context, BoxConstraints constraints) {
-          final isWide =
-              constraints.maxWidth >= FlightsDashboardScreen.wideBreakpoint;
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final isWide =
+            constraints.maxWidth >= FlightsDashboardScreen.wideBreakpoint;
+        final canPopNow = isWide || !_isSheetExpanded;
 
-          final mapWidget = GreatCircleMapCanvas(
-            allFlights: dashboard.dateFilteredFlights,
-            selectedCardState: selectedCard,
-            totalMiles: dashboard.totalMiles,
-            uniqueAirportCount: dashboard.uniqueAirportCount,
-            uniqueCountryCount: dashboard.uniqueCountryCount,
-            dateSliceLabel: dashboard.dateSliceLabel,
-            bottomOverlayPadding: isWide ? 0.0 : constraints.maxHeight * 0.34,
-          );
+        return PopScope(
+          canPop: canPopNow,
+          onPopInvokedWithResult: (bool didPop, Object? _) {
+            if (!didPop && !isWide) {
+              _collapseSheetToMin();
+            }
+          },
+          child: Scaffold(
+            body: _buildBody(
+              context: context,
+              constraints: constraints,
+              isWide: isWide,
+              dashboard: dashboard,
+              cloudSync: cloudSync,
+              liveActivity: liveActivity,
+              selectedCard: selectedCard,
+              filteredCards: filteredCards,
+            ),
+          ),
+        );
+      },
+    );
+  }
 
-          if (isWide) {
-            return Row(
-              children: <Widget>[
-                SizedBox(
-                  width: 430,
-                  child: Container(
-                    decoration: const BoxDecoration(
-                      color: FlightyColors.canvas,
-                      border: Border(
-                        right: BorderSide(color: FlightyColors.border),
+  Widget _buildBody({
+    required BuildContext context,
+    required BoxConstraints constraints,
+    required bool isWide,
+    required FlightsDashboardState dashboard,
+    required CloudSyncState cloudSync,
+    required LiveActivityState liveActivity,
+    required FlightCardState? selectedCard,
+    required List<FlightCardState> filteredCards,
+  }) {
+    final mapWidget = GreatCircleMapCanvas(
+      allFlights: dashboard.scopedFlights,
+      selectedCardState: selectedCard,
+      totalMiles: dashboard.totalMiles,
+      uniqueAirportCount: dashboard.uniqueAirportCount,
+      uniqueCountryCount: dashboard.uniqueCountryCount,
+      dateSliceLabel: dashboard.activeScopeBadge,
+      bottomOverlayPadding: isWide ? 0.0 : constraints.maxHeight * 0.34,
+    );
+
+    if (isWide) {
+      return Row(
+        children: <Widget>[
+          SizedBox(
+            width: 430,
+            child: Container(
+              decoration: const BoxDecoration(
+                color: FlightyColors.canvas,
+                border: Border(
+                  right: BorderSide(color: FlightyColors.border),
+                ),
+              ),
+              child: SafeArea(
+                child: Column(
+                  children: <Widget>[
+                    _PanelHeaderBar(
+                      hasFlights: dashboard.hasFlights,
+                      isMobileSheet: false,
+                      hasLinkedFeed: dashboard.linkedFeedRef != null,
+                      isSyncingFeed: dashboard.isSyncingFeed,
+                      cloudSync: cloudSync,
+                      isLiveActivityActive: liveActivity.isActive,
+                      onOpenPassport: _openPassportSheet,
+                      onOpenLiveActivity: _openLiveActivitySheet,
+                      onOpenCloudSync: _openCloudSyncSheet,
+                      onOpenLanguage: _openLanguageSheet,
+                      onRefreshFeed: _refreshLinkedFeed,
+                      onImport: _openImportSheet,
+                      onAdd: _openAddSheet,
+                      onExportJson: _exportJson,
+                      onExportSql: _exportSql,
+                      onLoadDemo: () => ref
+                          .read(flightsControllerProvider.notifier)
+                          .loadDemoFlights(),
+                      onClear: () => ref
+                          .read(flightsControllerProvider.notifier)
+                          .clearAllFlights(),
+                    ),
+                    Expanded(
+                      child: _DashboardListContent(
+                        dashboard: dashboard,
+                        selectedCard: selectedCard,
+                        filteredCards: filteredCards,
+                        scrollController: null,
+                        onImport: _openImportSheet,
+                        onAdd: _openAddSheet,
+                        onSelectFlight: (Flight flight) {
+                          ref
+                              .read(flightsControllerProvider.notifier)
+                              .selectFlight(flight.id);
+                        },
+                        onOpenDetails: _openDetailEditSheet,
                       ),
                     ),
-                    child: SafeArea(
-                      child: Column(
-                        children: <Widget>[
-                          _PanelHeaderBar(
-                            hasFlights: dashboard.hasFlights,
-                            isMobileSheet: false,
-                            hasLinkedFeed: dashboard.linkedFeedRef != null,
-                            isSyncingFeed: dashboard.isSyncingFeed,
-                            cloudSync: cloudSync,
-                            isLiveActivityActive: liveActivity.isActive,
-                            onOpenPassport: _openPassportSheet,
-                            onOpenLiveActivity: _openLiveActivitySheet,
-                            onOpenCloudSync: _openCloudSyncSheet,
-                            onOpenLanguage: _openLanguageSheet,
-                            onRefreshFeed: _refreshLinkedFeed,
-                            onImport: _openImportSheet,
-                            onAdd: _openAddSheet,
-                            onExportJson: _exportJson,
-                            onExportSql: _exportSql,
-                            onLoadDemo: () => ref
-                                .read(flightsControllerProvider.notifier)
-                                .loadDemoFlights(),
-                            onClear: () => ref
-                                .read(flightsControllerProvider.notifier)
-                                .clearAllFlights(),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Expanded(child: mapWidget),
+        ],
+      );
+    }
+
+    // Compact Mobile Spatial Split-Screen Canvas
+    return Stack(
+      children: <Widget>[
+        // Full-bleed interactive world map behind the draggable sheet
+        Positioned.fill(child: mapWidget),
+
+        DraggableScrollableSheet(
+          controller: _sheetController,
+          initialChildSize: _midSheetSize,
+          minChildSize: _minSheetSize,
+          maxChildSize: _maxSheetSize,
+          snap: true,
+          snapSizes: const <double>[
+            _minSheetSize,
+            _midSheetSize,
+            _maxSheetSize,
+          ],
+          builder: (
+            BuildContext context,
+            ScrollController scrollController,
+          ) {
+            return Container(
+              decoration: BoxDecoration(
+                color: FlightyColors.canvas,
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(26),
+                ),
+                border: const Border(
+                  top: BorderSide(color: FlightyColors.border),
+                ),
+                boxShadow: <BoxShadow>[
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.45),
+                    blurRadius: 20,
+                    offset: const Offset(0, -6),
+                  ),
+                ],
+              ),
+              child: Column(
+                children: <Widget>[
+                  // Pinned Handle + Header: always draggable regardless
+                  // of inner list scroll position!
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onVerticalDragUpdate: (details) => _onHandleDragUpdate(
+                      details,
+                      constraints.maxHeight,
+                    ),
+                    onVerticalDragEnd: _onHandleDragEnd,
+                    onTap: _toggleSheetPeek,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        const SizedBox(height: 10),
+                        Container(
+                          width: 46,
+                          height: 5,
+                          decoration: BoxDecoration(
+                            color:
+                                FlightyColors.textMuted.withValues(alpha: 0.7),
+                            borderRadius: BorderRadius.circular(999),
                           ),
-                          Expanded(
-                            child: _DashboardListContent(
-                              dashboard: dashboard,
-                              selectedCard: selectedCard,
-                              filteredCards: filteredCards,
-                              scrollController: null,
-                              onImport: _openImportSheet,
-                              onAdd: _openAddSheet,
-                              onSelectFlight: (Flight flight) {
-                                ref
-                                    .read(flightsControllerProvider.notifier)
-                                    .selectFlight(flight.id);
-                              },
-                              onOpenDetails: _openDetailEditSheet,
-                            ),
-                          ),
-                        ],
-                      ),
+                        ),
+                        const SizedBox(height: 4),
+                        _PanelHeaderBar(
+                          hasFlights: dashboard.hasFlights,
+                          isMobileSheet: true,
+                          hasLinkedFeed: dashboard.linkedFeedRef != null,
+                          isSyncingFeed: dashboard.isSyncingFeed,
+                          cloudSync: cloudSync,
+                          isLiveActivityActive: liveActivity.isActive,
+                          onOpenPassport: _openPassportSheet,
+                          onOpenLiveActivity: _openLiveActivitySheet,
+                          onOpenCloudSync: _openCloudSyncSheet,
+                          onOpenLanguage: _openLanguageSheet,
+                          onRefreshFeed: _refreshLinkedFeed,
+                          onTogglePeek: _toggleSheetPeek,
+                          onImport: _openImportSheet,
+                          onAdd: _openAddSheet,
+                          onExportJson: _exportJson,
+                          onExportSql: _exportSql,
+                          onLoadDemo: () => ref
+                              .read(flightsControllerProvider.notifier)
+                              .loadDemoFlights(),
+                          onClear: () => ref
+                              .read(flightsControllerProvider.notifier)
+                              .clearAllFlights(),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-                Expanded(child: mapWidget),
-              ],
-            );
-          }
-
-          // Compact Mobile Spatial Split-Screen Canvas
-          return Stack(
-            children: <Widget>[
-              // Full-bleed interactive world map behind the draggable sheet
-              Positioned.fill(child: mapWidget),
-
-              DraggableScrollableSheet(
-                controller: _sheetController,
-                initialChildSize: _midSheetSize,
-                minChildSize: _minSheetSize,
-                maxChildSize: _maxSheetSize,
-                snap: true,
-                snapSizes: const <double>[
-                  _minSheetSize,
-                  _midSheetSize,
-                  _maxSheetSize,
+                  const Divider(height: 1),
+                  Expanded(
+                    child: _DashboardListContent(
+                      dashboard: dashboard,
+                      selectedCard: selectedCard,
+                      filteredCards: filteredCards,
+                      scrollController: scrollController,
+                      onImport: _openImportSheet,
+                      onAdd: _openAddSheet,
+                      onSelectFlight: (Flight flight) {
+                        ref
+                            .read(flightsControllerProvider.notifier)
+                            .selectFlight(flight.id);
+                        _collapsePartiallyForMapView();
+                      },
+                      onOpenDetails: _openDetailEditSheet,
+                    ),
+                  ),
                 ],
-                builder: (
-                  BuildContext context,
-                  ScrollController scrollController,
-                ) {
-                  return Container(
-                    decoration: BoxDecoration(
-                      color: FlightyColors.canvas,
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(26),
-                      ),
-                      border: const Border(
-                        top: BorderSide(color: FlightyColors.border),
-                      ),
-                      boxShadow: <BoxShadow>[
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.45),
-                          blurRadius: 20,
-                          offset: const Offset(0, -6),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      children: <Widget>[
-                        // Pinned Handle + Header: always draggable regardless
-                        // of inner list scroll position!
-                        GestureDetector(
-                          behavior: HitTestBehavior.opaque,
-                          onVerticalDragUpdate: (details) =>
-                              _onHandleDragUpdate(
-                                details,
-                                constraints.maxHeight,
-                              ),
-                          onVerticalDragEnd: _onHandleDragEnd,
-                          onTap: _toggleSheetPeek,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              const SizedBox(height: 10),
-                              Container(
-                                width: 46,
-                                height: 5,
-                                decoration: BoxDecoration(
-                                  color: FlightyColors.textMuted
-                                      .withValues(alpha: 0.7),
-                                  borderRadius: BorderRadius.circular(999),
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              _PanelHeaderBar(
-                                hasFlights: dashboard.hasFlights,
-                                isMobileSheet: true,
-                                hasLinkedFeed: dashboard.linkedFeedRef != null,
-                                isSyncingFeed: dashboard.isSyncingFeed,
-                                cloudSync: cloudSync,
-                                isLiveActivityActive: liveActivity.isActive,
-                                onOpenPassport: _openPassportSheet,
-                                onOpenLiveActivity: _openLiveActivitySheet,
-                                onOpenCloudSync: _openCloudSyncSheet,
-                                onOpenLanguage: _openLanguageSheet,
-                                onRefreshFeed: _refreshLinkedFeed,
-                                onTogglePeek: _toggleSheetPeek,
-                                onImport: _openImportSheet,
-                                onAdd: _openAddSheet,
-                                onExportJson: _exportJson,
-                                onExportSql: _exportSql,
-                                onLoadDemo: () => ref
-                                    .read(flightsControllerProvider.notifier)
-                                    .loadDemoFlights(),
-                                onClear: () => ref
-                                    .read(flightsControllerProvider.notifier)
-                                    .clearAllFlights(),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const Divider(height: 1),
-                        Expanded(
-                          child: _DashboardListContent(
-                            dashboard: dashboard,
-                            selectedCard: selectedCard,
-                            filteredCards: filteredCards,
-                            scrollController: scrollController,
-                            onImport: _openImportSheet,
-                            onAdd: _openAddSheet,
-                            onSelectFlight: (Flight flight) {
-                              ref
-                                  .read(flightsControllerProvider.notifier)
-                                  .selectFlight(flight.id);
-                              _collapsePartiallyForMapView();
-                            },
-                            onOpenDetails: _openDetailEditSheet,
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
               ),
-            ],
-          );
-        },
-      ),
+            );
+          },
+        ),
+      ],
     );
   }
 }
@@ -834,6 +964,23 @@ class _DashboardListContent extends ConsumerWidget {
             },
           ),
 
+          // Active Stacked Airport / Route Filter Chips
+          if (dashboard.hasSpatialFilter) ...<Widget>[
+            const SizedBox(height: 10),
+            _ActiveSpatialFiltersBar(
+              selectedAirports: dashboard.selectedAirports,
+              selectedRoutes: dashboard.selectedRoutes,
+              onRemoveAirport: controller.toggleAirportFilter,
+              onRemoveRoute: (String routeKey) {
+                final parts = routeKey.split('-');
+                if (parts.length == 2) {
+                  controller.toggleRouteFilter(parts[0], parts[1]);
+                }
+              },
+              onClearAll: controller.clearSpatialFilters,
+            ),
+          ],
+
           const SizedBox(height: 14),
 
           // Hero Active FlightCard (tapping edit icon or card opens full details/edit)
@@ -853,7 +1000,7 @@ class _DashboardListContent extends ConsumerWidget {
                 },
               ),
             )
-          else if (dashboard.hasDateFilter)
+          else if (dashboard.hasAnyFilter)
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
@@ -864,18 +1011,27 @@ class _DashboardListContent extends ConsumerWidget {
               child: Column(
                 children: <Widget>[
                   Text(
-                    l10n.noFlightsInDateRange,
+                    dashboard.hasSpatialFilter
+                        ? l10n.noFlightsMatchingFilters
+                        : l10n.noFlightsInDateRange,
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                       color: FlightyColors.textPrimary,
                     ),
+                    textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 8),
                   OutlinedButton.icon(
-                    onPressed: controller.clearDateRange,
+                    onPressed: dashboard.hasSpatialFilter
+                        ? controller.clearAllFilters
+                        : controller.clearDateRange,
                     icon: const Icon(Icons.restart_alt_rounded, size: 16),
-                    label: Text(l10n.resetToAllTime),
+                    label: Text(
+                      dashboard.hasSpatialFilter
+                          ? l10n.resetAllFilters
+                          : l10n.resetToAllTime,
+                    ),
                   ),
                 ],
               ),
@@ -1167,6 +1323,133 @@ class _CompactFlightRow extends StatelessWidget {
               ),
             ],
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ActiveSpatialFiltersBar extends StatelessWidget {
+  const _ActiveSpatialFiltersBar({
+    required this.selectedAirports,
+    required this.selectedRoutes,
+    required this.onRemoveAirport,
+    required this.onRemoveRoute,
+    required this.onClearAll,
+  });
+
+  final Set<String> selectedAirports;
+  final Set<String> selectedRoutes;
+  final ValueChanged<String> onRemoveAirport;
+  final ValueChanged<String> onRemoveRoute;
+  final VoidCallback onClearAll;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final airports = selectedAirports.toList()..sort();
+    final routes = selectedRoutes.toList()..sort();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            const Icon(
+              Icons.filter_alt_rounded,
+              size: 13,
+              color: FlightyColors.green,
+            ),
+            const SizedBox(width: 5),
+            Text(
+              l10n.activeFiltersLabel,
+              style: FlightyTextStyles.monoCaption,
+            ),
+            const Spacer(),
+            InkWell(
+              onTap: onClearAll,
+              borderRadius: BorderRadius.circular(999),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                child: Text(
+                  l10n.actionClear.toUpperCase(),
+                  style: FlightyTextStyles.monoCaption.copyWith(
+                    color: FlightyColors.amber,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: <Widget>[
+            for (final code in airports)
+              _RemovableFilterChip(
+                icon: Icons.flight_rounded,
+                label: code,
+                color: FlightyColors.accent,
+                onRemove: () => onRemoveAirport(code),
+              ),
+            for (final routeKey in routes)
+              _RemovableFilterChip(
+                icon: Icons.swap_horiz_rounded,
+                label: FlightsDashboardState.formatRouteKey(routeKey),
+                color: FlightyColors.green,
+                onRemove: () => onRemoveRoute(routeKey),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _RemovableFilterChip extends StatelessWidget {
+  const _RemovableFilterChip({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onRemove,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: color.withValues(alpha: 0.16),
+      borderRadius: BorderRadius.circular(999),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onRemove,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: color.withValues(alpha: 0.65)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Icon(icon, size: 12, color: color),
+              const SizedBox(width: 4),
+              Text(
+                label,
+                style: FlightyTextStyles.monoPill.copyWith(
+                  fontSize: 11,
+                  color: color,
+                ),
+              ),
+              const SizedBox(width: 4),
+              Icon(Icons.close_rounded, size: 13, color: color),
+            ],
+          ),
         ),
       ),
     );
