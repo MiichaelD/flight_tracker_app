@@ -329,5 +329,6 @@
   },
   "intelEnriching": "Looking up flight…",
   "intelAdvancedApiTitle": "Optional: AviationStack API key (gates, terminals, tail #)",
-  "intelApiKeyLabel": "AviationStack Access Key"
+  "intelApiKeyLabel": "AviationStack Access Key",
+  "airportFilterTitle": "AIRPORTS"
 }

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/l10n/locale_controller.dart';
 import '../../app/theme/flighty_theme.dart';
 import '../../core/utils/clipboard_helper.dart';
+import '../../core/utils/country_flag.dart';
 import '../flights/state/flights_controller.dart';
 import 'passport_stats_engine.dart';
 
@@ -807,6 +808,7 @@ class _AirportStampBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final flag = countryFlagEmoji(stat.airport.countryCode);
     final country =
         stat.airport.countryCode == 'XX' ? '' : ' · ${stat.airport.countryCode}';
     return Material(
@@ -835,6 +837,10 @@ class _AirportStampBadge extends StatelessWidget {
                   size: 13,
                   color: FlightyColors.accent,
                 ),
+                const SizedBox(width: 4),
+              ],
+              if (flag.isNotEmpty) ...<Widget>[
+                Text(flag, style: const TextStyle(fontSize: 12)),
                 const SizedBox(width: 4),
               ],
               Text(

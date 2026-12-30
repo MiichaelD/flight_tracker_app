@@ -1354,6 +1354,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'AviationStack Access Key'**
   String get intelApiKeyLabel;
+
+  /// No description provided for @airportFilterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AIRPORTS'**
+  String get airportFilterTitle;
 }
 
 class _AppLocalizationsDelegate

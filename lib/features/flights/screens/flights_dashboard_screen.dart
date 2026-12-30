@@ -22,6 +22,7 @@ import '../../sync/sync_controller.dart';
 import '../engine/smart_state_engine.dart';
 import '../state/flights_controller.dart';
 import '../widgets/add_flight_sheet.dart';
+import '../widgets/airport_filter_bar.dart';
 import '../widgets/date_slice_bar.dart';
 import '../widgets/flight_card.dart';
 import '../widgets/flight_detail_edit_sheet.dart';
@@ -1026,11 +1027,20 @@ class _DashboardListContent extends ConsumerWidget {
             },
           ),
 
-          // Active Stacked Airport / Route Filter Chips
-          if (dashboard.hasSpatialFilter) ...<Widget>[
+          // Frequency-sorted multi-select Airport Filter Strip with flags
+          const SizedBox(height: 10),
+          AirportFilterBar(
+            airports: ref.watch(passportStatsProvider).topAirports,
+            selectedAirports: dashboard.selectedAirports,
+            onToggleAirport: controller.toggleAirportFilter,
+            onClearAirports: controller.clearSpatialFilters,
+          ),
+
+          // Active Stacked Route Filter Chips (when routes selected from Passport)
+          if (dashboard.selectedRoutes.isNotEmpty) ...<Widget>[
             const SizedBox(height: 10),
             _ActiveSpatialFiltersBar(
-              selectedAirports: dashboard.selectedAirports,
+              selectedAirports: const <String>{},
               selectedRoutes: dashboard.selectedRoutes,
               onRemoveAirport: controller.toggleAirportFilter,
               onRemoveRoute: (String routeKey) {

@@ -209,5 +209,6 @@
   "intelEnrichCta": "Enriquecer datos de {designator}",
   "intelEnriching": "Buscando vuelo…",
   "intelAdvancedApiTitle": "Opcional: clave API de AviationStack (puertas, terminales, matrícula)",
-  "intelApiKeyLabel": "Clave de acceso AviationStack"
+  "intelApiKeyLabel": "Clave de acceso AviationStack",
+  "airportFilterTitle": "AEROPUERTOS"
 }

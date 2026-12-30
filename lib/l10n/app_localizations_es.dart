@@ -700,4 +700,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get intelApiKeyLabel => 'Clave de acceso AviationStack';
+
+  @override
+  String get airportFilterTitle => 'AEROPUERTOS';
 }

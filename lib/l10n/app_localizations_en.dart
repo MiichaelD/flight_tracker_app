@@ -691,4 +691,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get intelApiKeyLabel => 'AviationStack Access Key';
+
+  @override
+  String get airportFilterTitle => 'AIRPORTS';
 }
