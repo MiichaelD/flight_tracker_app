@@ -18,7 +18,7 @@ An offline-first, cross-platform Flutter flight tracker (**iOS, Android, and Web
 - **State Management:** Riverpod (`flutter_riverpod`)
 - **Local Database:** Drift (`drift`, `drift_flutter`, `sqlite3`, Web WASM worker)
 - **Map:** `flutter_map` + `latlong2` (Esri World Dark Gray Canvas)
-- **Cloud Sync (Phase 3):** `google_sign_in`, `googleapis` (`drive.appdata`), `flutter_secure_storage`
+- **Cloud Sync (Phase 3 — Opt-in):** `google_sign_in`, `googleapis` (`drive.appdata`), `flutter_secure_storage` (disabled by default; user-saved preference with enable, disable, and clear cloud backup controls)
 
 ## Getting Started
 
@@ -47,6 +47,6 @@ See the full architecture, 15-state UX matrix, and persistence specification in:
 - **Phase 1 — Core Models & Offline DB (M1–M3):** Done
 - **Phase 2 — Flighty UI & 15-State Smart Engine (M4–M6):** Done
 - **Local Persistence & SQLite Dump Import/Export:** Done
-- **Phase 3 — Auth & Google Drive `appDataFolder` Sync (M7–M9):** Up Next
-- **Phase 4 — Platform Polish (Live Activities, Android Notifications, Passport Logbook, M10–M12):** Planned
+- **Phase 3 — Auth & Google Drive `appDataFolder` Sync (M7–M9):** Done *(opt-in user preference: enable / disable / clear cloud backup)*
+- **Phase 4 — Platform Polish (Live Activities, Android Notifications, Passport Logbook, M10–M12):** Up Next
 - **Phase 5 — Online Flight Enrichment & Aviation Weather (M13–M14):** Planned

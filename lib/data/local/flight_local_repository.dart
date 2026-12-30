@@ -28,6 +28,49 @@ class PersistedUiState {
   final String? linkedFeedTitle;
 }
 
+/// User-controlled Google Drive `appDataFolder` sync preferences persisted
+/// atomically inside Drift's `sync_metadata` table.
+///
+/// Defaults to **disabled** (`driveSyncEnabled: false`) so the app stays 100%
+/// local/offline-first unless the user explicitly opts in.
+class SyncPreferences {
+  const SyncPreferences({
+    this.driveSyncEnabled = false,
+    this.autoSyncOnChange = true,
+    this.webClientId,
+    this.driveFileId,
+    this.signedInEmail,
+  });
+
+  final bool driveSyncEnabled;
+  final bool autoSyncOnChange;
+  final String? webClientId;
+  final String? driveFileId;
+  final String? signedInEmail;
+
+  SyncPreferences copyWith({
+    bool? driveSyncEnabled,
+    bool? autoSyncOnChange,
+    String? webClientId,
+    String? driveFileId,
+    String? signedInEmail,
+    bool clearWebClientId = false,
+    bool clearDriveFileId = false,
+    bool clearSignedInEmail = false,
+  }) {
+    return SyncPreferences(
+      driveSyncEnabled: driveSyncEnabled ?? this.driveSyncEnabled,
+      autoSyncOnChange: autoSyncOnChange ?? this.autoSyncOnChange,
+      webClientId:
+          clearWebClientId ? null : (webClientId ?? this.webClientId),
+      driveFileId:
+          clearDriveFileId ? null : (driveFileId ?? this.driveFileId),
+      signedInEmail:
+          clearSignedInEmail ? null : (signedInEmail ?? this.signedInEmail),
+    );
+  }
+}
+
 /// Offline-first local repository translating between Drift SQLite/IndexedDB
 /// rows and immutable domain [Flight] / [Airport] entities.
 class FlightLocalRepository {
@@ -47,6 +90,11 @@ class FlightLocalRepository {
   static const String _uiDateLabelKey = 'ui_date_slice_label';
   static const String _linkedFeedUrlKey = 'linked_feed_url';
   static const String _linkedFeedTitleKey = 'linked_feed_title';
+  static const String _driveSyncEnabledKey = 'drive_sync_enabled';
+  static const String _driveAutoSyncKey = 'drive_auto_sync_on_change';
+  static const String _driveWebClientIdKey = 'drive_web_client_id';
+  static const String _driveFileIdKey = 'drive_file_id';
+  static const String _driveSignedInEmailKey = 'drive_signed_in_email';
 
   final AppDatabase _db;
   final Uuid _uuid;
@@ -81,6 +129,78 @@ class FlightLocalRepository {
     return _db.setSyncMetadataValue(
       _lastSyncedAtMetaKey,
       timestampUtc.toUtc().toIso8601String(),
+      updatedAtUtc: _clock(),
+    );
+  }
+
+  Future<void> clearLastSyncedAt() {
+    return _db.setSyncMetadataValue(
+      _lastSyncedAtMetaKey,
+      '',
+      updatedAtUtc: _clock(),
+    );
+  }
+
+  /// Loads user-controlled Google Drive sync preferences from `sync_metadata`.
+  Future<SyncPreferences> loadSyncPreferences() async {
+    Future<String?> readNonEmpty(String key) async {
+      final v = await _db.getSyncMetadataValue(key);
+      return (v == null || v.isEmpty) ? null : v;
+    }
+
+    final enabledRaw = await readNonEmpty(_driveSyncEnabledKey);
+    final autoRaw = await readNonEmpty(_driveAutoSyncKey);
+
+    return SyncPreferences(
+      driveSyncEnabled: enabledRaw == 'true',
+      autoSyncOnChange: autoRaw == null ? true : autoRaw == 'true',
+      webClientId: await readNonEmpty(_driveWebClientIdKey),
+      driveFileId: await readNonEmpty(_driveFileIdKey),
+      signedInEmail: await readNonEmpty(_driveSignedInEmailKey),
+    );
+  }
+
+  /// Persists user-controlled Google Drive sync preferences atomically.
+  Future<void> saveSyncPreferences(SyncPreferences prefs) {
+    final now = _clock();
+    return _db.transaction(() async {
+      await _db.setSyncMetadataValue(
+        _driveSyncEnabledKey,
+        prefs.driveSyncEnabled ? 'true' : 'false',
+        updatedAtUtc: now,
+      );
+      await _db.setSyncMetadataValue(
+        _driveAutoSyncKey,
+        prefs.autoSyncOnChange ? 'true' : 'false',
+        updatedAtUtc: now,
+      );
+      await _db.setSyncMetadataValue(
+        _driveWebClientIdKey,
+        prefs.webClientId?.trim() ?? '',
+        updatedAtUtc: now,
+      );
+      await _db.setSyncMetadataValue(
+        _driveFileIdKey,
+        prefs.driveFileId?.trim() ?? '',
+        updatedAtUtc: now,
+      );
+      await _db.setSyncMetadataValue(
+        _driveSignedInEmailKey,
+        prefs.signedInEmail?.trim() ?? '',
+        updatedAtUtc: now,
+      );
+    });
+  }
+
+  Future<String?> getDriveFileId() async {
+    final v = await _db.getSyncMetadataValue(_driveFileIdKey);
+    return (v == null || v.isEmpty) ? null : v;
+  }
+
+  Future<void> setDriveFileId(String? fileId) {
+    return _db.setSyncMetadataValue(
+      _driveFileIdKey,
+      fileId?.trim() ?? '',
       updatedAtUtc: _clock(),
     );
   }
@@ -289,6 +409,30 @@ class FlightLocalRepository {
   Future<void> clearAllFlights() {
     return _db.transaction(() async {
       await _db.delete(_db.flightsTable).go();
+    });
+  }
+
+  /// Soft-deletes every active local flight with an incremented
+  /// [VectorTimestamp] tombstone so clearing flights propagates across
+  /// Google Drive `appDataFolder` sync instead of resurrecting deleted rows.
+  Future<void> softDeleteAllFlights() async {
+    final now = _clock();
+    final deviceId = await getOrCreateDeviceId();
+    await _db.transaction(() async {
+      final rows = await _db.getAllFlightRowsForSync();
+      for (final row in rows) {
+        if (row.isDeleted) continue;
+        final existing = _rowToFlight(row);
+        final tombstoned = existing.copyWith(
+          isDeleted: true,
+          updatedAt: now,
+          syncVersion: existing.syncVersion.increment(
+            deviceId: deviceId,
+            atUtc: now,
+          ),
+        );
+        await _db.upsertFlightRow(_flightToCompanion(tombstoned));
+      }
     });
   }
 

@@ -13,6 +13,7 @@ import '../../../data/local/local_database_providers.dart';
 import '../../../data/remote/google_docs_feed_service.dart';
 import '../../../data/remote/google_feed_parser.dart';
 import '../../../domain/models/models.dart';
+import '../../sync/sync_controller.dart';
 import '../data/sample_flights.dart';
 import '../engine/smart_state_engine.dart';
 
@@ -276,6 +277,7 @@ class FlightsController extends Notifier<FlightsDashboardState> {
   Future<void> _writeQueue = Future<void>.value();
   bool _disposed = false;
   bool _localUserMutationOccurred = false;
+  String _deviceId = 'local-device';
 
   /// Resolves once initial local Drift hydration completes (useful for tests).
   Future<void> get whenHydrated => _hydrationCompleter.future;
@@ -325,6 +327,7 @@ class FlightsController extends Notifier<FlightsDashboardState> {
       final repo = _tryReadRepository();
       if (repo == null) return;
 
+      _deviceId = await repo.getOrCreateDeviceId();
       final storedFlights = await repo.getAllNonDeletedFlights();
       final uiState = await repo.loadUiState();
 
@@ -391,6 +394,38 @@ class FlightsController extends Notifier<FlightsDashboardState> {
       linkedFeedTitle: state.linkedFeedTitle,
     );
     _enqueuePersistence((repo) => repo.saveUiState(snapshot));
+  }
+
+  /// Reloads non-deleted flights from Drift after an external/cloud sync merge
+  /// without re-triggering auto-sync.
+  Future<void> reloadFromLocalRepository() async {
+    final repo = _tryReadRepository();
+    if (repo == null || _disposed || state.isDemoData) return;
+    await whenIdle;
+    final storedFlights = await repo.getAllNonDeletedFlights();
+    if (_disposed || state.isDemoData) return;
+
+    final next = state.copyWith(
+      flights: storedFlights,
+      isHydrated: true,
+    );
+    final nextSelectedId = next.selectedFlight?.id;
+    state = next.copyWith(
+      selectedFlightId: nextSelectedId,
+      clearSelectedFlight: nextSelectedId == null,
+    );
+  }
+
+  void _notifyCloudSyncOfLocalMutation() {
+    if (_disposed || state.isDemoData) return;
+    try {
+      final syncState = ref.read(syncControllerProvider);
+      if (syncState.isEnabled && syncState.autoSyncOnChange) {
+        ref.read(syncControllerProvider.notifier).scheduleAutoSync();
+      }
+    } catch (_) {
+      // Ignore when SyncController is not mounted or unavailable in tests.
+    }
   }
 
   void selectFlight(String flightId) {
@@ -581,6 +616,7 @@ class FlightsController extends Notifier<FlightsDashboardState> {
       _enqueuePersistence((repo) => repo.upsertFlights(sortedImported));
     }
     _persistUiStateSnapshot();
+    _notifyCloudSyncOfLocalMutation();
     return result;
   }
 
@@ -705,7 +741,7 @@ class FlightsController extends Notifier<FlightsDashboardState> {
       updatedAt: now,
       syncVersion: VectorTimestamp(
         modifiedAtUtc: now,
-        deviceId: 'local-device',
+        deviceId: _deviceId,
         revision: 1,
       ),
     );
@@ -726,6 +762,7 @@ class FlightsController extends Notifier<FlightsDashboardState> {
       _enqueuePersistence((repo) => repo.upsertFlight(flight));
     }
     _persistUiStateSnapshot();
+    _notifyCloudSyncOfLocalMutation();
   }
 
   void archiveSelectedFlight() {
@@ -740,7 +777,7 @@ class FlightsController extends Notifier<FlightsDashboardState> {
         isArchived: true,
         updatedAt: now,
         syncVersion: f.syncVersion.increment(
-          deviceId: 'local-device',
+          deviceId: _deviceId,
           atUtc: now,
         ),
       );
@@ -751,6 +788,7 @@ class FlightsController extends Notifier<FlightsDashboardState> {
     if (!state.isDemoData && archivedFlight != null) {
       final toSave = archivedFlight!;
       _enqueuePersistence((repo) => repo.upsertFlight(toSave));
+      _notifyCloudSyncOfLocalMutation();
     }
   }
 
@@ -772,7 +810,7 @@ class FlightsController extends Notifier<FlightsDashboardState> {
       distanceMiles: distance,
       updatedAt: now,
       syncVersion: edited.syncVersion.increment(
-        deviceId: 'local-device',
+        deviceId: _deviceId,
         atUtc: now,
       ),
     );
@@ -790,6 +828,7 @@ class FlightsController extends Notifier<FlightsDashboardState> {
     if (!state.isDemoData) {
       _enqueuePersistence((repo) => repo.upsertFlight(stamped));
       _persistUiStateSnapshot();
+      _notifyCloudSyncOfLocalMutation();
     }
   }
 
@@ -815,6 +854,7 @@ class FlightsController extends Notifier<FlightsDashboardState> {
     if (!wasDemo) {
       _enqueuePersistence((repo) => repo.softDeleteFlight(flightId));
       _persistUiStateSnapshot();
+      _notifyCloudSyncOfLocalMutation();
     }
   }
 
@@ -827,10 +867,21 @@ class FlightsController extends Notifier<FlightsDashboardState> {
       isHydrated: true,
     );
     if (!wasDemo) {
+      var driveEnabled = false;
+      try {
+        driveEnabled = ref.read(syncControllerProvider).isEnabled;
+      } catch (_) {
+        driveEnabled = false;
+      }
       _enqueuePersistence((repo) async {
-        await repo.clearAllFlights();
+        if (driveEnabled) {
+          await repo.softDeleteAllFlights();
+        } else {
+          await repo.clearAllFlights();
+        }
         await repo.saveUiState(const PersistedUiState());
       });
+      _notifyCloudSyncOfLocalMutation();
     }
   }
 
@@ -838,7 +889,7 @@ class FlightsController extends Notifier<FlightsDashboardState> {
   String exportBackupJson() {
     final payload = FlightBackupPayload(
       exportedAt: DateTime.now().toUtc(),
-      deviceId: 'local-device',
+      deviceId: _deviceId,
       flights: state.flights,
     );
     return const JsonEncoder.withIndent('  ').convert(payload.toJson());

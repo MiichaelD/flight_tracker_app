@@ -8,6 +8,8 @@ import '../../../core/utils/flight_notes_importer.dart';
 import '../../../data/remote/google_docs_feed_service.dart';
 import '../../../domain/models/models.dart';
 import '../../map/great_circle_map_canvas.dart';
+import '../../sync/cloud_sync_sheet.dart';
+import '../../sync/sync_controller.dart';
 import '../engine/smart_state_engine.dart';
 import '../state/flights_controller.dart';
 import '../widgets/add_flight_sheet.dart';
@@ -169,6 +171,18 @@ class _FlightsDashboardScreenState
     );
   }
 
+  Future<void> _openCloudSyncSheet() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: FlightyColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => const CloudSyncSheet(),
+    );
+  }
+
   Future<void> _refreshLinkedFeed() async {
     try {
       final result = await ref
@@ -226,6 +240,7 @@ class _FlightsDashboardScreenState
   @override
   Widget build(BuildContext context) {
     final dashboard = ref.watch(flightsControllerProvider);
+    final cloudSync = ref.watch(syncControllerProvider);
     final selectedCard = ref.watch(selectedFlightCardStateProvider);
     final filteredCards = ref.watch(filteredFlightCardStatesProvider);
 
@@ -265,6 +280,8 @@ class _FlightsDashboardScreenState
                             isMobileSheet: false,
                             hasLinkedFeed: dashboard.linkedFeedRef != null,
                             isSyncingFeed: dashboard.isSyncingFeed,
+                            cloudSync: cloudSync,
+                            onOpenCloudSync: _openCloudSyncSheet,
                             onRefreshFeed: _refreshLinkedFeed,
                             onImport: _openImportSheet,
                             onAdd: _openAddSheet,
@@ -373,6 +390,8 @@ class _FlightsDashboardScreenState
                                 isMobileSheet: true,
                                 hasLinkedFeed: dashboard.linkedFeedRef != null,
                                 isSyncingFeed: dashboard.isSyncingFeed,
+                                cloudSync: cloudSync,
+                                onOpenCloudSync: _openCloudSyncSheet,
                                 onRefreshFeed: _refreshLinkedFeed,
                                 onTogglePeek: _toggleSheetPeek,
                                 onImport: _openImportSheet,
@@ -424,6 +443,8 @@ class _PanelHeaderBar extends StatelessWidget {
   const _PanelHeaderBar({
     required this.hasFlights,
     required this.isMobileSheet,
+    required this.cloudSync,
+    required this.onOpenCloudSync,
     required this.onImport,
     required this.onAdd,
     required this.onExportJson,
@@ -438,6 +459,8 @@ class _PanelHeaderBar extends StatelessWidget {
 
   final bool hasFlights;
   final bool isMobileSheet;
+  final CloudSyncState cloudSync;
+  final VoidCallback onOpenCloudSync;
   final bool hasLinkedFeed;
   final bool isSyncingFeed;
   final VoidCallback onImport;
@@ -448,6 +471,52 @@ class _PanelHeaderBar extends StatelessWidget {
   final VoidCallback onClear;
   final VoidCallback? onRefreshFeed;
   final VoidCallback? onTogglePeek;
+
+  Widget _buildCloudSyncIcon() {
+    if (cloudSync.isBusy) {
+      return const SizedBox(
+        width: 16,
+        height: 16,
+        child: CircularProgressIndicator(strokeWidth: 2),
+      );
+    }
+    if (!cloudSync.isEnabled) {
+      return const Icon(
+        Icons.cloud_off_rounded,
+        size: 20,
+        color: FlightyColors.textMuted,
+      );
+    }
+    switch (cloudSync.status.state) {
+      case SyncState.synced:
+        return const Icon(
+          Icons.cloud_done_rounded,
+          size: 20,
+          color: FlightyColors.green,
+        );
+      case SyncState.offline:
+      case SyncState.conflict:
+        return const Icon(
+          Icons.cloud_off_rounded,
+          size: 20,
+          color: FlightyColors.amber,
+        );
+      case SyncState.error:
+        return const Icon(
+          Icons.cloud_off_rounded,
+          size: 20,
+          color: FlightyColors.red,
+        );
+      case SyncState.idle:
+      case SyncState.authenticating:
+      case SyncState.syncing:
+        return const Icon(
+          Icons.cloud_queue_rounded,
+          size: 20,
+          color: FlightyColors.accent,
+        );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -472,6 +541,13 @@ class _PanelHeaderBar extends StatelessWidget {
               ),
               overflow: TextOverflow.ellipsis,
             ),
+          ),
+          IconButton(
+            tooltip: cloudSync.isEnabled
+                ? 'Google Drive Sync (${cloudSync.status.state.name})'
+                : 'Google Drive Sync (off)',
+            onPressed: onOpenCloudSync,
+            icon: _buildCloudSyncIcon(),
           ),
           if (hasLinkedFeed && onRefreshFeed != null)
             IconButton(
@@ -510,7 +586,9 @@ class _PanelHeaderBar extends StatelessWidget {
               tooltip: 'Data Options',
               icon: const Icon(Icons.more_horiz_rounded, size: 20),
               onSelected: (String value) {
-                if (value == 'export_json') {
+                if (value == 'cloud_sync') {
+                  onOpenCloudSync();
+                } else if (value == 'export_json') {
                   onExportJson();
                 } else if (value == 'export_sql') {
                   onExportSql();
@@ -521,6 +599,10 @@ class _PanelHeaderBar extends StatelessWidget {
                 }
               },
               itemBuilder: (_) => const <PopupMenuEntry<String>>[
+                PopupMenuItem<String>(
+                  value: 'cloud_sync',
+                  child: Text('Google Drive Sync…'),
+                ),
                 PopupMenuItem<String>(
                   value: 'export_json',
                   child: Text('Copy JSON Backup'),

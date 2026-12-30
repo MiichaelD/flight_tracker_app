@@ -212,9 +212,9 @@ class GoogleDriveStorageProvider implements StorageProvider {
 
 ### Phase 3: Auth & Google Drive Sync (Milestones 7–9)
 
-- [ ] **M7: Modular `StorageProvider` Abstract API** — Architect repository pattern separating UI and domain from cloud storage implementations.
-- [ ] **M8: Google Drive `appDataFolder` Provider** — Implement silent OAuth2 sign-in and JSON backup sync to the hidden `appDataFolder` container.
-- [ ] **M9: Conflict Resolution Engine** — Write Last-Write-Wins vector timestamp merge logic for multi-device sync.
+- [x] **M7: Modular `StorageProvider` Abstract API** — Architect repository pattern separating UI and domain from cloud storage implementations.
+- [x] **M8: Google Drive `appDataFolder` Provider** — Implement silent OAuth2 sign-in and JSON backup sync to the hidden `appDataFolder` container (opt-in user preference with disable & clear controls).
+- [x] **M9: Conflict Resolution Engine** — Write Last-Write-Wins vector timestamp merge logic for multi-device sync.
 
 ### Phase 4: Platform Polish & Extensions (Milestones 10–12)
 
