@@ -449,4 +449,133 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cloudSyncStatusEnabled => 'ACTIVADA';
+
+  @override
+  String get tooltipPassport => 'Pasaporte y estadísticas';
+
+  @override
+  String get tooltipLiveActivity => 'Actividad en vivo y notificaciones';
+
+  @override
+  String get menuPassport => 'Pasaporte y estadísticas…';
+
+  @override
+  String get menuLiveActivity => 'Actividad en vivo / Notificación…';
+
+  @override
+  String get passportTitle => 'Pasaporte de Vuelos';
+
+  @override
+  String get passportEyebrow => 'BITÁCORA DE VUELOS · PASAPORTE';
+
+  @override
+  String get passportCopySummary => 'Copiar resumen del pasaporte';
+
+  @override
+  String get passportCopiedSnack =>
+      'Resumen del pasaporte copiado al portapapeles.';
+
+  @override
+  String get passportEmptyTitle => 'Aún no hay vuelos registrados';
+
+  @override
+  String get passportEmptyBody =>
+      'Importa tu historial de vuelos o agrega viajes para desbloquear tus millas acumuladas, sellos de aeropuertos y estadísticas de aeronaves.';
+
+  @override
+  String get passportFlights => 'Vuelos';
+
+  @override
+  String get passportDistance => 'Distancia';
+
+  @override
+  String get passportAirports => 'Aeropuertos';
+
+  @override
+  String get passportCountries => 'Países';
+
+  @override
+  String get passportFlightTime => 'Tiempo de vuelo';
+
+  @override
+  String get passportEarthLaps => 'Vueltas a la Tierra';
+
+  @override
+  String get passportToMoon => 'Distancia a la Luna';
+
+  @override
+  String get passportLongestFlight => 'Vuelo más largo';
+
+  @override
+  String get passportShortestFlight => 'Vuelo más corto';
+
+  @override
+  String get passportTopRoute => 'Ruta frecuente';
+
+  @override
+  String get passportTopAirport => 'Aeropuerto principal';
+
+  @override
+  String get passportYearlyMiles => 'Millas por año';
+
+  @override
+  String get passportAirportStamps => 'Sellos de aeropuertos';
+
+  @override
+  String get passportAirlines => 'Aerolíneas';
+
+  @override
+  String get passportAircraftTypes => 'Tipos de aeronaves';
+
+  @override
+  String get liveActivityTitle => 'Actividad de vuelo en vivo';
+
+  @override
+  String get liveActivityPlatformIos =>
+      'Live Activity en pantalla de bloqueo y Dynamic Island (iOS)';
+
+  @override
+  String get liveActivityPlatformAndroid =>
+      'Notificación persistente en primer plano (Android)';
+
+  @override
+  String get liveActivityPlatformMobile => 'Telemetría en pantalla de bloqueo';
+
+  @override
+  String get liveActivityPlatformWeb =>
+      'Vista previa en vivo (activo nativamente en Android e iOS)';
+
+  @override
+  String get liveActivityBadgeLive => 'EN VIVO';
+
+  @override
+  String get liveActivityBadgeOff => 'INACTIVO';
+
+  @override
+  String get liveActivityEnableTitle => 'Activar seguimiento en vivo';
+
+  @override
+  String get liveActivityEnableSubtitle =>
+      'Preferencia opcional. Mantiene la cuenta regresiva, puerta y progreso del vuelo seleccionado en tu pantalla de bloqueo.';
+
+  @override
+  String get liveActivityPreviewHeader => 'Vista previa de pantalla de bloqueo';
+
+  @override
+  String get liveActivityNoFlightSelected =>
+      'Selecciona o agrega un vuelo para previsualizar y fijar la telemetría en vivo.';
+
+  @override
+  String get liveActivityPinSelected => 'Fijar vuelo seleccionado';
+
+  @override
+  String get liveActivityStop => 'Detener';
+
+  @override
+  String liveActivityPinnedSnack(String route) {
+    return 'Se fijó $route a la telemetría en vivo.';
+  }
+
+  @override
+  String get liveActivityStoppedSnack => 'Se detuvo la telemetría en vivo.';
 }

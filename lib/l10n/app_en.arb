@@ -226,5 +226,52 @@
   "cloudSyncStatusOffline": "OFFLINE",
   "cloudSyncStatusConflict": "CONFLICT",
   "cloudSyncStatusError": "ERROR",
-  "cloudSyncStatusEnabled": "ENABLED"
+  "cloudSyncStatusEnabled": "ENABLED",
+  "tooltipPassport": "Passport & Travel Stats",
+  "tooltipLiveActivity": "Live Activity & Notifications",
+  "menuPassport": "Passport & Travel Stats…",
+  "menuLiveActivity": "Live Activity / Notification…",
+  "passportTitle": "Flight Passport",
+  "passportEyebrow": "FLIGHT LOGBOOK · PASSPORT",
+  "passportCopySummary": "Copy Passport Summary",
+  "passportCopiedSnack": "Copied Passport summary to clipboard.",
+  "passportEmptyTitle": "No Flights Logged Yet",
+  "passportEmptyBody": "Import your flight history or add trips to unlock your mileage totals, airport stamp badges, and aircraft stats.",
+  "passportFlights": "Flights",
+  "passportDistance": "Distance",
+  "passportAirports": "Airports",
+  "passportCountries": "Countries",
+  "passportFlightTime": "Air Time",
+  "passportEarthLaps": "Earth Laps",
+  "passportToMoon": "Distance to Moon",
+  "passportLongestFlight": "Longest Flight",
+  "passportShortestFlight": "Shortest Flight",
+  "passportTopRoute": "Top Route",
+  "passportTopAirport": "Top Hub",
+  "passportYearlyMiles": "Yearly Mileage",
+  "passportAirportStamps": "Airport Stamps",
+  "passportAirlines": "Airlines",
+  "passportAircraftTypes": "Aircraft Types",
+  "liveActivityTitle": "Live Flight Activity",
+  "liveActivityPlatformIos": "iOS Lock Screen Live Activity & Dynamic Island",
+  "liveActivityPlatformAndroid": "Android Ongoing Foreground Notification",
+  "liveActivityPlatformMobile": "Mobile Lock Screen Telemetry",
+  "liveActivityPlatformWeb": "Live Telemetry Preview (active natively on Android & iOS)",
+  "liveActivityBadgeLive": "LIVE",
+  "liveActivityBadgeOff": "OFF",
+  "liveActivityEnableTitle": "Enable Live Flight Tracking",
+  "liveActivityEnableSubtitle": "Opt-in preference. Keeps your selected flight''s countdown, gate, and dead-reckoning progress on your lock screen.",
+  "liveActivityPreviewHeader": "Lock Screen Telemetry Preview",
+  "liveActivityNoFlightSelected": "Select or add a flight to preview and pin live telemetry.",
+  "liveActivityPinSelected": "Pin Selected Flight",
+  "liveActivityStop": "Stop",
+  "liveActivityPinnedSnack": "Pinned {route} to live telemetry.",
+  "@liveActivityPinnedSnack": {
+    "placeholders": {
+      "route": {
+        "type": "String"
+      }
+    }
+  },
+  "liveActivityStoppedSnack": "Stopped live flight telemetry."
 }

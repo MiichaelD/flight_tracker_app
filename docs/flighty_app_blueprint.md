@@ -218,9 +218,9 @@ class GoogleDriveStorageProvider implements StorageProvider {
 
 ### Phase 4: Platform Polish & Extensions (Milestones 10–12)
 
-- [ ] **M10: iOS Live Activities & Dynamic Island** — Configure ActivityKit extension channels for lock-screen flight timers.
-- [ ] **M11: Android Ongoing Notifications** — Implement Foreground Service ongoing notification telemetry cards.
-- [ ] **M12: Passport & Travel Stats Logbook** — Build cumulative mileage summaries, airport badges, and vector flight log.
+- [x] **M10: iOS Live Activities & Dynamic Island** — Configure ActivityKit extension channels (`FlightActivityAttributes`, `LiveActivityManager`, `FlightLiveActivityWidget`, `NSSupportsLiveActivities`) for lock-screen flight timers.
+- [x] **M11: Android Ongoing Notifications** — Implement Foreground Service ongoing notification telemetry cards (`FlightLiveNotificationService` + MethodChannel bridge).
+- [x] **M12: Passport & Travel Stats Logbook** — Build cumulative mileage summaries, Earth/Moon milestones, airport stamp badges, airline/aircraft breakdowns, and yearly mileage log.
 
 ### Phase 5 (Future): Online Flight Enrichment & Weather Intelligence
 

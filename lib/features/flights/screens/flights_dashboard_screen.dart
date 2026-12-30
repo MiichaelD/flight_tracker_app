@@ -9,7 +9,10 @@ import '../../../app/theme/flighty_theme.dart';
 import '../../../core/utils/flight_notes_importer.dart';
 import '../../../data/remote/google_docs_feed_service.dart';
 import '../../../domain/models/models.dart';
+import '../../live_activity/live_activity_sheet.dart';
+import '../../live_activity/live_flight_activity_controller.dart';
 import '../../map/great_circle_map_canvas.dart';
+import '../../passport/passport_sheet.dart';
 import '../../sync/cloud_sync_sheet.dart';
 import '../../sync/sync_controller.dart';
 import '../engine/smart_state_engine.dart';
@@ -200,6 +203,30 @@ class _FlightsDashboardScreenState
     );
   }
 
+  Future<void> _openPassportSheet() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: FlightyColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => const PassportSheet(),
+    );
+  }
+
+  Future<void> _openLiveActivitySheet() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: FlightyColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => const LiveActivitySheet(),
+    );
+  }
+
   Future<void> _refreshLinkedFeed() async {
     try {
       final result = await ref
@@ -260,6 +287,7 @@ class _FlightsDashboardScreenState
   Widget build(BuildContext context) {
     final dashboard = ref.watch(flightsControllerProvider);
     final cloudSync = ref.watch(syncControllerProvider);
+    final liveActivity = ref.watch(liveActivityControllerProvider);
     final selectedCard = ref.watch(selectedFlightCardStateProvider);
     final filteredCards = ref.watch(filteredFlightCardStatesProvider);
 
@@ -300,6 +328,9 @@ class _FlightsDashboardScreenState
                             hasLinkedFeed: dashboard.linkedFeedRef != null,
                             isSyncingFeed: dashboard.isSyncingFeed,
                             cloudSync: cloudSync,
+                            isLiveActivityActive: liveActivity.isActive,
+                            onOpenPassport: _openPassportSheet,
+                            onOpenLiveActivity: _openLiveActivitySheet,
                             onOpenCloudSync: _openCloudSyncSheet,
                             onOpenLanguage: _openLanguageSheet,
                             onRefreshFeed: _refreshLinkedFeed,
@@ -411,6 +442,9 @@ class _FlightsDashboardScreenState
                                 hasLinkedFeed: dashboard.linkedFeedRef != null,
                                 isSyncingFeed: dashboard.isSyncingFeed,
                                 cloudSync: cloudSync,
+                                isLiveActivityActive: liveActivity.isActive,
+                                onOpenPassport: _openPassportSheet,
+                                onOpenLiveActivity: _openLiveActivitySheet,
                                 onOpenCloudSync: _openCloudSyncSheet,
                                 onOpenLanguage: _openLanguageSheet,
                                 onRefreshFeed: _refreshLinkedFeed,
@@ -465,6 +499,9 @@ class _PanelHeaderBar extends StatelessWidget {
     required this.hasFlights,
     required this.isMobileSheet,
     required this.cloudSync,
+    required this.isLiveActivityActive,
+    required this.onOpenPassport,
+    required this.onOpenLiveActivity,
     required this.onOpenCloudSync,
     required this.onOpenLanguage,
     required this.onImport,
@@ -482,6 +519,9 @@ class _PanelHeaderBar extends StatelessWidget {
   final bool hasFlights;
   final bool isMobileSheet;
   final CloudSyncState cloudSync;
+  final bool isLiveActivityActive;
+  final VoidCallback onOpenPassport;
+  final VoidCallback onOpenLiveActivity;
   final VoidCallback onOpenCloudSync;
   final VoidCallback onOpenLanguage;
   final bool hasLinkedFeed;
@@ -566,6 +606,16 @@ class _PanelHeaderBar extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
+          if (hasFlights)
+            IconButton(
+              tooltip: l10n.tooltipPassport,
+              onPressed: onOpenPassport,
+              icon: const Icon(
+                Icons.menu_book_rounded,
+                size: 20,
+                color: FlightyColors.amber,
+              ),
+            ),
           IconButton(
             tooltip: cloudSync.isEnabled
                 ? l10n.tooltipCloudSyncStatus(cloudSync.status.state.name)
@@ -614,9 +664,17 @@ class _PanelHeaderBar extends StatelessWidget {
           if (hasFlights)
             PopupMenuButton<String>(
               tooltip: l10n.tooltipDataOptions,
-              icon: const Icon(Icons.more_horiz_rounded, size: 20),
+              icon: Icon(
+                Icons.more_horiz_rounded,
+                size: 20,
+                color: isLiveActivityActive ? FlightyColors.green : null,
+              ),
               onSelected: (String value) {
-                if (value == 'cloud_sync') {
+                if (value == 'passport') {
+                  onOpenPassport();
+                } else if (value == 'live_activity') {
+                  onOpenLiveActivity();
+                } else if (value == 'cloud_sync') {
                   onOpenCloudSync();
                 } else if (value == 'language') {
                   onOpenLanguage();
@@ -631,6 +689,14 @@ class _PanelHeaderBar extends StatelessWidget {
                 }
               },
               itemBuilder: (_) => <PopupMenuEntry<String>>[
+                PopupMenuItem<String>(
+                  value: 'passport',
+                  child: Text(l10n.menuPassport),
+                ),
+                PopupMenuItem<String>(
+                  value: 'live_activity',
+                  child: Text(l10n.menuLiveActivity),
+                ),
                 PopupMenuItem<String>(
                   value: 'cloud_sync',
                   child: Text(l10n.menuCloudSync),

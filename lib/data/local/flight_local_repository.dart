@@ -96,6 +96,7 @@ class FlightLocalRepository {
   static const String _driveFileIdKey = 'drive_file_id';
   static const String _driveSignedInEmailKey = 'drive_signed_in_email';
   static const String _uiLocaleKey = 'ui_locale';
+  static const String _liveActivityEnabledKey = 'live_activity_enabled';
 
   final AppDatabase _db;
   final Uuid _uuid;
@@ -217,6 +218,22 @@ class FlightLocalRepository {
     return _db.setSyncMetadataValue(
       _uiLocaleKey,
       code?.trim().toLowerCase() ?? '',
+      updatedAtUtc: _clock(),
+    );
+  }
+
+  /// Reads whether native Live Activities / Ongoing Notifications are enabled.
+  Future<bool> getLiveActivityEnabled() async {
+    final v = await _db.getSyncMetadataValue(_liveActivityEnabledKey);
+    return v == 'true';
+  }
+
+  /// Persists the opt-in preference for native Live Activities / Ongoing
+  /// Notifications inside `sync_metadata`.
+  Future<void> setLiveActivityEnabled(bool enabled) {
+    return _db.setSyncMetadataValue(
+      _liveActivityEnabledKey,
+      enabled ? 'true' : 'false',
       updatedAtUtc: _clock(),
     );
   }

@@ -904,6 +904,246 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'ENABLED'**
   String get cloudSyncStatusEnabled;
+
+  /// No description provided for @tooltipPassport.
+  ///
+  /// In en, this message translates to:
+  /// **'Passport & Travel Stats'**
+  String get tooltipPassport;
+
+  /// No description provided for @tooltipLiveActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Live Activity & Notifications'**
+  String get tooltipLiveActivity;
+
+  /// No description provided for @menuPassport.
+  ///
+  /// In en, this message translates to:
+  /// **'Passport & Travel Stats…'**
+  String get menuPassport;
+
+  /// No description provided for @menuLiveActivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Live Activity / Notification…'**
+  String get menuLiveActivity;
+
+  /// No description provided for @passportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Flight Passport'**
+  String get passportTitle;
+
+  /// No description provided for @passportEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'FLIGHT LOGBOOK · PASSPORT'**
+  String get passportEyebrow;
+
+  /// No description provided for @passportCopySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Passport Summary'**
+  String get passportCopySummary;
+
+  /// No description provided for @passportCopiedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied Passport summary to clipboard.'**
+  String get passportCopiedSnack;
+
+  /// No description provided for @passportEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Flights Logged Yet'**
+  String get passportEmptyTitle;
+
+  /// No description provided for @passportEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Import your flight history or add trips to unlock your mileage totals, airport stamp badges, and aircraft stats.'**
+  String get passportEmptyBody;
+
+  /// No description provided for @passportFlights.
+  ///
+  /// In en, this message translates to:
+  /// **'Flights'**
+  String get passportFlights;
+
+  /// No description provided for @passportDistance.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance'**
+  String get passportDistance;
+
+  /// No description provided for @passportAirports.
+  ///
+  /// In en, this message translates to:
+  /// **'Airports'**
+  String get passportAirports;
+
+  /// No description provided for @passportCountries.
+  ///
+  /// In en, this message translates to:
+  /// **'Countries'**
+  String get passportCountries;
+
+  /// No description provided for @passportFlightTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Air Time'**
+  String get passportFlightTime;
+
+  /// No description provided for @passportEarthLaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Earth Laps'**
+  String get passportEarthLaps;
+
+  /// No description provided for @passportToMoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Distance to Moon'**
+  String get passportToMoon;
+
+  /// No description provided for @passportLongestFlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest Flight'**
+  String get passportLongestFlight;
+
+  /// No description provided for @passportShortestFlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortest Flight'**
+  String get passportShortestFlight;
+
+  /// No description provided for @passportTopRoute.
+  ///
+  /// In en, this message translates to:
+  /// **'Top Route'**
+  String get passportTopRoute;
+
+  /// No description provided for @passportTopAirport.
+  ///
+  /// In en, this message translates to:
+  /// **'Top Hub'**
+  String get passportTopAirport;
+
+  /// No description provided for @passportYearlyMiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly Mileage'**
+  String get passportYearlyMiles;
+
+  /// No description provided for @passportAirportStamps.
+  ///
+  /// In en, this message translates to:
+  /// **'Airport Stamps'**
+  String get passportAirportStamps;
+
+  /// No description provided for @passportAirlines.
+  ///
+  /// In en, this message translates to:
+  /// **'Airlines'**
+  String get passportAirlines;
+
+  /// No description provided for @passportAircraftTypes.
+  ///
+  /// In en, this message translates to:
+  /// **'Aircraft Types'**
+  String get passportAircraftTypes;
+
+  /// No description provided for @liveActivityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live Flight Activity'**
+  String get liveActivityTitle;
+
+  /// No description provided for @liveActivityPlatformIos.
+  ///
+  /// In en, this message translates to:
+  /// **'iOS Lock Screen Live Activity & Dynamic Island'**
+  String get liveActivityPlatformIos;
+
+  /// No description provided for @liveActivityPlatformAndroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Android Ongoing Foreground Notification'**
+  String get liveActivityPlatformAndroid;
+
+  /// No description provided for @liveActivityPlatformMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile Lock Screen Telemetry'**
+  String get liveActivityPlatformMobile;
+
+  /// No description provided for @liveActivityPlatformWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Live Telemetry Preview (active natively on Android & iOS)'**
+  String get liveActivityPlatformWeb;
+
+  /// No description provided for @liveActivityBadgeLive.
+  ///
+  /// In en, this message translates to:
+  /// **'LIVE'**
+  String get liveActivityBadgeLive;
+
+  /// No description provided for @liveActivityBadgeOff.
+  ///
+  /// In en, this message translates to:
+  /// **'OFF'**
+  String get liveActivityBadgeOff;
+
+  /// No description provided for @liveActivityEnableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Live Flight Tracking'**
+  String get liveActivityEnableTitle;
+
+  /// No description provided for @liveActivityEnableSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Opt-in preference. Keeps your selected flight\'\'s countdown, gate, and dead-reckoning progress on your lock screen.'**
+  String get liveActivityEnableSubtitle;
+
+  /// No description provided for @liveActivityPreviewHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock Screen Telemetry Preview'**
+  String get liveActivityPreviewHeader;
+
+  /// No description provided for @liveActivityNoFlightSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Select or add a flight to preview and pin live telemetry.'**
+  String get liveActivityNoFlightSelected;
+
+  /// No description provided for @liveActivityPinSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin Selected Flight'**
+  String get liveActivityPinSelected;
+
+  /// No description provided for @liveActivityStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get liveActivityStop;
+
+  /// No description provided for @liveActivityPinnedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned {route} to live telemetry.'**
+  String liveActivityPinnedSnack(String route);
+
+  /// No description provided for @liveActivityStoppedSnack.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped live flight telemetry.'**
+  String get liveActivityStoppedSnack;
 }
 
 class _AppLocalizationsDelegate

@@ -444,4 +444,132 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cloudSyncStatusEnabled => 'ENABLED';
+
+  @override
+  String get tooltipPassport => 'Passport & Travel Stats';
+
+  @override
+  String get tooltipLiveActivity => 'Live Activity & Notifications';
+
+  @override
+  String get menuPassport => 'Passport & Travel Stats…';
+
+  @override
+  String get menuLiveActivity => 'Live Activity / Notification…';
+
+  @override
+  String get passportTitle => 'Flight Passport';
+
+  @override
+  String get passportEyebrow => 'FLIGHT LOGBOOK · PASSPORT';
+
+  @override
+  String get passportCopySummary => 'Copy Passport Summary';
+
+  @override
+  String get passportCopiedSnack => 'Copied Passport summary to clipboard.';
+
+  @override
+  String get passportEmptyTitle => 'No Flights Logged Yet';
+
+  @override
+  String get passportEmptyBody =>
+      'Import your flight history or add trips to unlock your mileage totals, airport stamp badges, and aircraft stats.';
+
+  @override
+  String get passportFlights => 'Flights';
+
+  @override
+  String get passportDistance => 'Distance';
+
+  @override
+  String get passportAirports => 'Airports';
+
+  @override
+  String get passportCountries => 'Countries';
+
+  @override
+  String get passportFlightTime => 'Air Time';
+
+  @override
+  String get passportEarthLaps => 'Earth Laps';
+
+  @override
+  String get passportToMoon => 'Distance to Moon';
+
+  @override
+  String get passportLongestFlight => 'Longest Flight';
+
+  @override
+  String get passportShortestFlight => 'Shortest Flight';
+
+  @override
+  String get passportTopRoute => 'Top Route';
+
+  @override
+  String get passportTopAirport => 'Top Hub';
+
+  @override
+  String get passportYearlyMiles => 'Yearly Mileage';
+
+  @override
+  String get passportAirportStamps => 'Airport Stamps';
+
+  @override
+  String get passportAirlines => 'Airlines';
+
+  @override
+  String get passportAircraftTypes => 'Aircraft Types';
+
+  @override
+  String get liveActivityTitle => 'Live Flight Activity';
+
+  @override
+  String get liveActivityPlatformIos =>
+      'iOS Lock Screen Live Activity & Dynamic Island';
+
+  @override
+  String get liveActivityPlatformAndroid =>
+      'Android Ongoing Foreground Notification';
+
+  @override
+  String get liveActivityPlatformMobile => 'Mobile Lock Screen Telemetry';
+
+  @override
+  String get liveActivityPlatformWeb =>
+      'Live Telemetry Preview (active natively on Android & iOS)';
+
+  @override
+  String get liveActivityBadgeLive => 'LIVE';
+
+  @override
+  String get liveActivityBadgeOff => 'OFF';
+
+  @override
+  String get liveActivityEnableTitle => 'Enable Live Flight Tracking';
+
+  @override
+  String get liveActivityEnableSubtitle =>
+      'Opt-in preference. Keeps your selected flight\'s countdown, gate, and dead-reckoning progress on your lock screen.';
+
+  @override
+  String get liveActivityPreviewHeader => 'Lock Screen Telemetry Preview';
+
+  @override
+  String get liveActivityNoFlightSelected =>
+      'Select or add a flight to preview and pin live telemetry.';
+
+  @override
+  String get liveActivityPinSelected => 'Pin Selected Flight';
+
+  @override
+  String get liveActivityStop => 'Stop';
+
+  @override
+  String liveActivityPinnedSnack(String route) {
+    return 'Pinned $route to live telemetry.';
+  }
+
+  @override
+  String get liveActivityStoppedSnack => 'Stopped live flight telemetry.';
 }
