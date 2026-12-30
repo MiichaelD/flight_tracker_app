@@ -743,4 +743,83 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get airportFilterNoMatches => 'No se encontraron aeropuertos.';
+
+  @override
+  String airportFilterCountAll(int total) {
+    return '$total AEROPUERTOS';
+  }
+
+  @override
+  String airportFilterCountFiltered(int shown, int total) {
+    return '$shown DE $total AEROPUERTOS';
+  }
+
+  @override
+  String get actionOpenWallet => 'Wallet';
+
+  @override
+  String get tooltipOpenWallet => 'Abrir Google Wallet';
+
+  @override
+  String get snackWalletOpenFailed =>
+      'No se pudo abrir Wallet en este dispositivo.';
+
+  @override
+  String get tooltipBoardingPass => 'Escanear / Importar pase de abordar';
+
+  @override
+  String get menuBoardingPass => 'Pase de abordar (.pkpass / BCBP)…';
+
+  @override
+  String get boardingPassTitle => 'Importar pase de abordar';
+
+  @override
+  String get boardingPassSubtitle =>
+      'Código IATA BCBP sin conexión · .pkpass · Captura de pantalla';
+
+  @override
+  String get boardingPassPickFileCta => 'Elegir captura o archivo .pkpass';
+
+  @override
+  String get boardingPassPasteLabel =>
+      'O pega el texto del código IATA BCBP (inicia con M1…)';
+
+  @override
+  String get boardingPassPasteHint =>
+      'M1DOE/JANE            EABC123 SFOPTYCM 0209 …';
+
+  @override
+  String get boardingPassTrySample => 'Probar pase de ejemplo';
+
+  @override
+  String get boardingPassParsedHeader => 'CONFIRMAR VUELO A REGISTRAR';
+
+  @override
+  String get boardingPassDateHint =>
+      'Toca la fecha para ajustar el año si es necesario';
+
+  @override
+  String get boardingPassConfirmOne => 'Confirmar y registrar vuelo';
+
+  @override
+  String boardingPassConfirmMany(int count) {
+    return 'Confirmar y registrar $count vuelos';
+  }
+
+  @override
+  String get boardingPassInvalidError =>
+      'No se encontró un código de barras IATA BCBP válido.';
+
+  @override
+  String get boardingPassNoBarcodeInImage =>
+      'No se detectó un código Aztec/QR/PDF417 en esa imagen. Prueba con una captura más nítida o un archivo .pkpass.';
+
+  @override
+  String get boardingPassImageUnsupported =>
+      'El escaneo directo de imágenes requiere Chrome/Edge en Android o escritorio. Sube un archivo .pkpass o pega el texto escaneado con Google Lens abajo.';
+
+  @override
+  String snackLoggedBoardingPass(int count) {
+    return 'Se registraron $count vuelo(s) desde el pase de abordar.';
+  }
 }

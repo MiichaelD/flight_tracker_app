@@ -356,5 +356,57 @@
   },
   "airportFilterDialogTitle": "Filter by Airports",
   "airportFilterSearchHint": "Search IATA, city, or country…",
-  "airportFilterNoMatches": "No matching airports."
+  "airportFilterNoMatches": "No matching airports.",
+  "airportFilterCountAll": "{total} AIRPORTS",
+  "@airportFilterCountAll": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "airportFilterCountFiltered": "{shown} OF {total} AIRPORTS",
+  "@airportFilterCountFiltered": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "actionOpenWallet": "Wallet",
+  "tooltipOpenWallet": "Open Google Wallet",
+  "snackWalletOpenFailed": "Could not open Wallet on this device.",
+  "tooltipBoardingPass": "Scan / Import Boarding Pass",
+  "menuBoardingPass": "Boarding Pass (.pkpass / BCBP)…",
+  "boardingPassTitle": "Import Boarding Pass",
+  "boardingPassSubtitle": "Offline IATA BCBP barcode · .pkpass · Screenshot scan",
+  "boardingPassPickFileCta": "Pick Screenshot or .pkpass File",
+  "boardingPassPasteLabel": "Or paste IATA BCBP barcode text (starts with M1…)",
+  "boardingPassPasteHint": "M1DOE/JANE            EABC123 SFOPTYCM 0209 …",
+  "boardingPassTrySample": "Try Sample Pass",
+  "boardingPassParsedHeader": "CONFIRM FLIGHT TO LOG",
+  "boardingPassDateHint": "Tap date to adjust year if needed",
+  "boardingPassConfirmOne": "Confirm & Log Flight",
+  "boardingPassConfirmMany": "Confirm & Log {count} Flights",
+  "@boardingPassConfirmMany": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "boardingPassInvalidError": "No valid IATA BCBP boarding pass barcode found.",
+  "boardingPassNoBarcodeInImage": "No Aztec/QR/PDF417 barcode detected in that image. Try a sharper screenshot or a .pkpass file.",
+  "boardingPassImageUnsupported": "Direct image barcode scanning requires Chrome/Edge on Android or Desktop. Upload a .pkpass file or paste the barcode text from Google Lens below.",
+  "snackLoggedBoardingPass": "Logged {count} flight(s) from boarding pass.",
+  "@snackLoggedBoardingPass": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

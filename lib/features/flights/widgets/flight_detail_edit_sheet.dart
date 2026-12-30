@@ -6,6 +6,7 @@ import '../../../app/l10n/locale_controller.dart';
 import '../../../app/theme/flighty_theme.dart';
 import '../../../core/data/airport_directory.dart';
 import '../../../core/math/geo_point.dart';
+import '../../../core/utils/wallet_launcher.dart';
 import '../../../domain/models/models.dart';
 import '../state/flights_controller.dart';
 import 'status_pill.dart';
@@ -339,6 +340,26 @@ class _FlightDetailEditSheetState extends ConsumerState<FlightDetailEditSheet> {
                         ),
                       ),
                     ],
+                  ),
+                ),
+                IconButton(
+                  tooltip: context.l10n.tooltipOpenWallet,
+                  onPressed: () async {
+                    final ok = await WalletLauncher.openWallet();
+                    if (!ok && context.mounted) {
+                      ScaffoldMessenger.of(context)
+                        ..clearSnackBars()
+                        ..showSnackBar(
+                          SnackBar(
+                            content: Text(context.l10n.snackWalletOpenFailed),
+                          ),
+                        );
+                    }
+                  },
+                  icon: Icon(
+                    Icons.account_balance_wallet_outlined,
+                    size: 20,
+                    color: FlightyColors.amber,
                   ),
                 ),
                 StatusPill(

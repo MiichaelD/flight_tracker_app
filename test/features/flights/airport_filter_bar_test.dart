@@ -156,6 +156,15 @@ LAX - MEX 2024 Apr
       final airportDialog = find.byType(AirportFilterDialog);
       expect(airportDialog, findsOneWidget);
 
+      // Shows total airports count when no search query is typed (SFO, PTY, LHR, LAX, MEX = 5)
+      expect(
+        find.descendant(
+          of: airportDialog,
+          matching: find.text('5 AIRPORTS'),
+        ),
+        findsOneWidget,
+      );
+
       // Flags appear inside AirportFilterDialog
       expect(
         find.descendant(of: airportDialog, matching: find.text('🇺🇸')),
@@ -195,6 +204,13 @@ LAX - MEX 2024 Apr
         'lhr',
       );
       await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: airportDialog,
+          matching: find.text('1 OF 5 AIRPORTS'),
+        ),
+        findsOneWidget,
+      );
       expect(
         find.descendant(of: airportDialog, matching: find.text('LHR')),
         findsOneWidget,

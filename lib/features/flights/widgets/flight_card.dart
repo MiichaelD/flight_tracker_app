@@ -15,11 +15,13 @@ class FlightCard extends StatelessWidget {
     required this.cardState,
     this.onActionTap,
     this.onEditTap,
+    this.onOpenWalletTap,
   });
 
   final FlightCardState cardState;
   final VoidCallback? onActionTap;
   final VoidCallback? onEditTap;
+  final VoidCallback? onOpenWalletTap;
 
   @override
   Widget build(BuildContext context) {
@@ -298,29 +300,67 @@ class FlightCard extends StatelessWidget {
                     color: FlightyColors.textSecondary,
                   ),
                 ),
-                if (cardState.actionLabel != null &&
-                    onActionTap != null) ...<Widget>[
+                if ((cardState.actionLabel != null && onActionTap != null) ||
+                    onOpenWalletTap != null) ...<Widget>[
                   const SizedBox(height: 10),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.tonalIcon(
-                      onPressed: onActionTap,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: accentColor.withValues(alpha: 0.16),
-                        foregroundColor: accentColor,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
+                  Row(
+                    children: <Widget>[
+                      if (cardState.actionLabel != null && onActionTap != null)
+                        Expanded(
+                          child: FilledButton.tonalIcon(
+                            onPressed: onActionTap,
+                            style: FilledButton.styleFrom(
+                              backgroundColor:
+                                  accentColor.withValues(alpha: 0.16),
+                              foregroundColor: accentColor,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
+                            icon: const Icon(Icons.bolt_rounded, size: 16),
+                            label: Text(
+                              cardState.actionLabel!,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 13,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
                         ),
-                      ),
-                      icon: const Icon(Icons.bolt_rounded, size: 16),
-                      label: Text(
-                        cardState.actionLabel!,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 13,
+                      if (cardState.actionLabel != null &&
+                          onActionTap != null &&
+                          onOpenWalletTap != null)
+                        const SizedBox(width: 8),
+                      if (onOpenWalletTap != null)
+                        OutlinedButton.icon(
+                          key: const ValueKey<String>('flight_card_wallet_btn'),
+                          onPressed: onOpenWalletTap,
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: FlightyColors.textPrimary,
+                            side: BorderSide(color: FlightyColors.border),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
+                          ),
+                          icon: Icon(
+                            Icons.account_balance_wallet_outlined,
+                            size: 16,
+                            color: FlightyColors.amber,
+                          ),
+                          label: Text(
+                            l10n.actionOpenWallet,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12.5,
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
+                    ],
                   ),
                 ],
               ],

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/l10n/locale_controller.dart';
 import '../../../app/theme/flighty_theme.dart';
+import '../../../core/utils/bcbp_parser.dart';
 import '../../../core/utils/flight_file_decoder.dart';
 import '../../../core/utils/flight_notes_importer.dart';
 import '../../../core/utils/sqlite_binary_reader.dart';
@@ -109,16 +110,40 @@ class _ImportFlightsSheetState extends ConsumerState<ImportFlightsSheet>
               nowUtc: now,
               includeNotTaken: _includeNotTaken,
             );
+      } else if (BcbpParser.isPkpassBytes(bytes, fileName: picked.name)) {
+        final legs = BcbpParser.parsePkpassBytes(bytes, nowUtc: now);
+        final gc = ref.read(greatCircleEngineProvider);
+        parsed = FlightImportResult(
+          flights: legs
+              .map((l) => l.toFlight(nowUtc: now, greatCircle: gc))
+              .toList(growable: false),
+          skippedNotTakenCount: 0,
+          normalizedAliases: const <String>[],
+          unparsedLines: const <String>[],
+        );
       } else {
         decodedText = FlightFileDecoder.decode(
           bytes,
           fileName: picked.name,
         );
-        parsed = ref.read(flightNotesImporterProvider).parse(
-              decodedText,
-              nowUtc: now,
-              includeNotTaken: _includeNotTaken,
-            );
+        if (BcbpParser.looksLikeBcbp(decodedText)) {
+          final legs = BcbpParser.parseBarcode(decodedText, nowUtc: now);
+          final gc = ref.read(greatCircleEngineProvider);
+          parsed = FlightImportResult(
+            flights: legs
+                .map((l) => l.toFlight(nowUtc: now, greatCircle: gc))
+                .toList(growable: false),
+            skippedNotTakenCount: 0,
+            normalizedAliases: const <String>[],
+            unparsedLines: const <String>[],
+          );
+        } else {
+          parsed = ref.read(flightNotesImporterProvider).parse(
+                decodedText,
+                nowUtc: now,
+                includeNotTaken: _includeNotTaken,
+              );
+        }
       }
 
       if (!mounted) return;

@@ -1432,6 +1432,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No matching airports.'**
   String get airportFilterNoMatches;
+
+  /// No description provided for @airportFilterCountAll.
+  ///
+  /// In en, this message translates to:
+  /// **'{total} AIRPORTS'**
+  String airportFilterCountAll(int total);
+
+  /// No description provided for @airportFilterCountFiltered.
+  ///
+  /// In en, this message translates to:
+  /// **'{shown} OF {total} AIRPORTS'**
+  String airportFilterCountFiltered(int shown, int total);
+
+  /// No description provided for @actionOpenWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallet'**
+  String get actionOpenWallet;
+
+  /// No description provided for @tooltipOpenWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Google Wallet'**
+  String get tooltipOpenWallet;
+
+  /// No description provided for @snackWalletOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open Wallet on this device.'**
+  String get snackWalletOpenFailed;
+
+  /// No description provided for @tooltipBoardingPass.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan / Import Boarding Pass'**
+  String get tooltipBoardingPass;
+
+  /// No description provided for @menuBoardingPass.
+  ///
+  /// In en, this message translates to:
+  /// **'Boarding Pass (.pkpass / BCBP)…'**
+  String get menuBoardingPass;
+
+  /// No description provided for @boardingPassTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import Boarding Pass'**
+  String get boardingPassTitle;
+
+  /// No description provided for @boardingPassSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline IATA BCBP barcode · .pkpass · Screenshot scan'**
+  String get boardingPassSubtitle;
+
+  /// No description provided for @boardingPassPickFileCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick Screenshot or .pkpass File'**
+  String get boardingPassPickFileCta;
+
+  /// No description provided for @boardingPassPasteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Or paste IATA BCBP barcode text (starts with M1…)'**
+  String get boardingPassPasteLabel;
+
+  /// No description provided for @boardingPassPasteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'M1DOE/JANE            EABC123 SFOPTYCM 0209 …'**
+  String get boardingPassPasteHint;
+
+  /// No description provided for @boardingPassTrySample.
+  ///
+  /// In en, this message translates to:
+  /// **'Try Sample Pass'**
+  String get boardingPassTrySample;
+
+  /// No description provided for @boardingPassParsedHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'CONFIRM FLIGHT TO LOG'**
+  String get boardingPassParsedHeader;
+
+  /// No description provided for @boardingPassDateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap date to adjust year if needed'**
+  String get boardingPassDateHint;
+
+  /// No description provided for @boardingPassConfirmOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm & Log Flight'**
+  String get boardingPassConfirmOne;
+
+  /// No description provided for @boardingPassConfirmMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm & Log {count} Flights'**
+  String boardingPassConfirmMany(int count);
+
+  /// No description provided for @boardingPassInvalidError.
+  ///
+  /// In en, this message translates to:
+  /// **'No valid IATA BCBP boarding pass barcode found.'**
+  String get boardingPassInvalidError;
+
+  /// No description provided for @boardingPassNoBarcodeInImage.
+  ///
+  /// In en, this message translates to:
+  /// **'No Aztec/QR/PDF417 barcode detected in that image. Try a sharper screenshot or a .pkpass file.'**
+  String get boardingPassNoBarcodeInImage;
+
+  /// No description provided for @boardingPassImageUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct image barcode scanning requires Chrome/Edge on Android or Desktop. Upload a .pkpass file or paste the barcode text from Google Lens below.'**
+  String get boardingPassImageUnsupported;
+
+  /// No description provided for @snackLoggedBoardingPass.
+  ///
+  /// In en, this message translates to:
+  /// **'Logged {count} flight(s) from boarding pass.'**
+  String snackLoggedBoardingPass(int count);
 }
 
 class _AppLocalizationsDelegate

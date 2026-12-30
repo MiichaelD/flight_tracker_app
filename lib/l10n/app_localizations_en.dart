@@ -734,4 +734,81 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get airportFilterNoMatches => 'No matching airports.';
+
+  @override
+  String airportFilterCountAll(int total) {
+    return '$total AIRPORTS';
+  }
+
+  @override
+  String airportFilterCountFiltered(int shown, int total) {
+    return '$shown OF $total AIRPORTS';
+  }
+
+  @override
+  String get actionOpenWallet => 'Wallet';
+
+  @override
+  String get tooltipOpenWallet => 'Open Google Wallet';
+
+  @override
+  String get snackWalletOpenFailed => 'Could not open Wallet on this device.';
+
+  @override
+  String get tooltipBoardingPass => 'Scan / Import Boarding Pass';
+
+  @override
+  String get menuBoardingPass => 'Boarding Pass (.pkpass / BCBP)…';
+
+  @override
+  String get boardingPassTitle => 'Import Boarding Pass';
+
+  @override
+  String get boardingPassSubtitle =>
+      'Offline IATA BCBP barcode · .pkpass · Screenshot scan';
+
+  @override
+  String get boardingPassPickFileCta => 'Pick Screenshot or .pkpass File';
+
+  @override
+  String get boardingPassPasteLabel =>
+      'Or paste IATA BCBP barcode text (starts with M1…)';
+
+  @override
+  String get boardingPassPasteHint =>
+      'M1DOE/JANE            EABC123 SFOPTYCM 0209 …';
+
+  @override
+  String get boardingPassTrySample => 'Try Sample Pass';
+
+  @override
+  String get boardingPassParsedHeader => 'CONFIRM FLIGHT TO LOG';
+
+  @override
+  String get boardingPassDateHint => 'Tap date to adjust year if needed';
+
+  @override
+  String get boardingPassConfirmOne => 'Confirm & Log Flight';
+
+  @override
+  String boardingPassConfirmMany(int count) {
+    return 'Confirm & Log $count Flights';
+  }
+
+  @override
+  String get boardingPassInvalidError =>
+      'No valid IATA BCBP boarding pass barcode found.';
+
+  @override
+  String get boardingPassNoBarcodeInImage =>
+      'No Aztec/QR/PDF417 barcode detected in that image. Try a sharper screenshot or a .pkpass file.';
+
+  @override
+  String get boardingPassImageUnsupported =>
+      'Direct image barcode scanning requires Chrome/Edge on Android or Desktop. Upload a .pkpass file or paste the barcode text from Google Lens below.';
+
+  @override
+  String snackLoggedBoardingPass(int count) {
+    return 'Logged $count flight(s) from boarding pass.';
+  }
 }

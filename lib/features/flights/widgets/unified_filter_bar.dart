@@ -773,7 +773,27 @@ class _AirportFilterDialogState extends ConsumerState<AirportFilterDialog> {
                 ),
               ],
 
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
+              Row(
+                children: <Widget>[
+                  Text(
+                    key: const ValueKey<String>('airport_dialog_count_label'),
+                    q.isEmpty
+                        ? l10n.airportFilterCountAll(allAirports.length)
+                        : l10n.airportFilterCountFiltered(
+                            filtered.length,
+                            allAirports.length,
+                          ),
+                    style: FlightyTextStyles.monoCaption.copyWith(
+                      color: q.isNotEmpty
+                          ? FlightyColors.accent
+                          : FlightyColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(height: 8),
 
               // Scrollable frequency-sorted airport list
               Flexible(

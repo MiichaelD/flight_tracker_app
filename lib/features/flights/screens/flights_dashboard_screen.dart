@@ -9,6 +9,7 @@ import '../../../app/theme/theme_controller.dart';
 import '../../../app/theme/theme_picker_sheet.dart';
 import '../../../core/utils/clipboard_helper.dart';
 import '../../../core/utils/flight_notes_importer.dart';
+import '../../../core/utils/wallet_launcher.dart';
 import '../../../data/remote/google_docs_feed_service.dart';
 import '../../../domain/models/models.dart';
 import '../../intelligence/flight_intelligence_controller.dart';
@@ -22,6 +23,7 @@ import '../../sync/sync_controller.dart';
 import '../engine/smart_state_engine.dart';
 import '../state/flights_controller.dart';
 import '../widgets/add_flight_sheet.dart';
+import '../widgets/boarding_pass_sheet.dart';
 import '../widgets/flight_card.dart';
 import '../widgets/flight_detail_edit_sheet.dart';
 import '../widgets/import_flights_sheet.dart';
@@ -59,13 +61,26 @@ class _FlightsDashboardScreenState
   void initState() {
     super.initState();
     _sheetController.addListener(_onSheetSizeChanged);
+    WalletLauncher.setSharedPayloadHandler(_handleSharedBoardingPass);
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final pending = await WalletLauncher.takePendingSharedPayload();
+      if (pending != null && !pending.isEmpty && mounted) {
+        _handleSharedBoardingPass(pending);
+      }
+    });
   }
 
   @override
   void dispose() {
+    WalletLauncher.setSharedPayloadHandler(null);
     _sheetController.removeListener(_onSheetSizeChanged);
     _sheetController.dispose();
     super.dispose();
+  }
+
+  void _handleSharedBoardingPass(SharedBoardingPassPayload payload) {
+    if (!mounted) return;
+    _openBoardingPassSheet(initialPayload: payload);
   }
 
   void _onSheetSizeChanged() {
@@ -207,6 +222,43 @@ class _FlightsDashboardScreenState
       ),
       builder: (_) => const AddFlightSheet(),
     );
+  }
+
+  Future<void> _openBoardingPassSheet({
+    SharedBoardingPassPayload? initialPayload,
+  }) async {
+    final result = await showModalBottomSheet<FlightImportResult>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: FlightyColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => BoardingPassSheet(initialPayload: initialPayload),
+    );
+
+    if (result != null && result.flights.isNotEmpty && mounted) {
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              context.l10n.snackLoggedBoardingPass(result.flights.length),
+            ),
+          ),
+        );
+    }
+  }
+
+  Future<void> _openWallet() async {
+    final ok = await WalletLauncher.openWallet();
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context)
+        ..clearSnackBars()
+        ..showSnackBar(
+          SnackBar(content: Text(context.l10n.snackWalletOpenFailed)),
+        );
+    }
   }
 
   Future<void> _openCloudSyncSheet() async {
@@ -491,6 +543,7 @@ class _FlightsDashboardScreenState
                       cloudSync: cloudSync,
                       isLiveActivityActive: liveActivity.isActive,
                       onOpenPassport: _openPassportSheet,
+                      onOpenBoardingPass: _openBoardingPassSheet,
                       onOpenLiveActivity: _openLiveActivitySheet,
                       onOpenFlightIntel: _openFlightIntelligenceSheet,
                       onOpenCloudSync: _openCloudSyncSheet,
@@ -515,7 +568,9 @@ class _FlightsDashboardScreenState
                         filteredCards: filteredCards,
                         scrollController: null,
                         onImport: _openImportSheet,
+                        onOpenBoardingPass: _openBoardingPassSheet,
                         onAdd: _openAddSheet,
+                        onOpenWallet: _openWallet,
                         onSelectFlight: (Flight flight) {
                           ref
                               .read(flightsControllerProvider.notifier)
@@ -607,6 +662,7 @@ class _FlightsDashboardScreenState
                           cloudSync: cloudSync,
                           isLiveActivityActive: liveActivity.isActive,
                           onOpenPassport: _openPassportSheet,
+                          onOpenBoardingPass: _openBoardingPassSheet,
                           onOpenLiveActivity: _openLiveActivitySheet,
                           onOpenFlightIntel: _openFlightIntelligenceSheet,
                           onOpenCloudSync: _openCloudSyncSheet,
@@ -636,7 +692,9 @@ class _FlightsDashboardScreenState
                       filteredCards: filteredCards,
                       scrollController: scrollController,
                       onImport: _openImportSheet,
+                      onOpenBoardingPass: _openBoardingPassSheet,
                       onAdd: _openAddSheet,
+                      onOpenWallet: _openWallet,
                       onSelectFlight: (Flight flight) {
                         ref
                             .read(flightsControllerProvider.notifier)
@@ -664,6 +722,7 @@ class _PanelHeaderBar extends StatelessWidget {
     required this.cloudSync,
     required this.isLiveActivityActive,
     required this.onOpenPassport,
+    required this.onOpenBoardingPass,
     required this.onOpenLiveActivity,
     required this.onOpenFlightIntel,
     required this.onOpenCloudSync,
@@ -686,6 +745,7 @@ class _PanelHeaderBar extends StatelessWidget {
   final CloudSyncState cloudSync;
   final bool isLiveActivityActive;
   final VoidCallback onOpenPassport;
+  final VoidCallback onOpenBoardingPass;
   final VoidCallback onOpenLiveActivity;
   final VoidCallback onOpenFlightIntel;
   final VoidCallback onOpenCloudSync;
@@ -850,6 +910,8 @@ class _PanelHeaderBar extends StatelessWidget {
               onSelected: (String value) {
                 if (value == 'passport') {
                   onOpenPassport();
+                } else if (value == 'boarding_pass') {
+                  onOpenBoardingPass();
                 } else if (value == 'flight_intel') {
                   onOpenFlightIntel();
                 } else if (value == 'live_activity') {
@@ -871,6 +933,10 @@ class _PanelHeaderBar extends StatelessWidget {
                 }
               },
               itemBuilder: (_) => <PopupMenuEntry<String>>[
+                PopupMenuItem<String>(
+                  value: 'boarding_pass',
+                  child: Text(l10n.menuBoardingPass),
+                ),
                 PopupMenuItem<String>(
                   value: 'passport',
                   child: Text(l10n.menuPassport),
@@ -926,7 +992,9 @@ class _DashboardListContent extends ConsumerWidget {
     required this.filteredCards,
     required this.scrollController,
     required this.onImport,
+    required this.onOpenBoardingPass,
     required this.onAdd,
+    required this.onOpenWallet,
     required this.onSelectFlight,
     required this.onOpenDetails,
     required this.onOpenFlightIntel,
@@ -937,7 +1005,9 @@ class _DashboardListContent extends ConsumerWidget {
   final List<FlightCardState> filteredCards;
   final ScrollController? scrollController;
   final VoidCallback onImport;
+  final VoidCallback onOpenBoardingPass;
   final VoidCallback onAdd;
+  final VoidCallback onOpenWallet;
   final ValueChanged<Flight> onSelectFlight;
   final ValueChanged<Flight> onOpenDetails;
   final VoidCallback onOpenFlightIntel;
@@ -965,6 +1035,7 @@ class _DashboardListContent extends ConsumerWidget {
                 if (!dashboard.hasFlights) ...<Widget>[
                   _EmptyBoardCard(
                     onImportTap: onImport,
+                    onBoardingPassTap: onOpenBoardingPass,
                     onAddTap: onAdd,
                     onLoadDemoTap: controller.loadDemoFlights,
                   ),
@@ -1025,6 +1096,7 @@ class _DashboardListContent extends ConsumerWidget {
                         child: FlightCard(
                           cardState: selectedCard!,
                           onEditTap: () => onOpenDetails(selectedCard!.flight),
+                          onOpenWalletTap: onOpenWallet,
                           onActionTap: () {
                             if (selectedCard!.phase ==
                                 FlightPhase.tripCompleted) {
@@ -1171,11 +1243,13 @@ class _DashboardListContent extends ConsumerWidget {
 class _EmptyBoardCard extends StatelessWidget {
   const _EmptyBoardCard({
     required this.onImportTap,
+    required this.onBoardingPassTap,
     required this.onAddTap,
     required this.onLoadDemoTap,
   });
 
   final VoidCallback onImportTap;
+  final VoidCallback onBoardingPassTap;
   final VoidCallback onAddTap;
   final VoidCallback onLoadDemoTap;
 
@@ -1221,14 +1295,50 @@ class _EmptyBoardCard extends StatelessWidget {
             label: Text(l10n.emptyCtaImport),
           ),
           const SizedBox(height: 8),
-          OutlinedButton.icon(
-            onPressed: onAddTap,
-            style: OutlinedButton.styleFrom(
-              foregroundColor: FlightyColors.textPrimary,
-              side: BorderSide(color: FlightyColors.border),
-            ),
-            icon: const Icon(Icons.add_rounded),
-            label: Text(l10n.emptyCtaAdd),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: onBoardingPassTap,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: FlightyColors.textPrimary,
+                    side: BorderSide(color: FlightyColors.border),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 10,
+                    ),
+                  ),
+                  icon: Icon(
+                    Icons.qr_code_scanner_rounded,
+                    size: 17,
+                    color: FlightyColors.accent,
+                  ),
+                  label: Text(
+                    l10n.boardingPassTitle,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: onAddTap,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: FlightyColors.textPrimary,
+                    side: BorderSide(color: FlightyColors.border),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 10,
+                    ),
+                  ),
+                  icon: const Icon(Icons.add_rounded, size: 17),
+                  label: Text(
+                    l10n.emptyCtaAdd,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 6),
           TextButton.icon(
