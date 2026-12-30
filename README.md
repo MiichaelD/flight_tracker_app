@@ -14,6 +14,7 @@ An offline-first, cross-platform Flutter flight tracker (**iOS, Android, and Web
 - **Multi-Language Support (i18n):** Built with Flutter `gen-l10n` ARB catalogs (`lib/l10n/app_en.arb`, `lib/l10n/app_es.arb`) supporting **English** and **Español** (with a persisted System / English / Español switcher ready for additional locales).
 - **Travel Passport & Stats Logbook (M12):** Cumulative miles/km, Earth circumnavigations, Moon distance progress, flight time, longest/shortest flights, top hub & route, yearly mileage bars, airport stamp badges, airline/aircraft breakdowns, and 1-tap summary copy.
 - **Native Live Flight Telemetry (M10 & M11):** Opt-in lock-screen telemetry bridge (`MethodChannel`) driving **Android Foreground Service ongoing notifications** (`FlightLiveNotificationService`) and **iOS ActivityKit Live Activities & Dynamic Island** (`FlightActivityAttributes`, `LiveActivityManager`, `FlightLiveActivityWidget`), plus an interactive lock-screen preview on Web.
+- **Online Flight Enrichment & Aviation Weather (Phase 5, M13–M14):** Keyless Open-Meteo origin/destination weather (temp, wind, visibility, VFR/MVFR/IFR, route tailwind/headwind, and delay risk), keyless OpenSky Network ADS-B telemetry lookup, and optional user-configured AviationStack API enrichment.
 
 ## Tech Stack
 
@@ -52,4 +53,4 @@ See the full architecture, 15-state UX matrix, and persistence specification in:
 - **Local Persistence & SQLite Dump Import/Export:** Done
 - **Phase 3 — Auth & Google Drive `appDataFolder` Sync (M7–M9):** Done *(opt-in user preference: enable / disable / clear cloud backup)*
 - **Phase 4 — Platform Polish (Live Activities, Android Notifications, Passport Logbook, M10–M12):** Done
-- **Phase 5 — Online Flight Enrichment & Aviation Weather (M13–M14):** Up Next
+- **Phase 5 — Online Flight Enrichment & Aviation Weather (M13–M14):** Done

@@ -639,4 +639,56 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get menuTheme => 'Theme…';
+
+  @override
+  String get menuFlightIntel => 'Live Weather & Lookup…';
+
+  @override
+  String get intelTitle => 'Flight Intelligence';
+
+  @override
+  String get intelSubtitle =>
+      'Keyless Open-Meteo weather · OpenSky ADS-B · Optional API';
+
+  @override
+  String get intelWeatherToggleTitle => 'Enable Aviation Weather';
+
+  @override
+  String get intelWeatherToggleSubtitle =>
+      'Fetches keyless origin/destination temps, winds, and VFR/IFR delay risk.';
+
+  @override
+  String get intelWeatherHeader => 'ROUTE WEATHER';
+
+  @override
+  String get intelRefresh => 'REFRESH';
+
+  @override
+  String get intelWeatherDisabledNote =>
+      'Aviation weather is turned off. Enable above to load live conditions.';
+
+  @override
+  String get intelLoadingWeather => 'Loading airport weather…';
+
+  @override
+  String get intelNoWeatherYet =>
+      'Tap REFRESH to fetch origin & destination weather.';
+
+  @override
+  String get intelDelayRisk => 'DELAY RISK';
+
+  @override
+  String intelEnrichCta(String designator) {
+    return 'Enrich $designator Live Details';
+  }
+
+  @override
+  String get intelEnriching => 'Looking up flight…';
+
+  @override
+  String get intelAdvancedApiTitle =>
+      'Optional: AviationStack API key (gates, terminals, tail #)';
+
+  @override
+  String get intelApiKeyLabel => 'AviationStack Access Key';
 }

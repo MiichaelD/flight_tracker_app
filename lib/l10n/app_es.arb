@@ -194,5 +194,20 @@
   "themeDark": "Oscuro",
   "themeDarkSubtitle": "Modo oscuro clásico de cabina",
   "tooltipTheme": "Cambiar tema",
-  "menuTheme": "Tema…"
+  "menuTheme": "Tema…",
+  "menuFlightIntel": "Clima y datos en vivo…",
+  "intelTitle": "Inteligencia de vuelo",
+  "intelSubtitle": "Clima Open-Meteo sin clave · OpenSky ADS-B · API opcional",
+  "intelWeatherToggleTitle": "Activar clima aeronáutico",
+  "intelWeatherToggleSubtitle": "Obtiene temperaturas, vientos y riesgo de retraso VFR/IFR sin clave API.",
+  "intelWeatherHeader": "CLIMA DE RUTA",
+  "intelRefresh": "ACTUALIZAR",
+  "intelWeatherDisabledNote": "El clima aeronáutico está desactivado. Actívalo arriba para consultar condiciones en vivo.",
+  "intelLoadingWeather": "Cargando clima de aeropuertos…",
+  "intelNoWeatherYet": "Toca ACTUALIZAR para consultar el clima de origen y destino.",
+  "intelDelayRisk": "RIESGO DE RETRASO",
+  "intelEnrichCta": "Enriquecer datos de {designator}",
+  "intelEnriching": "Buscando vuelo…",
+  "intelAdvancedApiTitle": "Opcional: clave API de AviationStack (puertas, terminales, matrícula)",
+  "intelApiKeyLabel": "Clave de acceso AviationStack"
 }

@@ -648,4 +648,56 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get menuTheme => 'Tema…';
+
+  @override
+  String get menuFlightIntel => 'Clima y datos en vivo…';
+
+  @override
+  String get intelTitle => 'Inteligencia de vuelo';
+
+  @override
+  String get intelSubtitle =>
+      'Clima Open-Meteo sin clave · OpenSky ADS-B · API opcional';
+
+  @override
+  String get intelWeatherToggleTitle => 'Activar clima aeronáutico';
+
+  @override
+  String get intelWeatherToggleSubtitle =>
+      'Obtiene temperaturas, vientos y riesgo de retraso VFR/IFR sin clave API.';
+
+  @override
+  String get intelWeatherHeader => 'CLIMA DE RUTA';
+
+  @override
+  String get intelRefresh => 'ACTUALIZAR';
+
+  @override
+  String get intelWeatherDisabledNote =>
+      'El clima aeronáutico está desactivado. Actívalo arriba para consultar condiciones en vivo.';
+
+  @override
+  String get intelLoadingWeather => 'Cargando clima de aeropuertos…';
+
+  @override
+  String get intelNoWeatherYet =>
+      'Toca ACTUALIZAR para consultar el clima de origen y destino.';
+
+  @override
+  String get intelDelayRisk => 'RIESGO DE RETRASO';
+
+  @override
+  String intelEnrichCta(String designator) {
+    return 'Enriquecer datos de $designator';
+  }
+
+  @override
+  String get intelEnriching => 'Buscando vuelo…';
+
+  @override
+  String get intelAdvancedApiTitle =>
+      'Opcional: clave API de AviationStack (puertas, terminales, matrícula)';
+
+  @override
+  String get intelApiKeyLabel => 'Clave de acceso AviationStack';
 }

@@ -224,5 +224,5 @@ class GoogleDriveStorageProvider implements StorageProvider {
 
 ### Phase 5 (Future): Online Flight Enrichment & Weather Intelligence
 
-- [ ] **M13: Live Flight Lookup & Enrichment** — When a user-entered flight includes a clear flight identifier (airline + flight number) and departure date/time, fetch live/historical flight details online (actual departure/arrival times, aircraft type & tail number, terminal/gate, baggage carousel, inbound plane status, and ADS-B telemetry).
-- [ ] **M14: Aviation Weather & Inferred Route Intelligence** — Fetch origin/destination weather (METAR/TAF, local temperatures, visibility), winds aloft / jetstream impacts, and inferred delay risk & historical on-time performance.
+- [x] **M13: Live Flight Lookup & Enrichment** — When a user-entered flight includes a clear flight identifier (airline + flight number) and departure date/time, enrich flight details online (keyless OpenSky ADS-B live telemetry, optional user-configured AviationStack API key for actual times/aircraft/tail/gate/baggage, plus offline fleet/schedule fallback).
+- [x] **M14: Aviation Weather & Inferred Route Intelligence** — Fetch keyless origin/destination weather (Open-Meteo temps, wind speed/direction, visibility, VFR/MVFR/IFR category), estimated along-track tailwind/headwind, and inferred weather delay risk.

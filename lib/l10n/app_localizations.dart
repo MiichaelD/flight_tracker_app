@@ -1264,6 +1264,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Theme…'**
   String get menuTheme;
+
+  /// No description provided for @menuFlightIntel.
+  ///
+  /// In en, this message translates to:
+  /// **'Live Weather & Lookup…'**
+  String get menuFlightIntel;
+
+  /// No description provided for @intelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Flight Intelligence'**
+  String get intelTitle;
+
+  /// No description provided for @intelSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyless Open-Meteo weather · OpenSky ADS-B · Optional API'**
+  String get intelSubtitle;
+
+  /// No description provided for @intelWeatherToggleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Aviation Weather'**
+  String get intelWeatherToggleTitle;
+
+  /// No description provided for @intelWeatherToggleSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fetches keyless origin/destination temps, winds, and VFR/IFR delay risk.'**
+  String get intelWeatherToggleSubtitle;
+
+  /// No description provided for @intelWeatherHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'ROUTE WEATHER'**
+  String get intelWeatherHeader;
+
+  /// No description provided for @intelRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'REFRESH'**
+  String get intelRefresh;
+
+  /// No description provided for @intelWeatherDisabledNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Aviation weather is turned off. Enable above to load live conditions.'**
+  String get intelWeatherDisabledNote;
+
+  /// No description provided for @intelLoadingWeather.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading airport weather…'**
+  String get intelLoadingWeather;
+
+  /// No description provided for @intelNoWeatherYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap REFRESH to fetch origin & destination weather.'**
+  String get intelNoWeatherYet;
+
+  /// No description provided for @intelDelayRisk.
+  ///
+  /// In en, this message translates to:
+  /// **'DELAY RISK'**
+  String get intelDelayRisk;
+
+  /// No description provided for @intelEnrichCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Enrich {designator} Live Details'**
+  String intelEnrichCta(String designator);
+
+  /// No description provided for @intelEnriching.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking up flight…'**
+  String get intelEnriching;
+
+  /// No description provided for @intelAdvancedApiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional: AviationStack API key (gates, terminals, tail #)'**
+  String get intelAdvancedApiTitle;
+
+  /// No description provided for @intelApiKeyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'AviationStack Access Key'**
+  String get intelApiKeyLabel;
 }
 
 class _AppLocalizationsDelegate

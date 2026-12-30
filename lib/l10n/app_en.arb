@@ -307,5 +307,27 @@
   "themeDark": "Dark",
   "themeDarkSubtitle": "Signature dark-mode cockpit display",
   "tooltipTheme": "Change Theme",
-  "menuTheme": "Theme…"
+  "menuTheme": "Theme…",
+  "menuFlightIntel": "Live Weather & Lookup…",
+  "intelTitle": "Flight Intelligence",
+  "intelSubtitle": "Keyless Open-Meteo weather · OpenSky ADS-B · Optional API",
+  "intelWeatherToggleTitle": "Enable Aviation Weather",
+  "intelWeatherToggleSubtitle": "Fetches keyless origin/destination temps, winds, and VFR/IFR delay risk.",
+  "intelWeatherHeader": "ROUTE WEATHER",
+  "intelRefresh": "REFRESH",
+  "intelWeatherDisabledNote": "Aviation weather is turned off. Enable above to load live conditions.",
+  "intelLoadingWeather": "Loading airport weather…",
+  "intelNoWeatherYet": "Tap REFRESH to fetch origin & destination weather.",
+  "intelDelayRisk": "DELAY RISK",
+  "intelEnrichCta": "Enrich {designator} Live Details",
+  "@intelEnrichCta": {
+    "placeholders": {
+      "designator": {
+        "type": "String"
+      }
+    }
+  },
+  "intelEnriching": "Looking up flight…",
+  "intelAdvancedApiTitle": "Optional: AviationStack API key (gates, terminals, tail #)",
+  "intelApiKeyLabel": "AviationStack Access Key"
 }

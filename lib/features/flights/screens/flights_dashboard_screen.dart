@@ -11,6 +11,8 @@ import '../../../core/utils/clipboard_helper.dart';
 import '../../../core/utils/flight_notes_importer.dart';
 import '../../../data/remote/google_docs_feed_service.dart';
 import '../../../domain/models/models.dart';
+import '../../intelligence/flight_intelligence_controller.dart';
+import '../../intelligence/flight_intelligence_sheet.dart';
 import '../../live_activity/live_activity_sheet.dart';
 import '../../live_activity/live_flight_activity_controller.dart';
 import '../../map/great_circle_map_canvas.dart';
@@ -265,6 +267,18 @@ class _FlightsDashboardScreenState
     );
   }
 
+  Future<void> _openFlightIntelligenceSheet() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: FlightyColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => const FlightIntelligenceSheet(),
+    );
+  }
+
   Future<void> _refreshLinkedFeed() async {
     try {
       final result = await ref
@@ -478,6 +492,7 @@ class _FlightsDashboardScreenState
                       isLiveActivityActive: liveActivity.isActive,
                       onOpenPassport: _openPassportSheet,
                       onOpenLiveActivity: _openLiveActivitySheet,
+                      onOpenFlightIntel: _openFlightIntelligenceSheet,
                       onOpenCloudSync: _openCloudSyncSheet,
                       onOpenLanguage: _openLanguageSheet,
                       onOpenTheme: _openThemeSheet,
@@ -507,6 +522,7 @@ class _FlightsDashboardScreenState
                               .selectFlight(flight.id);
                         },
                         onOpenDetails: _openDetailEditSheet,
+                        onOpenFlightIntel: _openFlightIntelligenceSheet,
                       ),
                     ),
                   ],
@@ -592,6 +608,7 @@ class _FlightsDashboardScreenState
                           isLiveActivityActive: liveActivity.isActive,
                           onOpenPassport: _openPassportSheet,
                           onOpenLiveActivity: _openLiveActivitySheet,
+                          onOpenFlightIntel: _openFlightIntelligenceSheet,
                           onOpenCloudSync: _openCloudSyncSheet,
                           onOpenLanguage: _openLanguageSheet,
                           onOpenTheme: _openThemeSheet,
@@ -627,6 +644,7 @@ class _FlightsDashboardScreenState
                         _collapsePartiallyForMapView();
                       },
                       onOpenDetails: _openDetailEditSheet,
+                      onOpenFlightIntel: _openFlightIntelligenceSheet,
                     ),
                   ),
                 ],
@@ -647,6 +665,7 @@ class _PanelHeaderBar extends StatelessWidget {
     required this.isLiveActivityActive,
     required this.onOpenPassport,
     required this.onOpenLiveActivity,
+    required this.onOpenFlightIntel,
     required this.onOpenCloudSync,
     required this.onOpenLanguage,
     required this.onOpenTheme,
@@ -668,6 +687,7 @@ class _PanelHeaderBar extends StatelessWidget {
   final bool isLiveActivityActive;
   final VoidCallback onOpenPassport;
   final VoidCallback onOpenLiveActivity;
+  final VoidCallback onOpenFlightIntel;
   final VoidCallback onOpenCloudSync;
   final VoidCallback onOpenLanguage;
   final VoidCallback onOpenTheme;
@@ -830,6 +850,8 @@ class _PanelHeaderBar extends StatelessWidget {
               onSelected: (String value) {
                 if (value == 'passport') {
                   onOpenPassport();
+                } else if (value == 'flight_intel') {
+                  onOpenFlightIntel();
                 } else if (value == 'live_activity') {
                   onOpenLiveActivity();
                 } else if (value == 'cloud_sync') {
@@ -852,6 +874,10 @@ class _PanelHeaderBar extends StatelessWidget {
                 PopupMenuItem<String>(
                   value: 'passport',
                   child: Text(l10n.menuPassport),
+                ),
+                PopupMenuItem<String>(
+                  value: 'flight_intel',
+                  child: Text(l10n.menuFlightIntel),
                 ),
                 PopupMenuItem<String>(
                   value: 'live_activity',
@@ -903,6 +929,7 @@ class _DashboardListContent extends ConsumerWidget {
     required this.onAdd,
     required this.onSelectFlight,
     required this.onOpenDetails,
+    required this.onOpenFlightIntel,
   });
 
   final FlightsDashboardState dashboard;
@@ -913,6 +940,7 @@ class _DashboardListContent extends ConsumerWidget {
   final VoidCallback onAdd;
   final ValueChanged<Flight> onSelectFlight;
   final ValueChanged<Flight> onOpenDetails;
+  final VoidCallback onOpenFlightIntel;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1072,7 +1100,12 @@ class _DashboardListContent extends ConsumerWidget {
             ),
 
           if (selectedCard != null) ...<Widget>[
-            const SizedBox(height: 16),
+            const SizedBox(height: 10),
+            _LiveWeatherIntelBar(
+              flight: selectedCard!.flight,
+              onTap: onOpenFlightIntel,
+            ),
+            const SizedBox(height: 12),
 
             // Interactive 15-State Smart Simulator Bar
             PhaseSimulatorBar(
@@ -1482,6 +1515,70 @@ class _RemovableFilterChip extends StatelessWidget {
               ),
               const SizedBox(width: 4),
               Icon(Icons.close_rounded, size: 13, color: color),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LiveWeatherIntelBar extends ConsumerWidget {
+  const _LiveWeatherIntelBar({
+    required this.flight,
+    required this.onTap,
+  });
+
+  final Flight flight;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final intel = ref.watch(flightIntelligenceControllerProvider);
+    final weather = intel.weatherFor(flight);
+    final loading = intel.isLoadingWeatherFor(flight);
+
+    final summary = weather != null
+        ? '${weather.origin.iataCode} ${weather.origin.temperatureC.round()}°C ${weather.origin.conditionLabel}  →  ${weather.destination.iataCode} ${weather.destination.temperatureC.round()}°C ${weather.destination.conditionLabel}'
+        : (loading ? l10n.intelLoadingWeather : l10n.menuFlightIntel);
+
+    return Material(
+      color: FlightyColors.surface,
+      borderRadius: BorderRadius.circular(14),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: FlightyColors.borderSubtle),
+          ),
+          child: Row(
+            children: <Widget>[
+              Icon(
+                Icons.radar_rounded,
+                size: 15,
+                color: FlightyColors.accent,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  summary,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: FlightyColors.textSecondary,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 16,
+                color: FlightyColors.textMuted,
+              ),
             ],
           ),
         ),

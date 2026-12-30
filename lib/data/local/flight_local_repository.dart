@@ -104,6 +104,9 @@ class FlightLocalRepository {
   static const String _uiSelectedAirportsKey = 'ui_selected_airports';
   static const String _uiSelectedRoutesKey = 'ui_selected_routes';
   static const String _uiThemeModeKey = 'ui_theme_mode';
+  static const String _liveWeatherEnabledKey = 'live_weather_enabled';
+  static const String _enrichmentProviderKey = 'enrichment_provider';
+  static const String _enrichmentApiKey = 'enrichment_api_key';
 
   final AppDatabase _db;
   final Uuid _uuid;
@@ -258,6 +261,49 @@ class FlightLocalRepository {
       enabled ? 'true' : 'false',
       updatedAtUtc: _clock(),
     );
+  }
+
+  /// Reads whether keyless online aviation weather & ADS-B intelligence is enabled.
+  Future<bool> getLiveWeatherEnabled() async {
+    final v = await _db.getSyncMetadataValue(_liveWeatherEnabledKey);
+    return v == null || v.isEmpty ? true : v == 'true';
+  }
+
+  Future<void> setLiveWeatherEnabled(bool enabled) {
+    return _db.setSyncMetadataValue(
+      _liveWeatherEnabledKey,
+      enabled ? 'true' : 'false',
+      updatedAtUtc: _clock(),
+    );
+  }
+
+  /// Reads optional user-supplied aviation API provider & key for M13 enrichment.
+  Future<({String provider, String? apiKey})> loadEnrichmentConfig() async {
+    final provider = await _db.getSyncMetadataValue(_enrichmentProviderKey);
+    final apiKey = await _db.getSyncMetadataValue(_enrichmentApiKey);
+    return (
+      provider: (provider == null || provider.isEmpty) ? 'opensky' : provider,
+      apiKey: (apiKey == null || apiKey.isEmpty) ? null : apiKey,
+    );
+  }
+
+  Future<void> saveEnrichmentConfig({
+    required String provider,
+    String? apiKey,
+  }) {
+    final now = _clock();
+    return _db.transaction(() async {
+      await _db.setSyncMetadataValue(
+        _enrichmentProviderKey,
+        provider.trim().toLowerCase(),
+        updatedAtUtc: now,
+      );
+      await _db.setSyncMetadataValue(
+        _enrichmentApiKey,
+        apiKey?.trim() ?? '',
+        updatedAtUtc: now,
+      );
+    });
   }
 
   /// Loads lightweight UI preferences from the `sync_metadata` table.
