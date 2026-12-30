@@ -210,5 +210,17 @@
   "intelEnriching": "Buscando vuelo…",
   "intelAdvancedApiTitle": "Opcional: clave API de AviationStack (puertas, terminales, matrícula)",
   "intelApiKeyLabel": "Clave de acceso AviationStack",
-  "airportFilterTitle": "AEROPUERTOS"
+  "airportFilterTitle": "AEROPUERTOS",
+  "filterTime": "Tiempo",
+  "filterAirports": "Aeropuertos",
+  "filterAirportsCount": "{count} aeropuertos",
+  "actionClearAll": "Limpiar todo",
+  "timeFilterDialogTitle": "Filtrar por tiempo",
+  "timeFilterPresetsHeader": "ATAJOS Y RANGO PERSONALIZADO",
+  "timeFilterYearsHeader": "AÑOS (SELECCIÓN MÚLTIPLE)",
+  "timeFilterCustomRangeButton": "Rango personalizado…",
+  "timeFilterYearFlightsCount": "{count} vuelos",
+  "airportFilterDialogTitle": "Filtrar por aeropuertos",
+  "airportFilterSearchHint": "Buscar IATA, ciudad o país…",
+  "airportFilterNoMatches": "No se encontraron aeropuertos."
 }

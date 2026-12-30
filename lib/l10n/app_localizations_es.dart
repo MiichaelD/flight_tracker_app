@@ -703,4 +703,44 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get airportFilterTitle => 'AEROPUERTOS';
+
+  @override
+  String get filterTime => 'Tiempo';
+
+  @override
+  String get filterAirports => 'Aeropuertos';
+
+  @override
+  String filterAirportsCount(int count) {
+    return '$count aeropuertos';
+  }
+
+  @override
+  String get actionClearAll => 'Limpiar todo';
+
+  @override
+  String get timeFilterDialogTitle => 'Filtrar por tiempo';
+
+  @override
+  String get timeFilterPresetsHeader => 'ATAJOS Y RANGO PERSONALIZADO';
+
+  @override
+  String get timeFilterYearsHeader => 'AÑOS (SELECCIÓN MÚLTIPLE)';
+
+  @override
+  String get timeFilterCustomRangeButton => 'Rango personalizado…';
+
+  @override
+  String timeFilterYearFlightsCount(int count) {
+    return '$count vuelos';
+  }
+
+  @override
+  String get airportFilterDialogTitle => 'Filtrar por aeropuertos';
+
+  @override
+  String get airportFilterSearchHint => 'Buscar IATA, ciudad o país…';
+
+  @override
+  String get airportFilterNoMatches => 'No se encontraron aeropuertos.';
 }

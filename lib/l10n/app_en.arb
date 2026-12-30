@@ -330,5 +330,31 @@
   "intelEnriching": "Looking up flight…",
   "intelAdvancedApiTitle": "Optional: AviationStack API key (gates, terminals, tail #)",
   "intelApiKeyLabel": "AviationStack Access Key",
-  "airportFilterTitle": "AIRPORTS"
+  "airportFilterTitle": "AIRPORTS",
+  "filterTime": "Time",
+  "filterAirports": "Airports",
+  "filterAirportsCount": "{count} Airports",
+  "@filterAirportsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "actionClearAll": "Clear All",
+  "timeFilterDialogTitle": "Filter by Time",
+  "timeFilterPresetsHeader": "QUICK PRESETS & CUSTOM RANGE",
+  "timeFilterYearsHeader": "YEARS (MULTI-SELECT)",
+  "timeFilterCustomRangeButton": "Custom Range…",
+  "timeFilterYearFlightsCount": "{count} flights",
+  "@timeFilterYearFlightsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "airportFilterDialogTitle": "Filter by Airports",
+  "airportFilterSearchHint": "Search IATA, city, or country…",
+  "airportFilterNoMatches": "No matching airports."
 }

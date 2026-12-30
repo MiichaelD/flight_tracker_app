@@ -49,6 +49,7 @@ class FlightsDashboardState {
     this.dateRangeStartUtc,
     this.dateRangeEndUtc,
     this.dateSliceLabel,
+    this.selectedYears = const <int>{},
     this.selectedAirports = const <String>{},
     this.selectedRoutes = const <String>{},
     this.linkedFeedRef,
@@ -75,6 +76,10 @@ class FlightsDashboardState {
   /// Optional human-readable label for the active preset (e.g. `2026 YTD`).
   final String? dateSliceLabel;
 
+  /// Multi-select departure years (e.g. `{2024, 2026}`) chosen in the Time
+  /// Filter dialog. Combines with optional custom date ranges.
+  final Set<int> selectedYears;
+
   /// Multi-select uppercase IATA airport codes (matches flights departing from
   /// or arriving at any selected airport). Stacks with date slice and routes.
   final Set<String> selectedAirports;
@@ -95,32 +100,56 @@ class FlightsDashboardState {
 
   bool get hasFlights => flights.isNotEmpty;
 
-  bool get hasDateFilter =>
+  bool get hasCustomDateRange =>
       dateRangeStartUtc != null || dateRangeEndUtc != null;
+
+  bool get hasDateFilter => hasCustomDateRange || selectedYears.isNotEmpty;
 
   bool get hasSpatialFilter =>
       selectedAirports.isNotEmpty || selectedRoutes.isNotEmpty;
 
   bool get hasAnyFilter => hasDateFilter || hasSpatialFilter;
 
-  /// Builds a canonical undirected route key (`AAA-BBB`) for any airport pair.
+  /// Canonical undirected route key (`AAA-BBB`, alphabetically ordered).
   static String canonicalRouteKey(String iataA, String iataB) {
     final a = iataA.trim().toUpperCase();
     final b = iataB.trim().toUpperCase();
     return a.compareTo(b) <= 0 ? '$a-$b' : '$b-$a';
   }
 
-  /// Formats a canonical route key (`AAA-BBB`) for display (`AAA ↔ BBB`).
+  /// Formats a canonical route key (`AAA-BBB`) for UI badges (`AAA ↔ BBB`).
   static String formatRouteKey(String routeKey) {
     final parts = routeKey.split('-');
     if (parts.length == 2) return '${parts[0]} ↔ ${parts[1]}';
     return routeKey;
   }
 
+  /// Human-readable summary of the active time filter (years + custom range).
+  String? get effectiveTimeLabel {
+    final parts = <String>[];
+    if (selectedYears.isNotEmpty) {
+      final sorted = selectedYears.toList()..sort((a, b) => b.compareTo(a));
+      parts.add(
+        sorted.length <= 2
+            ? sorted.join(', ')
+            : '${sorted.length} yrs',
+      );
+    }
+    if (dateSliceLabel != null && dateSliceLabel!.isNotEmpty) {
+      if (!parts.contains(dateSliceLabel)) {
+        parts.add(dateSliceLabel!);
+      }
+    } else if (hasCustomDateRange) {
+      parts.add('Custom');
+    }
+    return parts.isEmpty ? null : parts.join(' + ');
+  }
+
   /// Compact label combining active date slice and spatial filters for HUDs.
   String? get activeScopeBadge {
+    final timeLbl = effectiveTimeLabel;
     final parts = <String>[
-      if (dateSliceLabel != null && dateSliceLabel!.isNotEmpty) dateSliceLabel!,
+      if (timeLbl != null && timeLbl.isNotEmpty) timeLbl,
       if (selectedAirports.isNotEmpty)
         selectedAirports.length <= 2
             ? (selectedAirports.toList()..sort()).join('+')
@@ -144,7 +173,8 @@ class FlightsDashboardState {
     return sorted;
   }
 
-  /// All non-deleted flights falling inside the active date slice (inclusive).
+  /// All non-deleted flights falling inside the active date slice or selected
+  /// years (union across multiple selected years & custom range).
   List<Flight> get dateFilteredFlights {
     if (!hasDateFilter) {
       return flights.where((f) => !f.isDeleted).toList(growable: false);
@@ -171,9 +201,11 @@ class FlightsDashboardState {
     return flights.where((f) {
       if (f.isDeleted) return false;
       final dep = f.schedule.scheduledDeparture.toUtc();
-      if (start != null && dep.isBefore(start)) return false;
-      if (end != null && dep.isAfter(end)) return false;
-      return true;
+      final matchesYear = selectedYears.contains(dep.year);
+      final matchesRange = hasCustomDateRange &&
+          (start == null || !dep.isBefore(start)) &&
+          (end == null || !dep.isAfter(end));
+      return matchesYear || matchesRange;
     }).toList(growable: false);
   }
 
@@ -259,6 +291,7 @@ class FlightsDashboardState {
     DateTime? dateRangeStartUtc,
     DateTime? dateRangeEndUtc,
     String? dateSliceLabel,
+    Set<int>? selectedYears,
     Set<String>? selectedAirports,
     Set<String>? selectedRoutes,
     ParsedGoogleFeedRef? linkedFeedRef,
@@ -270,6 +303,8 @@ class FlightsDashboardState {
     bool clearSelectedFlight = false,
     bool clearSimulatedPhase = false,
     bool clearDateRange = false,
+    bool clearSelectedYears = false,
+    bool clearSelectedAirports = false,
     bool clearSpatialFilters = false,
     bool clearLinkedFeed = false,
   }) {
@@ -293,7 +328,10 @@ class FlightsDashboardState {
       dateSliceLabel: clearDateRange
           ? null
           : (dateSliceLabel ?? this.dateSliceLabel),
-      selectedAirports: clearSpatialFilters
+      selectedYears: clearSelectedYears
+          ? const <int>{}
+          : (selectedYears ?? this.selectedYears),
+      selectedAirports: (clearSpatialFilters || clearSelectedAirports)
           ? const <String>{}
           : (selectedAirports ?? this.selectedAirports),
       selectedRoutes: clearSpatialFilters
@@ -417,6 +455,7 @@ class FlightsController extends Notifier<FlightsDashboardState> {
         dateRangeStartUtc: uiState.dateRangeStartUtc,
         dateRangeEndUtc: uiState.dateRangeEndUtc,
         dateSliceLabel: uiState.dateSliceLabel,
+        selectedYears: uiState.selectedYears.toSet(),
         selectedAirports: uiState.selectedAirports.toSet(),
         selectedRoutes: uiState.selectedRoutes.toSet(),
         linkedFeedRef: linkedRef,
@@ -469,6 +508,7 @@ class FlightsController extends Notifier<FlightsDashboardState> {
       linkedFeedTitle: state.linkedFeedTitle,
       selectedAirports: state.selectedAirports.toList()..sort(),
       selectedRoutes: state.selectedRoutes.toList()..sort(),
+      selectedYears: state.selectedYears.toList()..sort(),
     );
     _enqueuePersistence((repo) => repo.saveUiState(snapshot));
   }
@@ -599,10 +639,44 @@ class FlightsController extends Notifier<FlightsDashboardState> {
     );
   }
 
-  /// Clears any active date filter so all flights are shown.
+  /// Toggles a calendar [year] in [FlightsDashboardState.selectedYears]
+  /// (multi-select timeframe stacking!).
+  void toggleYearFilter(int year) {
+    final updated = Set<int>.from(state.selectedYears);
+    if (!updated.remove(year)) {
+      updated.add(year);
+    }
+    final next = state.copyWith(
+      selectedYears: Set<int>.unmodifiable(updated),
+      clearSimulatedPhase: true,
+    );
+    final nextSelected = next.selectedFlight?.id;
+    state = next.copyWith(
+      selectedFlightId: nextSelected,
+      clearSelectedFlight: nextSelected == null,
+    );
+    _persistUiStateSnapshot();
+  }
+
+  /// Clears only the custom date range (leaving any multi-selected years).
+  void clearCustomDateRangeOnly() {
+    final next = state.copyWith(
+      clearDateRange: true,
+      clearSimulatedPhase: true,
+    );
+    final nextSelected = next.selectedFlight?.id;
+    state = next.copyWith(
+      selectedFlightId: nextSelected,
+      clearSelectedFlight: nextSelected == null,
+    );
+    _persistUiStateSnapshot();
+  }
+
+  /// Clears any active date filter (custom range and selected years).
   void clearDateRange() {
     final next = state.copyWith(
       clearDateRange: true,
+      clearSelectedYears: true,
       clearSimulatedPhase: true,
     );
     final nextSelected = next.selectedFlight?.id;
@@ -670,6 +744,20 @@ class FlightsController extends Notifier<FlightsDashboardState> {
     _persistUiStateSnapshot();
   }
 
+  /// Clears only selected airports (preserving active routes and time filters).
+  void clearAirportFilters() {
+    final next = state.copyWith(
+      clearSelectedAirports: true,
+      clearSimulatedPhase: true,
+    );
+    final nextSelected = next.selectedFlight?.id;
+    state = next.copyWith(
+      selectedFlightId: nextSelected,
+      clearSelectedFlight: nextSelected == null,
+    );
+    _persistUiStateSnapshot();
+  }
+
   /// Clears all selected airport and route filters while preserving Date Slice.
   void clearSpatialFilters() {
     final next = state.copyWith(
@@ -684,10 +772,13 @@ class FlightsController extends Notifier<FlightsDashboardState> {
     _persistUiStateSnapshot();
   }
 
-  /// Clears both date slice and airport/route filters in one tap.
-  void clearAllFilters() {
+  /// Clears date slice, selected years, and airport/route filters in one tap.
+  /// Pass [resetListFilter] to also return the list tab to [FlightListFilter.all].
+  void clearAllFilters({bool resetListFilter = false}) {
     final next = state.copyWith(
+      filter: resetListFilter ? FlightListFilter.all : null,
       clearDateRange: true,
+      clearSelectedYears: true,
       clearSpatialFilters: true,
       clearSimulatedPhase: true,
     );
@@ -771,6 +862,7 @@ class FlightsController extends Notifier<FlightsDashboardState> {
       isHydrated: true,
       clearSimulatedPhase: true,
       clearDateRange: true,
+      clearSelectedYears: true,
       clearSpatialFilters: true,
     );
 

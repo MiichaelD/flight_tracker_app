@@ -1360,6 +1360,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'AIRPORTS'**
   String get airportFilterTitle;
+
+  /// No description provided for @filterTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get filterTime;
+
+  /// No description provided for @filterAirports.
+  ///
+  /// In en, this message translates to:
+  /// **'Airports'**
+  String get filterAirports;
+
+  /// No description provided for @filterAirportsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} Airports'**
+  String filterAirportsCount(int count);
+
+  /// No description provided for @actionClearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear All'**
+  String get actionClearAll;
+
+  /// No description provided for @timeFilterDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by Time'**
+  String get timeFilterDialogTitle;
+
+  /// No description provided for @timeFilterPresetsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'QUICK PRESETS & CUSTOM RANGE'**
+  String get timeFilterPresetsHeader;
+
+  /// No description provided for @timeFilterYearsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'YEARS (MULTI-SELECT)'**
+  String get timeFilterYearsHeader;
+
+  /// No description provided for @timeFilterCustomRangeButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Range…'**
+  String get timeFilterCustomRangeButton;
+
+  /// No description provided for @timeFilterYearFlightsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} flights'**
+  String timeFilterYearFlightsCount(int count);
+
+  /// No description provided for @airportFilterDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by Airports'**
+  String get airportFilterDialogTitle;
+
+  /// No description provided for @airportFilterSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search IATA, city, or country…'**
+  String get airportFilterSearchHint;
+
+  /// No description provided for @airportFilterNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching airports.'**
+  String get airportFilterNoMatches;
 }
 
 class _AppLocalizationsDelegate

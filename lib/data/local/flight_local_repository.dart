@@ -19,6 +19,7 @@ class PersistedUiState {
     this.linkedFeedTitle,
     this.selectedAirports = const <String>[],
     this.selectedRoutes = const <String>[],
+    this.selectedYears = const <int>[],
   });
 
   final String? filterName;
@@ -30,6 +31,7 @@ class PersistedUiState {
   final String? linkedFeedTitle;
   final List<String> selectedAirports;
   final List<String> selectedRoutes;
+  final List<int> selectedYears;
 }
 
 /// User-controlled Google Drive `appDataFolder` sync preferences persisted
@@ -103,6 +105,7 @@ class FlightLocalRepository {
   static const String _liveActivityEnabledKey = 'live_activity_enabled';
   static const String _uiSelectedAirportsKey = 'ui_selected_airports';
   static const String _uiSelectedRoutesKey = 'ui_selected_routes';
+  static const String _uiSelectedYearsKey = 'ui_selected_years';
   static const String _uiThemeModeKey = 'ui_theme_mode';
   static const String _liveWeatherEnabledKey = 'live_weather_enabled';
   static const String _enrichmentProviderKey = 'enrichment_provider';
@@ -317,6 +320,7 @@ class FlightLocalRepository {
     final endRaw = await readNonEmpty(_uiDateEndKey);
     final airportsRaw = await readNonEmpty(_uiSelectedAirportsKey);
     final routesRaw = await readNonEmpty(_uiSelectedRoutesKey);
+    final yearsRaw = await readNonEmpty(_uiSelectedYearsKey);
 
     List<String> splitCsv(String? raw) {
       if (raw == null || raw.isEmpty) return const <String>[];
@@ -326,6 +330,14 @@ class FlightLocalRepository {
           .where((e) => e.isNotEmpty)
           .toList(growable: false);
     }
+
+    final parsedYears = (yearsRaw == null || yearsRaw.isEmpty)
+        ? const <int>[]
+        : yearsRaw
+            .split(',')
+            .map((e) => int.tryParse(e.trim()))
+            .whereType<int>()
+            .toList(growable: false);
 
     return PersistedUiState(
       filterName: await readNonEmpty(_uiFilterKey),
@@ -339,6 +351,7 @@ class FlightLocalRepository {
       linkedFeedTitle: await readNonEmpty(_linkedFeedTitleKey),
       selectedAirports: splitCsv(airportsRaw),
       selectedRoutes: splitCsv(routesRaw),
+      selectedYears: parsedYears,
     );
   }
 
@@ -389,6 +402,11 @@ class FlightLocalRepository {
       await _db.setSyncMetadataValue(
         _uiSelectedRoutesKey,
         uiState.selectedRoutes.join(','),
+        updatedAtUtc: now,
+      );
+      await _db.setSyncMetadataValue(
+        _uiSelectedYearsKey,
+        uiState.selectedYears.join(','),
         updatedAtUtc: now,
       );
     });

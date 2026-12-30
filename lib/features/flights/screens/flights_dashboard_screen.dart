@@ -22,13 +22,12 @@ import '../../sync/sync_controller.dart';
 import '../engine/smart_state_engine.dart';
 import '../state/flights_controller.dart';
 import '../widgets/add_flight_sheet.dart';
-import '../widgets/airport_filter_bar.dart';
-import '../widgets/date_slice_bar.dart';
 import '../widgets/flight_card.dart';
 import '../widgets/flight_detail_edit_sheet.dart';
 import '../widgets/import_flights_sheet.dart';
 import '../widgets/phase_simulator_bar.dart';
 import '../widgets/status_pill.dart';
+import '../widgets/unified_filter_bar.dart';
 
 /// Adaptive responsive Flighty dashboard:
 /// - Compact Mobile (`< 840px`): Full-bleed interactive great-circle map +
@@ -118,8 +117,8 @@ class _FlightsDashboardScreenState
 
     _sheetController.animateTo(
       target,
-      duration: const Duration(milliseconds: 220),
-      curve: Curves.easeOutCubic,
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeOutQuart,
     );
   }
 
@@ -948,249 +947,222 @@ class _DashboardListContent extends ConsumerWidget {
     final l10n = context.l10n;
     final controller = ref.read(flightsControllerProvider.notifier);
 
-    String filterLabel(FlightListFilter filter) {
-      switch (filter) {
-        case FlightListFilter.all:
-          return l10n.filterAll;
-        case FlightListFilter.upcoming:
-          return l10n.filterUpcoming;
-        case FlightListFilter.passport:
-          return l10n.filterLogbook;
-      }
-    }
-
-    return ListView(
+    return CustomScrollView(
       controller: scrollController,
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
-      children: <Widget>[
-        // Empty State Onboarding (Zero Baked Personal Data)
-        if (!dashboard.hasFlights) ...<Widget>[
-          _EmptyBoardCard(
-            onImportTap: onImport,
-            onAddTap: onAdd,
-            onLoadDemoTap: controller.loadDemoFlights,
-          ),
-        ] else ...<Widget>[
-          if (dashboard.isDemoData)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                decoration: BoxDecoration(
-                  color: FlightyColors.amberContainer,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: FlightyColors.amber.withValues(alpha: 0.4),
+      cacheExtent: 600,
+      physics: const BouncingScrollPhysics(
+        decelerationRate: ScrollDecelerationRate.normal,
+        parent: AlwaysScrollableScrollPhysics(),
+      ),
+      slivers: <Widget>[
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                // Empty State Onboarding (Zero Baked Personal Data)
+                if (!dashboard.hasFlights) ...<Widget>[
+                  _EmptyBoardCard(
+                    onImportTap: onImport,
+                    onAddTap: onAdd,
+                    onLoadDemoTap: controller.loadDemoFlights,
                   ),
-                ),
-                child: Row(
-                  children: <Widget>[
-                    Icon(
-                      Icons.science_outlined,
-                      size: 15,
-                      color: FlightyColors.amber,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        l10n.demoBannerText,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: FlightyColors.textPrimary,
+                ] else ...<Widget>[
+                  if (dashboard.isDemoData)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: FlightyColors.amberContainer,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: FlightyColors.amber.withValues(alpha: 0.4),
+                          ),
+                        ),
+                        child: Row(
+                          children: <Widget>[
+                            Icon(
+                              Icons.science_outlined,
+                              size: 15,
+                              color: FlightyColors.amber,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                l10n.demoBannerText,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: FlightyColors.textPrimary,
+                                ),
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: onImport,
+                              child: Text(l10n.demoBannerImport),
+                            ),
+                          ],
                         ),
                       ),
                     ),
-                    TextButton(
-                      onPressed: onImport,
-                      child: Text(l10n.demoBannerImport),
+
+                  // Unified Filter Bar (Time dialog, Airports dialog, active routes,
+                  // All/Upcoming/Logbook tabs, and Clear All in one sleek row)
+                  const UnifiedFilterBar(),
+
+                  const SizedBox(height: 14),
+
+                  // Hero Active FlightCard (tapping edit icon or card opens full details/edit)
+                  if (selectedCard != null)
+                    RepaintBoundary(
+                      child: InkWell(
+                        onTap: () => onOpenDetails(selectedCard!.flight),
+                        borderRadius: BorderRadius.circular(22),
+                        child: FlightCard(
+                          cardState: selectedCard!,
+                          onEditTap: () => onOpenDetails(selectedCard!.flight),
+                          onActionTap: () {
+                            if (selectedCard!.phase ==
+                                FlightPhase.tripCompleted) {
+                              controller.archiveSelectedFlight();
+                            } else {
+                              onOpenDetails(selectedCard!.flight);
+                            }
+                          },
+                        ),
+                      ),
+                    )
+                  else if (dashboard.hasAnyFilter)
+                    Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: FlightyColors.surface,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: FlightyColors.border),
+                      ),
+                      child: Column(
+                        children: <Widget>[
+                          Text(
+                            dashboard.hasSpatialFilter
+                                ? l10n.noFlightsMatchingFilters
+                                : l10n.noFlightsInDateRange,
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              color: FlightyColors.textPrimary,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 8),
+                          OutlinedButton.icon(
+                            onPressed: dashboard.hasSpatialFilter
+                                ? controller.clearAllFilters
+                                : controller.clearDateRange,
+                            icon: const Icon(Icons.restart_alt_rounded, size: 16),
+                            label: Text(
+                              dashboard.hasSpatialFilter
+                                  ? l10n.resetAllFilters
+                                  : l10n.resetToAllTime,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                  if (selectedCard != null) ...<Widget>[
+                    const SizedBox(height: 10),
+                    _LiveWeatherIntelBar(
+                      flight: selectedCard!.flight,
+                      onTap: onOpenFlightIntel,
+                    ),
+                    const SizedBox(height: 12),
+
+                    // Interactive 15-State Smart Simulator Bar
+                    PhaseSimulatorBar(
+                      selectedPhase: dashboard.simulatedPhase,
+                      onPhaseSelected: controller.setSimulatedPhase,
                     ),
                   ],
-                ),
-              ),
-            ),
 
-          // Date Range Slicer (YTD, Last 12M, Per-Year, Custom Range)
-          DateSliceBar(
-            dashboard: dashboard,
-            onClear: controller.clearDateRange,
-            onSelectYtd: controller.setYearToDate,
-            onSelectLast12Months: controller.setLast12Months,
-            onSelectYear: controller.setYearSlice,
-            onSelectCustomRange: (DateTime start, DateTime end) {
-              final fmt = DateFormat('MMM d, yy', l10n.localeName);
-              controller.setDateRange(
-                startUtc: start,
-                endUtc: end,
-                label: '${fmt.format(start)}–${fmt.format(end)}',
-              );
-            },
-          ),
+                  const SizedBox(height: 14),
 
-          // Frequency-sorted multi-select Airport Filter Strip with flags
-          const SizedBox(height: 10),
-          AirportFilterBar(
-            airports: ref.watch(passportStatsProvider).topAirports,
-            selectedAirports: dashboard.selectedAirports,
-            onToggleAirport: controller.toggleAirportFilter,
-            onClearAirports: controller.clearSpatialFilters,
-          ),
-
-          // Active Stacked Route Filter Chips (when routes selected from Passport)
-          if (dashboard.selectedRoutes.isNotEmpty) ...<Widget>[
-            const SizedBox(height: 10),
-            _ActiveSpatialFiltersBar(
-              selectedAirports: const <String>{},
-              selectedRoutes: dashboard.selectedRoutes,
-              onRemoveAirport: controller.toggleAirportFilter,
-              onRemoveRoute: (String routeKey) {
-                final parts = routeKey.split('-');
-                if (parts.length == 2) {
-                  controller.toggleRouteFilter(parts[0], parts[1]);
-                }
-              },
-              onClearAll: controller.clearSpatialFilters,
-            ),
-          ],
-
-          const SizedBox(height: 14),
-
-          // Hero Active FlightCard (tapping edit icon or card opens full details/edit)
-          if (selectedCard != null)
-            InkWell(
-              onTap: () => onOpenDetails(selectedCard!.flight),
-              borderRadius: BorderRadius.circular(22),
-              child: FlightCard(
-                cardState: selectedCard!,
-                onEditTap: () => onOpenDetails(selectedCard!.flight),
-                onActionTap: () {
-                  if (selectedCard!.phase == FlightPhase.tripCompleted) {
-                    controller.archiveSelectedFlight();
-                  } else {
-                    onOpenDetails(selectedCard!.flight);
-                  }
-                },
-              ),
-            )
-          else if (dashboard.hasAnyFilter)
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: FlightyColors.surface,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: FlightyColors.border),
-              ),
-              child: Column(
-                children: <Widget>[
-                  Text(
-                    dashboard.hasSpatialFilter
-                        ? l10n.noFlightsMatchingFilters
-                        : l10n.noFlightsInDateRange,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: FlightyColors.textPrimary,
-                    ),
-                    textAlign: TextAlign.center,
+                  // Compact Flight Counter Header
+                  Row(
+                    children: <Widget>[
+                      Text(
+                        l10n.flightsShownCount(filteredCards.length),
+                        style: FlightyTextStyles.monoCaption,
+                      ),
+                      if (dashboard.activeScopeBadge != null) ...<Widget>[
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            dashboard.activeScopeBadge!,
+                            style: FlightyTextStyles.monoCaption.copyWith(
+                              color: FlightyColors.accent,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.right,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
-                  const SizedBox(height: 8),
-                  OutlinedButton.icon(
-                    onPressed: dashboard.hasSpatialFilter
-                        ? controller.clearAllFilters
-                        : controller.clearDateRange,
-                    icon: const Icon(Icons.restart_alt_rounded, size: 16),
-                    label: Text(
-                      dashboard.hasSpatialFilter
-                          ? l10n.resetAllFilters
-                          : l10n.resetToAllTime,
+
+                  const SizedBox(height: 10),
+
+                  if (filteredCards.isEmpty)
+                    Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: FlightyColors.surface,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: FlightyColors.borderSubtle),
+                      ),
+                      child: Text(
+                        l10n.noFlightsInFilterView,
+                        style: TextStyle(color: FlightyColors.textSecondary),
+                        textAlign: TextAlign.center,
+                      ),
                     ),
-                  ),
                 ],
-              ),
+              ],
             ),
-
-          if (selectedCard != null) ...<Widget>[
-            const SizedBox(height: 10),
-            _LiveWeatherIntelBar(
-              flight: selectedCard!.flight,
-              onTap: onOpenFlightIntel,
-            ),
-            const SizedBox(height: 12),
-
-            // Interactive 15-State Smart Simulator Bar
-            PhaseSimulatorBar(
-              selectedPhase: dashboard.simulatedPhase,
-              onPhaseSelected: controller.setSimulatedPhase,
-            ),
-          ],
-
-          const SizedBox(height: 16),
-
-          // Filter Chips & Flight Counter
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: <Widget>[
-              for (final filter in FlightListFilter.values)
-                ChoiceChip(
-                  label: Text(filterLabel(filter)),
-                  selected: dashboard.filter == filter,
-                  onSelected: (_) => controller.setFilter(filter),
-                  labelStyle: FlightyTextStyles.monoPill.copyWith(
-                    fontSize: 11,
-                    color: dashboard.filter == filter
-                        ? FlightyColors.canvas
-                        : FlightyColors.textSecondary,
-                  ),
-                  selectedColor: FlightyColors.accent,
-                  backgroundColor: FlightyColors.surfaceElevated,
-                  side: BorderSide(color: FlightyColors.border),
-                  visualDensity: VisualDensity.compact,
-                ),
-              Padding(
-                padding: const EdgeInsets.only(left: 4),
-                child: Text(
-                  l10n.flightsShownCount(filteredCards.length),
-                  style: FlightyTextStyles.monoCaption,
-                ),
-              ),
-            ],
           ),
-
-          const SizedBox(height: 10),
-
-          if (filteredCards.isEmpty)
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: FlightyColors.surface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: FlightyColors.borderSubtle),
-              ),
-              child: Text(
-                l10n.noFlightsInFilterView,
-                style: TextStyle(color: FlightyColors.textSecondary),
-                textAlign: TextAlign.center,
-              ),
-            )
-          else
-            for (final item in filteredCards) ...<Widget>[
-              _CompactFlightRow(
-                cardState: item,
-                isSelected: item.flight.id == dashboard.selectedFlight?.id,
-                onTap: () {
-                  if (item.flight.id == dashboard.selectedFlight?.id) {
-                    onOpenDetails(item.flight);
-                  } else {
-                    onSelectFlight(item.flight);
-                  }
-                },
-                onDetailsTap: () => onOpenDetails(item.flight),
-              ),
-              const SizedBox(height: 8),
-            ],
-        ],
+        ),
+        if (dashboard.hasFlights && filteredCards.isNotEmpty)
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
+            sliver: SliverList.builder(
+              itemCount: filteredCards.length,
+              itemBuilder: (BuildContext context, int index) {
+                final item = filteredCards[index];
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: RepaintBoundary(
+                    child: _CompactFlightRow(
+                      cardState: item,
+                      isSelected: item.flight.id == dashboard.selectedFlight?.id,
+                      onTap: () {
+                        if (item.flight.id == dashboard.selectedFlight?.id) {
+                          onOpenDetails(item.flight);
+                        } else {
+                          onSelectFlight(item.flight);
+                        }
+                      },
+                      onDetailsTap: () => onOpenDetails(item.flight),
+                    ),
+                  ),
+                );
+              },
+            ),
+          )
+        else
+          const SliverToBoxAdapter(child: SizedBox(height: 28)),
       ],
     );
   }
@@ -1400,133 +1372,6 @@ class _CompactFlightRow extends StatelessWidget {
               ),
             ],
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ActiveSpatialFiltersBar extends StatelessWidget {
-  const _ActiveSpatialFiltersBar({
-    required this.selectedAirports,
-    required this.selectedRoutes,
-    required this.onRemoveAirport,
-    required this.onRemoveRoute,
-    required this.onClearAll,
-  });
-
-  final Set<String> selectedAirports;
-  final Set<String> selectedRoutes;
-  final ValueChanged<String> onRemoveAirport;
-  final ValueChanged<String> onRemoveRoute;
-  final VoidCallback onClearAll;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final airports = selectedAirports.toList()..sort();
-    final routes = selectedRoutes.toList()..sort();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Row(
-          children: <Widget>[
-            Icon(
-              Icons.filter_alt_rounded,
-              size: 13,
-              color: FlightyColors.green,
-            ),
-            const SizedBox(width: 5),
-            Text(
-              l10n.activeFiltersLabel,
-              style: FlightyTextStyles.monoCaption,
-            ),
-            const Spacer(),
-            InkWell(
-              onTap: onClearAll,
-              borderRadius: BorderRadius.circular(999),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                child: Text(
-                  l10n.actionClear.toUpperCase(),
-                  style: FlightyTextStyles.monoCaption.copyWith(
-                    color: FlightyColors.amber,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          children: <Widget>[
-            for (final code in airports)
-              _RemovableFilterChip(
-                icon: Icons.flight_rounded,
-                label: code,
-                color: FlightyColors.accent,
-                onRemove: () => onRemoveAirport(code),
-              ),
-            for (final routeKey in routes)
-              _RemovableFilterChip(
-                icon: Icons.swap_horiz_rounded,
-                label: FlightsDashboardState.formatRouteKey(routeKey),
-                color: FlightyColors.green,
-                onRemove: () => onRemoveRoute(routeKey),
-              ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _RemovableFilterChip extends StatelessWidget {
-  const _RemovableFilterChip({
-    required this.icon,
-    required this.label,
-    required this.color,
-    required this.onRemove,
-  });
-
-  final IconData icon;
-  final String label;
-  final Color color;
-  final VoidCallback onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: color.withValues(alpha: 0.16),
-      borderRadius: BorderRadius.circular(999),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onRemove,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: color.withValues(alpha: 0.65)),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Icon(icon, size: 12, color: color),
-              const SizedBox(width: 4),
-              Text(
-                label,
-                style: FlightyTextStyles.monoPill.copyWith(
-                  fontSize: 11,
-                  color: color,
-                ),
-              ),
-              const SizedBox(width: 4),
-              Icon(Icons.close_rounded, size: 13, color: color),
-            ],
-          ),
         ),
       ),
     );

@@ -182,7 +182,7 @@ class PassportSheet extends ConsumerWidget {
     final dashboard = ref.watch(flightsControllerProvider);
     final controller = ref.read(flightsControllerProvider.notifier);
     final stats = ref.watch(passportStatsProvider);
-    final scopeLabel = dashboard.dateSliceLabel ?? l10n.dateSliceAllTime;
+    final scopeLabel = dashboard.effectiveTimeLabel ?? l10n.dateSliceAllTime;
 
     final longestRouteKey = stats.longestFlight == null
         ? null
@@ -552,12 +552,14 @@ class PassportSheet extends ConsumerWidget {
                           _YearlyBarsCard(
                             yearlyStats: stats.yearlyStats,
                             activeDateSliceLabel: dashboard.dateSliceLabel,
+                            selectedYears: dashboard.selectedYears,
                             formatInt: _formatInt,
                             onTapYear: (int year) {
-                              if (dashboard.dateSliceLabel == '$year') {
-                                controller.clearDateRange();
+                              if (dashboard.dateSliceLabel == '$year' &&
+                                  !dashboard.selectedYears.contains(year)) {
+                                controller.clearCustomDateRangeOnly();
                               } else {
-                                controller.setYearSlice(year);
+                                controller.toggleYearFilter(year);
                               }
                             },
                           ),
@@ -885,12 +887,14 @@ class _YearlyBarsCard extends StatelessWidget {
   const _YearlyBarsCard({
     required this.yearlyStats,
     required this.activeDateSliceLabel,
+    required this.selectedYears,
     required this.formatInt,
     required this.onTapYear,
   });
 
   final List<YearTravelStat> yearlyStats;
   final String? activeDateSliceLabel;
+  final Set<int> selectedYears;
   final String Function(int) formatInt;
   final ValueChanged<int> onTapYear;
 
@@ -926,7 +930,8 @@ class _YearlyBarsCard extends StatelessWidget {
                         child: Text(
                           '${stat.year}',
                           style: FlightyTextStyles.monoPill.copyWith(
-                            color: activeDateSliceLabel == '${stat.year}'
+                            color: (selectedYears.contains(stat.year) ||
+                                    activeDateSliceLabel == '${stat.year}')
                                 ? FlightyColors.accent
                                 : FlightyColors.textPrimary,
                             fontSize: 12,
@@ -941,7 +946,8 @@ class _YearlyBarsCard extends StatelessWidget {
                             minHeight: 8,
                             backgroundColor: FlightyColors.border,
                             valueColor: AlwaysStoppedAnimation<Color>(
-                              activeDateSliceLabel == '${stat.year}'
+                              (selectedYears.contains(stat.year) ||
+                                      activeDateSliceLabel == '${stat.year}')
                                   ? FlightyColors.accent
                                   : FlightyColors.amber,
                             ),
