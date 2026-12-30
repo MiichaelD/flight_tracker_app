@@ -89,7 +89,7 @@ class FlightCard extends StatelessWidget {
                     minWidth: 30,
                     minHeight: 30,
                   ),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.edit_note_rounded,
                     size: 20,
                     color: FlightyColors.textSecondary,
@@ -115,7 +115,7 @@ class FlightCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       flight.origin.city,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         color: FlightyColors.textSecondary,
                       ),
@@ -159,7 +159,7 @@ class FlightCard extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       flight.destination.city,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         color: FlightyColors.textSecondary,
                       ),
@@ -233,7 +233,7 @@ class FlightCard extends StatelessWidget {
               ),
               child: Row(
                 children: <Widget>[
-                  const Icon(
+                  Icon(
                     Icons.sticky_note_2_outlined,
                     size: 14,
                     color: FlightyColors.textSecondary,
@@ -242,7 +242,7 @@ class FlightCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       flight.passenger!.notes!,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         color: FlightyColors.textSecondary,
                       ),
@@ -292,7 +292,7 @@ class FlightCard extends StatelessWidget {
                 const SizedBox(height: 6),
                 Text(
                   cardState.adaptationSummary,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     height: 1.35,
                     color: FlightyColors.textSecondary,

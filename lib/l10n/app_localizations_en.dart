@@ -612,4 +612,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resetAllFilters => 'Reset All Filters';
+
+  @override
+  String get themeTitle => 'Theme';
+
+  @override
+  String get themeSystem => 'System Default';
+
+  @override
+  String get themeSystemSubtitle => 'Follow your device or browser appearance';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeLightSubtitle => 'High-contrast daytime departure board';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get themeDarkSubtitle => 'Signature dark-mode cockpit display';
+
+  @override
+  String get tooltipTheme => 'Change Theme';
+
+  @override
+  String get menuTheme => 'Theme…';
 }

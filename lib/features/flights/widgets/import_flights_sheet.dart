@@ -349,7 +349,7 @@ class _ImportFlightsSheetState extends ConsumerState<ImportFlightsSheet>
             const SizedBox(height: 14),
             Text(
               context.l10n.importTitle,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
                 color: FlightyColors.textPrimary,
@@ -411,7 +411,7 @@ class _ImportFlightsSheetState extends ConsumerState<ImportFlightsSheet>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          const Text(
+          Text(
             'Opens your device\'s native file picker — including your signed-in Google Drive on Android/iOS (or browser file dialog on desktop) with zero extra login setup.',
             style: TextStyle(
               fontSize: 12,
@@ -446,7 +446,7 @@ class _ImportFlightsSheetState extends ConsumerState<ImportFlightsSheet>
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   'Supports Google Docs (.docx via Drive), SQLite dumps (.sqlite, .db, .sql), Plain Text (.txt / .md), Google Keep Takeout (.json), and flighty_backup_v1.json.',
                   style: TextStyle(
                     fontSize: 11,
@@ -473,7 +473,7 @@ class _ImportFlightsSheetState extends ConsumerState<ImportFlightsSheet>
               ),
               child: Text(
                 _fileError!,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   height: 1.4,
                   color: FlightyColors.textPrimary,
@@ -512,7 +512,7 @@ class _ImportFlightsSheetState extends ConsumerState<ImportFlightsSheet>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          const Text(
+          Text(
             'Paste a Google Docs link (public/link-shared or signed in with Google) to link a refreshable live feed, or paste a Google Keep link.',
             style: TextStyle(
               fontSize: 12,
@@ -524,7 +524,7 @@ class _ImportFlightsSheetState extends ConsumerState<ImportFlightsSheet>
           TextField(
             controller: _urlController,
             onChanged: _onUrlChanged,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'monospace',
               fontSize: 12,
               color: FlightyColors.textPrimary,
@@ -592,7 +592,7 @@ class _ImportFlightsSheetState extends ConsumerState<ImportFlightsSheet>
                     ),
                   ),
                   const SizedBox(height: 4),
-                  const Text(
+                  Text(
                     'Google restricts the Keep API to Workspace Enterprise service accounts (no personal login or link-sharing). Fastest options:\n'
                     '1. In Google Keep, tap ⋮ → "Copy to Google Docs", then pick that Doc in the "Drive / File" tab or paste its link here.\n'
                     '2. Or paste the note text (or Takeout Keep .json) in the "Paste" tab.',
@@ -650,7 +650,7 @@ class _ImportFlightsSheetState extends ConsumerState<ImportFlightsSheet>
                     onPressed: _isSigningIn ? null : _signInWithGoogle,
                     style: OutlinedButton.styleFrom(
                       foregroundColor: FlightyColors.textPrimary,
-                      side: const BorderSide(color: FlightyColors.border),
+                      side: BorderSide(color: FlightyColors.border),
                     ),
                     icon: _isSigningIn
                         ? const SizedBox(
@@ -713,7 +713,7 @@ class _ImportFlightsSheetState extends ConsumerState<ImportFlightsSheet>
               ),
               child: Text(
                 _feedError!,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   height: 1.4,
                   color: FlightyColors.textPrimary,
@@ -740,7 +740,7 @@ class _ImportFlightsSheetState extends ConsumerState<ImportFlightsSheet>
                       : _fetchGoogleFeed,
                   style: OutlinedButton.styleFrom(
                     foregroundColor: FlightyColors.accent,
-                    side: const BorderSide(color: FlightyColors.accent),
+                    side: BorderSide(color: FlightyColors.accent),
                   ),
                   icon: _isFetchingFeed
                       ? const SizedBox(
@@ -777,7 +777,7 @@ class _ImportFlightsSheetState extends ConsumerState<ImportFlightsSheet>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          const Text(
+          Text(
             'Paste plain-text flight notes (e.g. "SFO - LHR 2026 Nov"), a SQLite .sql dump, a Google Keep Takeout .json note, or a flighty_backup_v1.json export.',
             style: TextStyle(
               fontSize: 12,
@@ -791,7 +791,7 @@ class _ImportFlightsSheetState extends ConsumerState<ImportFlightsSheet>
             maxLines: 7,
             minLines: 5,
             onChanged: (_) => _updatePastePreview(),
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'monospace',
               fontSize: 13,
               color: FlightyColors.textPrimary,
@@ -901,7 +901,7 @@ class _ImportPreviewCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               'Skipped ${preview.skippedNotTakenCount} "Not taken" entries',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 color: FlightyColors.textSecondary,
               ),
@@ -911,7 +911,7 @@ class _ImportPreviewCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               'Auto-normalized codes: ${preview.normalizedAliases.join(', ')}',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 color: FlightyColors.accent,
               ),
@@ -921,7 +921,7 @@ class _ImportPreviewCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               'Ignored ${preview.unparsedLines.length} unrecognized line(s)',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 color: FlightyColors.textMuted,
               ),

@@ -76,12 +76,12 @@ class _CloudSyncSheetState extends ConsumerState<CloudSyncSheet> {
           backgroundColor: FlightyColors.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: FlightyColors.border),
+            side: BorderSide(color: FlightyColors.border),
           ),
           title: Text(l10n.cloudSyncClearDialogTitle),
           content: Text(
             l10n.cloudSyncClearDialogBody,
-            style: const TextStyle(
+            style: TextStyle(
               color: FlightyColors.textSecondary,
               height: 1.4,
             ),
@@ -179,7 +179,7 @@ class _CloudSyncSheetState extends ConsumerState<CloudSyncSheet> {
               // Header + status badge
               Row(
                 children: <Widget>[
-                  const Icon(
+                  Icon(
                     Icons.cloud_sync_rounded,
                     color: FlightyColors.accent,
                     size: 22,
@@ -191,7 +191,7 @@ class _CloudSyncSheetState extends ConsumerState<CloudSyncSheet> {
                       children: <Widget>[
                         Text(
                           l10n.cloudSyncTitle,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
                             color: FlightyColors.textPrimary,
@@ -199,7 +199,7 @@ class _CloudSyncSheetState extends ConsumerState<CloudSyncSheet> {
                         ),
                         Text(
                           l10n.cloudSyncSubtitle,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             color: FlightyColors.textSecondary,
                           ),
@@ -235,7 +235,7 @@ class _CloudSyncSheetState extends ConsumerState<CloudSyncSheet> {
                 clipBehavior: Clip.antiAlias,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
-                  side: const BorderSide(color: FlightyColors.border),
+                  side: BorderSide(color: FlightyColors.border),
                 ),
                 child: Column(
                   children: <Widget>[
@@ -245,14 +245,14 @@ class _CloudSyncSheetState extends ConsumerState<CloudSyncSheet> {
                       activeThumbColor: FlightyColors.green,
                       title: Text(
                         l10n.cloudSyncEnableTitle,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.w700,
                           color: FlightyColors.textPrimary,
                         ),
                       ),
                       subtitle: Text(
                         l10n.cloudSyncEnableSubtitle,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           color: FlightyColors.textSecondary,
                         ),
@@ -270,7 +270,7 @@ class _CloudSyncSheetState extends ConsumerState<CloudSyncSheet> {
                         activeThumbColor: FlightyColors.accent,
                         title: Text(
                           l10n.cloudSyncAutoTitle,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                             color: FlightyColors.textPrimary,
@@ -278,7 +278,7 @@ class _CloudSyncSheetState extends ConsumerState<CloudSyncSheet> {
                         ),
                         subtitle: Text(
                           l10n.cloudSyncAutoSubtitle,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             color: FlightyColors.textSecondary,
                           ),
@@ -304,7 +304,7 @@ class _CloudSyncSheetState extends ConsumerState<CloudSyncSheet> {
                   ),
                   child: Row(
                     children: <Widget>[
-                      const Icon(
+                      Icon(
                         Icons.info_outline_rounded,
                         color: FlightyColors.amber,
                         size: 18,
@@ -313,7 +313,7 @@ class _CloudSyncSheetState extends ConsumerState<CloudSyncSheet> {
                       Expanded(
                         child: Text(
                           l10n.cloudSyncDemoWarning,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             color: FlightyColors.amber,
                           ),
@@ -381,7 +381,7 @@ class _CloudSyncSheetState extends ConsumerState<CloudSyncSheet> {
                     ? null
                     : _onSyncNow,
                 icon: sync.isBusy
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 16,
                         height: 16,
                         child: CircularProgressIndicator(
@@ -415,7 +415,7 @@ class _CloudSyncSheetState extends ConsumerState<CloudSyncSheet> {
                       label: Text(l10n.cloudSyncSignOut),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: FlightyColors.textSecondary,
-                        side: const BorderSide(color: FlightyColors.border),
+                        side: BorderSide(color: FlightyColors.border),
                         padding: const EdgeInsets.symmetric(vertical: 12),
                       ),
                     ),
@@ -460,7 +460,7 @@ class _CloudSyncSheetState extends ConsumerState<CloudSyncSheet> {
                           kIsWeb
                               ? l10n.cloudSyncAdvancedWeb
                               : l10n.cloudSyncAdvancedOther,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             color: FlightyColors.textMuted,
                           ),
@@ -498,7 +498,7 @@ class _CloudSyncSheetState extends ConsumerState<CloudSyncSheet> {
               const SizedBox(height: 6),
               Text(
                 l10n.cloudSyncFooterHint,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
                   color: FlightyColors.textMuted,
                   height: 1.35,
@@ -594,7 +594,7 @@ class _InfoRow extends StatelessWidget {
           child: Text(
             value,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
               color: FlightyColors.textPrimary,

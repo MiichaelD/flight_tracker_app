@@ -5,6 +5,8 @@ import 'package:intl/intl.dart';
 import '../../../app/l10n/language_picker_sheet.dart';
 import '../../../app/l10n/locale_controller.dart';
 import '../../../app/theme/flighty_theme.dart';
+import '../../../app/theme/theme_controller.dart';
+import '../../../app/theme/theme_picker_sheet.dart';
 import '../../../core/utils/clipboard_helper.dart';
 import '../../../core/utils/flight_notes_importer.dart';
 import '../../../data/remote/google_docs_feed_service.dart';
@@ -228,6 +230,17 @@ class _FlightsDashboardScreenState
     );
   }
 
+  Future<void> _openThemeSheet() async {
+    await showModalBottomSheet<AppThemePreference>(
+      context: context,
+      backgroundColor: FlightyColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => const ThemePickerSheet(),
+    );
+  }
+
   Future<void> _openPassportSheet() async {
     await showModalBottomSheet<void>(
       context: context,
@@ -308,7 +321,7 @@ class _FlightsDashboardScreenState
               Expanded(
                 child: Text(
                   succeeded ? successText : failureText,
-                  style: const TextStyle(color: FlightyColors.textPrimary),
+                  style: TextStyle(color: FlightyColors.textPrimary),
                 ),
               ),
             ],
@@ -326,7 +339,7 @@ class _FlightsDashboardScreenState
           backgroundColor: FlightyColors.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: FlightyColors.border),
+            side: BorderSide(color: FlightyColors.border),
           ),
           title: Text(title),
           content: SizedBox(
@@ -334,7 +347,7 @@ class _FlightsDashboardScreenState
             child: SingleChildScrollView(
               child: SelectableText(
                 payload,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'monospace',
                   fontSize: 11,
                   color: FlightyColors.textPrimary,
@@ -447,7 +460,7 @@ class _FlightsDashboardScreenState
           SizedBox(
             width: 430,
             child: Container(
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: FlightyColors.canvas,
                 border: Border(
                   right: BorderSide(color: FlightyColors.border),
@@ -467,6 +480,7 @@ class _FlightsDashboardScreenState
                       onOpenLiveActivity: _openLiveActivitySheet,
                       onOpenCloudSync: _openCloudSyncSheet,
                       onOpenLanguage: _openLanguageSheet,
+                      onOpenTheme: _openThemeSheet,
                       onRefreshFeed: _refreshLinkedFeed,
                       onImport: _openImportSheet,
                       onAdd: _openAddSheet,
@@ -532,7 +546,7 @@ class _FlightsDashboardScreenState
                 borderRadius: const BorderRadius.vertical(
                   top: Radius.circular(26),
                 ),
-                border: const Border(
+                border: Border(
                   top: BorderSide(color: FlightyColors.border),
                 ),
                 boxShadow: <BoxShadow>[
@@ -580,6 +594,7 @@ class _FlightsDashboardScreenState
                           onOpenLiveActivity: _openLiveActivitySheet,
                           onOpenCloudSync: _openCloudSyncSheet,
                           onOpenLanguage: _openLanguageSheet,
+                          onOpenTheme: _openThemeSheet,
                           onRefreshFeed: _refreshLinkedFeed,
                           onTogglePeek: _toggleSheetPeek,
                           onImport: _openImportSheet,
@@ -634,6 +649,7 @@ class _PanelHeaderBar extends StatelessWidget {
     required this.onOpenLiveActivity,
     required this.onOpenCloudSync,
     required this.onOpenLanguage,
+    required this.onOpenTheme,
     required this.onImport,
     required this.onAdd,
     required this.onExportJson,
@@ -654,6 +670,7 @@ class _PanelHeaderBar extends StatelessWidget {
   final VoidCallback onOpenLiveActivity;
   final VoidCallback onOpenCloudSync;
   final VoidCallback onOpenLanguage;
+  final VoidCallback onOpenTheme;
   final bool hasLinkedFeed;
   final bool isSyncingFeed;
   final VoidCallback onImport;
@@ -674,7 +691,7 @@ class _PanelHeaderBar extends StatelessWidget {
       );
     }
     if (!cloudSync.isEnabled) {
-      return const Icon(
+      return Icon(
         Icons.cloud_off_rounded,
         size: 20,
         color: FlightyColors.textMuted,
@@ -682,20 +699,20 @@ class _PanelHeaderBar extends StatelessWidget {
     }
     switch (cloudSync.status.state) {
       case SyncState.synced:
-        return const Icon(
+        return Icon(
           Icons.cloud_done_rounded,
           size: 20,
           color: FlightyColors.green,
         );
       case SyncState.offline:
       case SyncState.conflict:
-        return const Icon(
+        return Icon(
           Icons.cloud_off_rounded,
           size: 20,
           color: FlightyColors.amber,
         );
       case SyncState.error:
-        return const Icon(
+        return Icon(
           Icons.cloud_off_rounded,
           size: 20,
           color: FlightyColors.red,
@@ -703,7 +720,7 @@ class _PanelHeaderBar extends StatelessWidget {
       case SyncState.idle:
       case SyncState.authenticating:
       case SyncState.syncing:
-        return const Icon(
+        return Icon(
           Icons.cloud_queue_rounded,
           size: 20,
           color: FlightyColors.accent,
@@ -718,7 +735,7 @@ class _PanelHeaderBar extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 4, 8, 6),
       child: Row(
         children: <Widget>[
-          const Icon(
+          Icon(
             Icons.flight_takeoff_rounded,
             color: FlightyColors.accent,
             size: 20,
@@ -727,7 +744,7 @@ class _PanelHeaderBar extends StatelessWidget {
           Expanded(
             child: Text(
               l10n.appTitle,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.4,
@@ -740,7 +757,7 @@ class _PanelHeaderBar extends StatelessWidget {
             IconButton(
               tooltip: l10n.tooltipPassport,
               onPressed: onOpenPassport,
-              icon: const Icon(
+              icon: Icon(
                 Icons.menu_book_rounded,
                 size: 20,
                 color: FlightyColors.amber,
@@ -763,7 +780,7 @@ class _PanelHeaderBar extends StatelessWidget {
                       height: 16,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Icon(
+                  : Icon(
                       Icons.sync_rounded,
                       size: 20,
                       color: FlightyColors.green,
@@ -785,12 +802,23 @@ class _PanelHeaderBar extends StatelessWidget {
             onPressed: onAdd,
             icon: const Icon(Icons.add_circle_outline_rounded, size: 20),
           ),
-          if (!hasFlights)
+          if (!hasFlights) ...<Widget>[
+            IconButton(
+              tooltip: l10n.tooltipTheme,
+              onPressed: onOpenTheme,
+              icon: Icon(
+                FlightyColors.isDark
+                    ? Icons.dark_mode_outlined
+                    : Icons.light_mode_outlined,
+                size: 20,
+              ),
+            ),
             IconButton(
               tooltip: l10n.tooltipLanguage,
               onPressed: onOpenLanguage,
               icon: const Icon(Icons.translate_rounded, size: 20),
             ),
+          ],
           if (hasFlights)
             PopupMenuButton<String>(
               tooltip: l10n.tooltipDataOptions,
@@ -806,6 +834,8 @@ class _PanelHeaderBar extends StatelessWidget {
                   onOpenLiveActivity();
                 } else if (value == 'cloud_sync') {
                   onOpenCloudSync();
+                } else if (value == 'theme') {
+                  onOpenTheme();
                 } else if (value == 'language') {
                   onOpenLanguage();
                 } else if (value == 'export_json') {
@@ -830,6 +860,10 @@ class _PanelHeaderBar extends StatelessWidget {
                 PopupMenuItem<String>(
                   value: 'cloud_sync',
                   child: Text(l10n.menuCloudSync),
+                ),
+                PopupMenuItem<String>(
+                  value: 'theme',
+                  child: Text(l10n.menuTheme),
                 ),
                 PopupMenuItem<String>(
                   value: 'language',
@@ -923,7 +957,7 @@ class _DashboardListContent extends ConsumerWidget {
                 ),
                 child: Row(
                   children: <Widget>[
-                    const Icon(
+                    Icon(
                       Icons.science_outlined,
                       size: 15,
                       color: FlightyColors.amber,
@@ -932,7 +966,7 @@ class _DashboardListContent extends ConsumerWidget {
                     Expanded(
                       child: Text(
                         l10n.demoBannerText,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           color: FlightyColors.textPrimary,
                         ),
@@ -1014,7 +1048,7 @@ class _DashboardListContent extends ConsumerWidget {
                     dashboard.hasSpatialFilter
                         ? l10n.noFlightsMatchingFilters
                         : l10n.noFlightsInDateRange,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
                       color: FlightyColors.textPrimary,
@@ -1068,7 +1102,7 @@ class _DashboardListContent extends ConsumerWidget {
                   ),
                   selectedColor: FlightyColors.accent,
                   backgroundColor: FlightyColors.surfaceElevated,
-                  side: const BorderSide(color: FlightyColors.border),
+                  side: BorderSide(color: FlightyColors.border),
                   visualDensity: VisualDensity.compact,
                 ),
               Padding(
@@ -1093,7 +1127,7 @@ class _DashboardListContent extends ConsumerWidget {
               ),
               child: Text(
                 l10n.noFlightsInFilterView,
-                style: const TextStyle(color: FlightyColors.textSecondary),
+                style: TextStyle(color: FlightyColors.textSecondary),
                 textAlign: TextAlign.center,
               ),
             )
@@ -1150,7 +1184,7 @@ class _EmptyBoardCard extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             l10n.emptyTitle,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w800,
               color: FlightyColors.textPrimary,
@@ -1159,7 +1193,7 @@ class _EmptyBoardCard extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             l10n.emptyBody,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               height: 1.4,
               color: FlightyColors.textSecondary,
@@ -1176,7 +1210,7 @@ class _EmptyBoardCard extends StatelessWidget {
             onPressed: onAddTap,
             style: OutlinedButton.styleFrom(
               foregroundColor: FlightyColors.textPrimary,
-              side: const BorderSide(color: FlightyColors.border),
+              side: BorderSide(color: FlightyColors.border),
             ),
             icon: const Icon(Icons.add_rounded),
             label: Text(l10n.emptyCtaAdd),
@@ -1261,7 +1295,7 @@ class _CompactFlightRow extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         '${flight.origin.city} → ${flight.destination.city} · ${cardState.totalDistanceMiles.round()} mi',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           color: FlightyColors.textSecondary,
                         ),
@@ -1281,7 +1315,7 @@ class _CompactFlightRow extends StatelessWidget {
                   tooltip: 'Details, Edit & Delete',
                   onPressed: onDetailsTap,
                   visualDensity: VisualDensity.compact,
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.chevron_right_rounded,
                     size: 20,
                     color: FlightyColors.textSecondary,
@@ -1302,7 +1336,7 @@ class _CompactFlightRow extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    const Icon(
+                    Icon(
                       Icons.chat_bubble_outline_rounded,
                       size: 12,
                       color: FlightyColors.amber,
@@ -1311,7 +1345,7 @@ class _CompactFlightRow extends StatelessWidget {
                     Flexible(
                       child: Text(
                         comment,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           color: FlightyColors.textSecondary,
                         ),
@@ -1355,7 +1389,7 @@ class _ActiveSpatialFiltersBar extends StatelessWidget {
       children: <Widget>[
         Row(
           children: <Widget>[
-            const Icon(
+            Icon(
               Icons.filter_alt_rounded,
               size: 13,
               color: FlightyColors.green,

@@ -50,7 +50,7 @@ class DateSliceBar extends StatelessWidget {
       saveText: l10n.dateSlicePickerSave,
       builder: (BuildContext ctx, Widget? child) {
         return Theme(
-          data: FlightyTheme.dark(),
+          data: Theme.of(context),
           child: child ?? const SizedBox.shrink(),
         );
       },
@@ -95,7 +95,7 @@ class DateSliceBar extends StatelessWidget {
       children: <Widget>[
         Row(
           children: <Widget>[
-            const Icon(
+            Icon(
               Icons.date_range_rounded,
               size: 13,
               color: FlightyColors.accent,

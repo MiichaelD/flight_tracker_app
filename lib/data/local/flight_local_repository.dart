@@ -103,6 +103,7 @@ class FlightLocalRepository {
   static const String _liveActivityEnabledKey = 'live_activity_enabled';
   static const String _uiSelectedAirportsKey = 'ui_selected_airports';
   static const String _uiSelectedRoutesKey = 'ui_selected_routes';
+  static const String _uiThemeModeKey = 'ui_theme_mode';
 
   final AppDatabase _db;
   final Uuid _uuid;
@@ -224,6 +225,21 @@ class FlightLocalRepository {
     return _db.setSyncMetadataValue(
       _uiLocaleKey,
       code?.trim().toLowerCase() ?? '',
+      updatedAtUtc: _clock(),
+    );
+  }
+
+  /// Reads the persisted user theme preference (`light`, `dark`, or `null` for system).
+  Future<String?> getAppThemeMode() async {
+    final v = await _db.getSyncMetadataValue(_uiThemeModeKey);
+    return (v == null || v.isEmpty) ? null : v;
+  }
+
+  /// Persists the preferred app theme mode (`null` resets to system default).
+  Future<void> setAppThemeMode(String? mode) {
+    return _db.setSyncMetadataValue(
+      _uiThemeModeKey,
+      mode?.trim().toLowerCase() ?? '',
       updatedAtUtc: _clock(),
     );
   }

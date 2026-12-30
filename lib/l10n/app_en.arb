@@ -298,5 +298,14 @@
   },
   "activeFiltersLabel": "ACTIVE FILTERS",
   "noFlightsMatchingFilters": "No flights match the active filters.",
-  "resetAllFilters": "Reset All Filters"
+  "resetAllFilters": "Reset All Filters",
+  "themeTitle": "Theme",
+  "themeSystem": "System Default",
+  "themeSystemSubtitle": "Follow your device or browser appearance",
+  "themeLight": "Light",
+  "themeLightSubtitle": "High-contrast daytime departure board",
+  "themeDark": "Dark",
+  "themeDarkSubtitle": "Signature dark-mode cockpit display",
+  "tooltipTheme": "Change Theme",
+  "menuTheme": "Theme…"
 }

@@ -34,7 +34,7 @@ class LanguagePickerSheet extends ConsumerWidget {
             const SizedBox(height: 16),
             Row(
               children: <Widget>[
-                const Icon(
+                Icon(
                   Icons.translate_rounded,
                   color: FlightyColors.accent,
                   size: 22,
@@ -42,7 +42,7 @@ class LanguagePickerSheet extends ConsumerWidget {
                 const SizedBox(width: 10),
                 Text(
                   l10n.language,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
                     color: FlightyColors.textPrimary,
@@ -56,7 +56,7 @@ class LanguagePickerSheet extends ConsumerWidget {
               clipBehavior: Clip.antiAlias,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
-                side: const BorderSide(color: FlightyColors.border),
+                side: BorderSide(color: FlightyColors.border),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -128,17 +128,17 @@ class _LanguageOptionTile extends StatelessWidget {
       ),
       subtitle: Text(
         subtitle,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 12,
           color: FlightyColors.textSecondary,
         ),
       ),
       trailing: isSelected
-          ? const Icon(
+          ? Icon(
               Icons.check_circle_rounded,
               color: FlightyColors.green,
             )
-          : const Icon(
+          : Icon(
               Icons.radio_button_unchecked_rounded,
               color: FlightyColors.textMuted,
               size: 20,

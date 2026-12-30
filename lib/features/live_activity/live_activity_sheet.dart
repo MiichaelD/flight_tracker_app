@@ -63,7 +63,7 @@ class LiveActivitySheet extends ConsumerWidget {
               const SizedBox(height: 14),
               Row(
                 children: <Widget>[
-                  const Icon(
+                  Icon(
                     Icons.notifications_active_rounded,
                     color: FlightyColors.green,
                     size: 22,
@@ -75,7 +75,7 @@ class LiveActivitySheet extends ConsumerWidget {
                       children: <Widget>[
                         Text(
                           l10n.liveActivityTitle,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
                             color: FlightyColors.textPrimary,
@@ -83,7 +83,7 @@ class LiveActivitySheet extends ConsumerWidget {
                         ),
                         Text(
                           _platformLabel(context, live.isSupported),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             color: FlightyColors.textSecondary,
                           ),
@@ -127,7 +127,7 @@ class LiveActivitySheet extends ConsumerWidget {
                 clipBehavior: Clip.antiAlias,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
-                  side: const BorderSide(color: FlightyColors.border),
+                  side: BorderSide(color: FlightyColors.border),
                 ),
                 child: SwitchListTile(
                   value: live.isEnabled,
@@ -137,14 +137,14 @@ class LiveActivitySheet extends ConsumerWidget {
                       .setEnabled(value),
                   title: Text(
                     l10n.liveActivityEnableTitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w700,
                       color: FlightyColors.textPrimary,
                     ),
                   ),
                   subtitle: Text(
                     l10n.liveActivityEnableSubtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       color: FlightyColors.textSecondary,
                     ),
@@ -169,7 +169,7 @@ class LiveActivitySheet extends ConsumerWidget {
                   ),
                   child: Text(
                     l10n.liveActivityNoFlightSelected,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       color: FlightyColors.textSecondary,
                     ),

@@ -185,5 +185,14 @@
   "passportViewMatchingFlights": "Ver {count} vuelos coincidentes",
   "activeFiltersLabel": "FILTROS ACTIVOS",
   "noFlightsMatchingFilters": "No hay vuelos que coincidan con los filtros activos.",
-  "resetAllFilters": "Restablecer filtros"
+  "resetAllFilters": "Restablecer filtros",
+  "themeTitle": "Tema",
+  "themeSystem": "Predeterminado del sistema",
+  "themeSystemSubtitle": "Usar la apariencia del dispositivo o navegador",
+  "themeLight": "Claro",
+  "themeLightSubtitle": "Tablero de salidas de alto contraste para día",
+  "themeDark": "Oscuro",
+  "themeDarkSubtitle": "Modo oscuro clásico de cabina",
+  "tooltipTheme": "Cambiar tema",
+  "menuTheme": "Tema…"
 }

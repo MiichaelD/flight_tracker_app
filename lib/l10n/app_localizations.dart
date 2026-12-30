@@ -1210,6 +1210,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reset All Filters'**
   String get resetAllFilters;
+
+  /// No description provided for @themeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get themeTitle;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System Default'**
+  String get themeSystem;
+
+  /// No description provided for @themeSystemSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow your device or browser appearance'**
+  String get themeSystemSubtitle;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeLightSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'High-contrast daytime departure board'**
+  String get themeLightSubtitle;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @themeDarkSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Signature dark-mode cockpit display'**
+  String get themeDarkSubtitle;
+
+  /// No description provided for @tooltipTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Theme'**
+  String get tooltipTheme;
+
+  /// No description provided for @menuTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme…'**
+  String get menuTheme;
 }
 
 class _AppLocalizationsDelegate

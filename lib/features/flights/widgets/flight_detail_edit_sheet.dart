@@ -324,7 +324,7 @@ class _FlightDetailEditSheetState extends ConsumerState<FlightDetailEditSheet> {
                     children: <Widget>[
                       Text(
                         '${previewOrigin.iataCode} → ${previewDest.iataCode}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w800,
                           color: FlightyColors.textPrimary,
@@ -333,7 +333,7 @@ class _FlightDetailEditSheetState extends ConsumerState<FlightDetailEditSheet> {
                       const SizedBox(height: 2),
                       Text(
                         '${previewOrigin.city} to ${previewDest.city} · ${miles.round()} mi (${km.round()} km)',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           color: FlightyColors.textSecondary,
                         ),
@@ -363,7 +363,7 @@ class _FlightDetailEditSheetState extends ConsumerState<FlightDetailEditSheet> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
                     // Comments / Notes (Prominent at top!)
-                    const Text(
+                    Text(
                       'COMMENTS & NOTES',
                       style: FlightyTextStyles.monoCaption,
                     ),
@@ -379,7 +379,7 @@ class _FlightDetailEditSheetState extends ConsumerState<FlightDetailEditSheet> {
                     ),
 
                     const SizedBox(height: 16),
-                    const Text(
+                    Text(
                       'FLIGHT IDENTIFIER & ROUTE',
                       style: FlightyTextStyles.monoCaption,
                     ),
@@ -439,7 +439,7 @@ class _FlightDetailEditSheetState extends ConsumerState<FlightDetailEditSheet> {
                     ),
 
                     const SizedBox(height: 14),
-                    const Text(
+                    Text(
                       'SCHEDULE (UTC)',
                       style: FlightyTextStyles.monoCaption,
                     ),
@@ -452,7 +452,7 @@ class _FlightDetailEditSheetState extends ConsumerState<FlightDetailEditSheet> {
                             style: OutlinedButton.styleFrom(
                               foregroundColor: FlightyColors.textPrimary,
                               side:
-                                  const BorderSide(color: FlightyColors.border),
+                                  BorderSide(color: FlightyColors.border),
                             ),
                             icon: const Icon(
                               Icons.calendar_today_rounded,
@@ -471,7 +471,7 @@ class _FlightDetailEditSheetState extends ConsumerState<FlightDetailEditSheet> {
                             style: OutlinedButton.styleFrom(
                               foregroundColor: FlightyColors.textPrimary,
                               side:
-                                  const BorderSide(color: FlightyColors.border),
+                                  BorderSide(color: FlightyColors.border),
                             ),
                             icon: const Icon(Icons.schedule_rounded, size: 16),
                             label: Text(
@@ -486,7 +486,7 @@ class _FlightDetailEditSheetState extends ConsumerState<FlightDetailEditSheet> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: <Widget>[
-                        const Text(
+                        Text(
                           'BLOCK DURATION',
                           style: FlightyTextStyles.monoCaption,
                         ),
@@ -508,7 +508,7 @@ class _FlightDetailEditSheetState extends ConsumerState<FlightDetailEditSheet> {
                     ),
 
                     const SizedBox(height: 10),
-                    const Text(
+                    Text(
                       'AIRCRAFT, GATES & BOOKING',
                       style: FlightyTextStyles.monoCaption,
                     ),

@@ -209,7 +209,7 @@ class _AddFlightSheetState extends ConsumerState<AddFlightSheet> {
                 Expanded(
                   child: Text(
                     l10n.addFlightTitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.w800,
                       color: FlightyColors.textPrimary,
@@ -237,7 +237,7 @@ class _AddFlightSheetState extends ConsumerState<AddFlightSheet> {
                 ),
                 child: Text(
                   _inferenceBanner!,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     color: FlightyColors.textPrimary,
                   ),
@@ -308,7 +308,7 @@ class _AddFlightSheetState extends ConsumerState<AddFlightSheet> {
                     onPressed: _pickDate,
                     style: OutlinedButton.styleFrom(
                       foregroundColor: FlightyColors.textPrimary,
-                      side: const BorderSide(color: FlightyColors.border),
+                      side: BorderSide(color: FlightyColors.border),
                     ),
                     icon: const Icon(Icons.calendar_today_rounded, size: 16),
                     label: Text(
@@ -343,7 +343,7 @@ class _AddFlightSheetState extends ConsumerState<AddFlightSheet> {
                   IconButton(
                     tooltip: 'Clear time',
                     onPressed: () => setState(() => _optionalTimeUtc = null),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.close_rounded,
                       size: 18,
                       color: FlightyColors.textMuted,

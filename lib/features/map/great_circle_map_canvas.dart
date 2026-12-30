@@ -351,7 +351,7 @@ class _GreatCircleMapCanvasState extends State<GreatCircleMapCanvas> {
                   color: accent.withValues(alpha: 0.25),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.airplanemode_active_rounded,
                   size: 18,
                   color: FlightyColors.textPrimary,
@@ -372,8 +372,18 @@ class _GreatCircleMapCanvasState extends State<GreatCircleMapCanvas> {
     final telemetry = selected?.telemetry;
     final isAirborne = selected?.phase.category == PhaseCategory.airborne;
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final mapBgColor =
+        isDark ? const Color(0xFF1F2126) : const Color(0xFFE4EAF1);
+    final baseTileUrl = isDark
+        ? 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}'
+        : 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}';
+    final refTileUrl = isDark
+        ? 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}'
+        : 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}';
+
     return Container(
-      color: const Color(0xFF1F2126),
+      color: mapBgColor,
       child: Stack(
         fit: StackFit.expand,
         children: <Widget>[
@@ -384,7 +394,7 @@ class _GreatCircleMapCanvasState extends State<GreatCircleMapCanvas> {
               initialZoom: 2.2,
               minZoom: 1.5,
               maxZoom: 14.0,
-              backgroundColor: const Color(0xFF1F2126),
+              backgroundColor: mapBgColor,
               interactionOptions: const InteractionOptions(
                 flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
               ),
@@ -397,20 +407,20 @@ class _GreatCircleMapCanvasState extends State<GreatCircleMapCanvas> {
               },
             ),
             children: <Widget>[
-              // Keyless Esri World Dark Gray Canvas basemap (ArcGIS uses {z}/{y}/{x}).
+              // Keyless Esri World Dark/Light Gray Canvas basemap (ArcGIS uses {z}/{y}/{x}).
               TileLayer(
-                urlTemplate:
-                    'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+                key: ValueKey<String>(baseTileUrl),
+                urlTemplate: baseTileUrl,
                 userAgentPackageName: 'com.example.flight_tracker',
                 maxNativeZoom: 16,
                 errorTileCallback: (TileImage tile, Object error, StackTrace? st) {
                   // Fail silently when offline or during headless widget tests.
                 },
               ),
-              // Subtle dark-mode city, ocean, and country reference labels.
+              // Subtle city, ocean, and country reference labels.
               TileLayer(
-                urlTemplate:
-                    'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+                key: ValueKey<String>(refTileUrl),
+                urlTemplate: refTileUrl,
                 userAgentPackageName: 'com.example.flight_tracker',
                 maxNativeZoom: 16,
                 errorTileCallback: (TileImage tile, Object error, StackTrace? st) {
@@ -554,7 +564,7 @@ class _AirportBeaconMarker extends StatelessWidget {
           ),
           child: Text(
             iata,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'monospace',
               fontSize: 10,
               fontWeight: FontWeight.w800,
@@ -601,7 +611,7 @@ class _MapControlButton extends StatelessWidget {
       message: tooltip,
       child: Material(
         color: FlightyColors.canvas.withValues(alpha: 0.85),
-        shape: const CircleBorder(
+        shape: CircleBorder(
           side: BorderSide(color: FlightyColors.border),
         ),
         child: InkWell(

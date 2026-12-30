@@ -85,11 +85,11 @@ class PassportSheet extends ConsumerWidget {
               backgroundColor: FlightyColors.surface,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
-                side: const BorderSide(color: FlightyColors.border),
+                side: BorderSide(color: FlightyColors.border),
               ),
               title: Row(
                 children: <Widget>[
-                  const Icon(
+                  Icon(
                     Icons.ios_share_rounded,
                     size: 20,
                     color: FlightyColors.accent,
@@ -116,7 +116,7 @@ class PassportSheet extends ConsumerWidget {
                     ),
                     child: SelectableText(
                       summary,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'monospace',
                         fontSize: 12,
                         height: 1.45,
@@ -230,7 +230,7 @@ class PassportSheet extends ConsumerWidget {
               // Header
               Row(
                 children: <Widget>[
-                  const Icon(
+                  Icon(
                     Icons.menu_book_rounded,
                     color: FlightyColors.amber,
                     size: 22,
@@ -242,7 +242,7 @@ class PassportSheet extends ConsumerWidget {
                       children: <Widget>[
                         Text(
                           l10n.passportTitle,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
                             color: FlightyColors.textPrimary,
@@ -278,7 +278,7 @@ class PassportSheet extends ConsumerWidget {
                   ),
                   child: Column(
                     children: <Widget>[
-                      const Icon(
+                      Icon(
                         Icons.public_rounded,
                         size: 36,
                         color: FlightyColors.textMuted,
@@ -286,7 +286,7 @@ class PassportSheet extends ConsumerWidget {
                       const SizedBox(height: 10),
                       Text(
                         l10n.passportEmptyTitle,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                           color: FlightyColors.textPrimary,
@@ -296,7 +296,7 @@ class PassportSheet extends ConsumerWidget {
                       Text(
                         l10n.passportEmptyBody,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           color: FlightyColors.textSecondary,
                         ),
@@ -314,13 +314,18 @@ class PassportSheet extends ConsumerWidget {
                         Container(
                           padding: const EdgeInsets.all(18),
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
+                            gradient: LinearGradient(
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
-                              colors: <Color>[
-                                Color(0xFF132238),
-                                Color(0xFF0E1726),
-                              ],
+                              colors: FlightyColors.isDark
+                                  ? const <Color>[
+                                      Color(0xFF132238),
+                                      Color(0xFF0E1726),
+                                    ]
+                                  : const <Color>[
+                                      Color(0xFFEEF5FD),
+                                      Color(0xFFE2ECF8),
+                                    ],
                             ),
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(
@@ -432,7 +437,7 @@ class PassportSheet extends ConsumerWidget {
                                   minHeight: 5,
                                   backgroundColor: FlightyColors.border,
                                   valueColor:
-                                      const AlwaysStoppedAnimation<Color>(
+                                      AlwaysStoppedAnimation<Color>(
                                     FlightyColors.accent,
                                   ),
                                 ),
@@ -445,7 +450,7 @@ class PassportSheet extends ConsumerWidget {
                         // Tap-to-filter guidance
                         Row(
                           children: <Widget>[
-                            const Icon(
+                            Icon(
                               Icons.filter_alt_outlined,
                               size: 13,
                               color: FlightyColors.accent,
@@ -454,7 +459,7 @@ class PassportSheet extends ConsumerWidget {
                             Expanded(
                               child: Text(
                                 l10n.passportTapToFilterHint,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11.5,
                                   color: FlightyColors.textSecondary,
                                 ),
@@ -774,7 +779,7 @@ class _HighlightChip extends StatelessWidget {
                   const SizedBox(width: 6),
                   Text(
                     detail,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       color: FlightyColors.textSecondary,
                     ),
@@ -825,7 +830,7 @@ class _AirportStampBadge extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               if (isSelected) ...<Widget>[
-                const Icon(
+                Icon(
                   Icons.check_rounded,
                   size: 13,
                   color: FlightyColors.accent,
@@ -895,7 +900,7 @@ class _YearlyBarsCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: FlightyColors.border),
+        side: BorderSide(color: FlightyColors.border),
       ),
       child: Padding(
         padding: const EdgeInsets.all(10),
@@ -989,7 +994,7 @@ class _BreakdownCard extends StatelessWidget {
                   child: Text(
                     item.label,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w600,
                       color: FlightyColors.textPrimary,
