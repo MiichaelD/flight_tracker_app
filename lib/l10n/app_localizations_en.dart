@@ -811,4 +811,253 @@ class AppLocalizationsEn extends AppLocalizations {
   String snackLoggedBoardingPass(int count) {
     return 'Logged $count flight(s) from boarding pass.';
   }
+
+  @override
+  String get tooltipMapStyle => 'Map Style';
+
+  @override
+  String get tooltipWeatherLayers => 'Weather Radar Layers';
+
+  @override
+  String get tooltipDayNightTerminator => 'Day / Night Terminator';
+
+  @override
+  String get mapStyleSheetTitle => 'Map Style';
+
+  @override
+  String get mapStyleSheetSubtitle => 'Keyless Esri basemaps';
+
+  @override
+  String get mapStyleAdaptive => 'Adaptive Canvas';
+
+  @override
+  String get mapStyleAdaptiveDesc =>
+      'Auto-matches Dark & Light departure board themes';
+
+  @override
+  String get mapStyleSatellite => 'Satellite Imagery';
+
+  @override
+  String get mapStyleSatelliteDesc =>
+      'High-resolution keyless Esri World Imagery';
+
+  @override
+  String get mapStyleTerrain => 'Terrain & Physical';
+
+  @override
+  String get mapStyleTerrainDesc =>
+      'Topographic relief and physical elevation shading';
+
+  @override
+  String get weatherLayersTitle => 'Weather Layers';
+
+  @override
+  String get weatherLayersSubtitle =>
+      'Keyless live precipitation radar overlays';
+
+  @override
+  String get weatherLayerOff => 'Off';
+
+  @override
+  String get weatherLayerOffDesc =>
+      'Clean vector flight map without radar overlay';
+
+  @override
+  String get weatherLayerRainViewer => 'RainViewer Global Radar';
+
+  @override
+  String get weatherLayerRainViewerDesc =>
+      'Worldwide precipitation radar composite (keyless)';
+
+  @override
+  String get weatherLayerNoaaNexrad => 'NOAA / IEM US NEXRAD';
+
+  @override
+  String get weatherLayerNoaaNexradDesc =>
+      'High-res US Doppler reflectivity composite (keyless)';
+
+  @override
+  String get weatherLegendRain => 'Rain';
+
+  @override
+  String get weatherLegendSnow => 'Snow';
+
+  @override
+  String get weatherLegendLight => 'Light';
+
+  @override
+  String get weatherLegendHeavy => 'Heavy';
+
+  @override
+  String get weatherRadarLoading => 'Loading live radar…';
+
+  @override
+  String get weatherRadarUpdated => 'Radar frame ready';
+
+  @override
+  String get tooltipControlTower => 'Control Tower · Airport Status';
+
+  @override
+  String get airportsSheetTitle => 'Airport Status';
+
+  @override
+  String get airportsSheetSubtitle =>
+      'Keyless FAA NAS delays & Open-Meteo aviation risk';
+
+  @override
+  String get airportsSearchHint => 'Search IATA, city, or airport…';
+
+  @override
+  String get airportsRegionAll => 'All';
+
+  @override
+  String get airportsRegionFavorites => 'Favorites';
+
+  @override
+  String get airportsRegionNorthAmerica => 'North America';
+
+  @override
+  String get airportsRegionLatinAmerica => 'Latin America';
+
+  @override
+  String get airportsRegionEurope => 'Europe';
+
+  @override
+  String get airportsRegionAsiaPacific => 'Asia-Pacific';
+
+  @override
+  String get airportStatusNormal => 'Normal';
+
+  @override
+  String get airportStatusDelays => 'Delays';
+
+  @override
+  String get airportStatusDisrupted => 'Disrupted';
+
+  @override
+  String get airportStatusUnknown => 'Tap refresh';
+
+  @override
+  String get airportStatusMapDots => 'Map Dots';
+
+  @override
+  String get airportStatusRefresh => 'Refresh';
+
+  @override
+  String get airportStatusEmptyFavorites =>
+      'Tap ☆ on any airport to pin your favorite hubs here.';
+
+  @override
+  String get airportStatusSourceFaa => 'FAA NAS';
+
+  @override
+  String get airportStatusSourceOpenMeteo => 'Open-Meteo';
+
+  @override
+  String get airportStatusFilterFlights => 'Filter Flights';
+
+  @override
+  String airportStatusFavoriteAdded(String iata) {
+    return 'Added $iata to Favorite Airports.';
+  }
+
+  @override
+  String airportStatusFavoriteRemoved(String iata) {
+    return 'Removed $iata from Favorite Airports.';
+  }
+
+  @override
+  String get airportStatusNormalOps => 'Normal operations';
+
+  @override
+  String yearInReviewBannerTitle(int year) {
+    return 'Your $year Passport';
+  }
+
+  @override
+  String get yearInReviewBannerAction => 'View Year in Review';
+
+  @override
+  String yearInReviewTitle(int year) {
+    return '$year Year in Review';
+  }
+
+  @override
+  String get yearInReviewAllTimeTitle => 'All-Time Passport Card';
+
+  @override
+  String get yearInReviewPassportEyebrow => 'FLIGHT PASSPORT · YEAR IN REVIEW';
+
+  @override
+  String get yearInReviewExportPng => 'Share / Save PNG';
+
+  @override
+  String get yearInReviewExporting => 'Rendering PNG…';
+
+  @override
+  String yearInReviewExportedWeb(String filename) {
+    return 'Downloaded $filename.';
+  }
+
+  @override
+  String yearInReviewExportedFile(String path) {
+    return 'Saved Passport PNG to $path';
+  }
+
+  @override
+  String get yearInReviewExportFailed => 'Could not export Passport image.';
+
+  @override
+  String get yearInReviewTopAirline => 'Top Airline';
+
+  @override
+  String get yearInReviewCollapseTooltip => 'Collapse banner';
+
+  @override
+  String get yearInReviewExpandTooltip => 'Expand Year in Review';
+
+  @override
+  String get navMyFlights => 'My Flights';
+
+  @override
+  String get navPassport => 'Passport';
+
+  @override
+  String get navAirports => 'Airports';
+
+  @override
+  String get tooltipQuickSearch => 'Quick Search & Jump';
+
+  @override
+  String get quickSearchTitle => 'Quick Search';
+
+  @override
+  String get quickSearchHint => 'Search flights, airports, cities, or notes…';
+
+  @override
+  String get quickSearchJumpHeader => 'QUICK JUMP';
+
+  @override
+  String get quickSearchFlightsHeader => 'FLIGHTS';
+
+  @override
+  String get quickSearchAirportsHeader => 'AIRPORTS';
+
+  @override
+  String get quickSearchNoResults => 'No matching flights, airports, or notes.';
+
+  @override
+  String get quickJumpAddFlight => 'Add Flight';
+
+  @override
+  String get quickJumpScanPass => 'Scan Boarding Pass';
+
+  @override
+  String get quickJumpImportNotes => 'Import Notes / JSON';
+
+  @override
+  String get quickJumpYearInReview => 'Year in Review';
+
+  @override
+  String get quickJumpAirportStatus => 'Live Airport Status';
 }

@@ -110,6 +110,12 @@ class FlightLocalRepository {
   static const String _liveWeatherEnabledKey = 'live_weather_enabled';
   static const String _enrichmentProviderKey = 'enrichment_provider';
   static const String _enrichmentApiKey = 'enrichment_api_key';
+  static const String _mapBaseStyleKey = 'map_base_style';
+  static const String _mapWeatherLayerKey = 'map_weather_layer';
+  static const String _mapShowTerminatorKey = 'map_show_terminator';
+  static const String _favoriteAirportsKey = 'favorite_airports';
+  static const String _yearInReviewBannerCollapsedKey =
+      'year_in_review_banner_collapsed';
 
   final AppDatabase _db;
   final Uuid _uuid;
@@ -307,6 +313,85 @@ class FlightLocalRepository {
         updatedAtUtc: now,
       );
     });
+  }
+
+  /// Reads persisted M15 map layer preferences (`adaptive`/`satellite`/`terrain`,
+  /// weather radar mode, and solar terminator toggle).
+  Future<({String baseStyle, String weatherLayer, bool showTerminator})>
+      loadMapLayerPreferences() async {
+    final style = await _db.getSyncMetadataValue(_mapBaseStyleKey);
+    final weather = await _db.getSyncMetadataValue(_mapWeatherLayerKey);
+    final term = await _db.getSyncMetadataValue(_mapShowTerminatorKey);
+    return (
+      baseStyle: (style == null || style.isEmpty) ? 'adaptive' : style,
+      weatherLayer: (weather == null || weather.isEmpty) ? 'none' : weather,
+      showTerminator: (term == null || term.isEmpty) ? true : term == 'true',
+    );
+  }
+
+  Future<void> saveMapLayerPreferences({
+    required String baseStyle,
+    required String weatherLayer,
+    required bool showTerminator,
+  }) {
+    final now = _clock();
+    return _db.transaction(() async {
+      await _db.setSyncMetadataValue(
+        _mapBaseStyleKey,
+        baseStyle.trim().toLowerCase(),
+        updatedAtUtc: now,
+      );
+      await _db.setSyncMetadataValue(
+        _mapWeatherLayerKey,
+        weatherLayer.trim().toLowerCase(),
+        updatedAtUtc: now,
+      );
+      await _db.setSyncMetadataValue(
+        _mapShowTerminatorKey,
+        showTerminator ? 'true' : 'false',
+        updatedAtUtc: now,
+      );
+    });
+  }
+
+  /// Reads persisted M16 Favorite Airports (uppercase IATA codes).
+  Future<List<String>> getFavoriteAirports() async {
+    final raw = await _db.getSyncMetadataValue(_favoriteAirportsKey);
+    if (raw == null || raw.isEmpty) return const <String>[];
+    return raw
+        .split(',')
+        .map((e) => e.trim().toUpperCase())
+        .where((e) => e.isNotEmpty)
+        .toList(growable: false);
+  }
+
+  /// Persists M16 Favorite Airports list inside `sync_metadata`.
+  Future<void> setFavoriteAirports(Iterable<String> iataCodes) {
+    final sorted = iataCodes
+        .map((e) => e.trim().toUpperCase())
+        .where((e) => e.isNotEmpty)
+        .toSet()
+        .toList()
+      ..sort();
+    return _db.setSyncMetadataValue(
+      _favoriteAirportsKey,
+      sorted.join(','),
+      updatedAtUtc: _clock(),
+    );
+  }
+
+  /// Reads whether the M17 Year-in-Review dashboard banner is collapsed.
+  Future<bool> getYearInReviewBannerCollapsed() async {
+    final raw = await _db.getSyncMetadataValue(_yearInReviewBannerCollapsedKey);
+    return raw == 'true';
+  }
+
+  Future<void> setYearInReviewBannerCollapsed(bool collapsed) {
+    return _db.setSyncMetadataValue(
+      _yearInReviewBannerCollapsedKey,
+      collapsed ? 'true' : 'false',
+      updatedAtUtc: _clock(),
+    );
   }
 
   /// Loads lightweight UI preferences from the `sync_metadata` table.

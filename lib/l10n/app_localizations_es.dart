@@ -822,4 +822,254 @@ class AppLocalizationsEs extends AppLocalizations {
   String snackLoggedBoardingPass(int count) {
     return 'Se registraron $count vuelo(s) desde el pase de abordar.';
   }
+
+  @override
+  String get tooltipMapStyle => 'Estilo de mapa';
+
+  @override
+  String get tooltipWeatherLayers => 'Capas de radar meteorológico';
+
+  @override
+  String get tooltipDayNightTerminator => 'Terminador día / noche';
+
+  @override
+  String get mapStyleSheetTitle => 'Estilo de mapa';
+
+  @override
+  String get mapStyleSheetSubtitle => 'Mapas base Esri sin clave';
+
+  @override
+  String get mapStyleAdaptive => 'Lienzo adaptable';
+
+  @override
+  String get mapStyleAdaptiveDesc =>
+      'Se adapta automáticamente a los temas oscuro y claro';
+
+  @override
+  String get mapStyleSatellite => 'Satélite';
+
+  @override
+  String get mapStyleSatelliteDesc =>
+      'Imágenes satelitales Esri World sin clave';
+
+  @override
+  String get mapStyleTerrain => 'Terreno y relieve';
+
+  @override
+  String get mapStyleTerrainDesc => 'Relieve topográfico y sombreado físico';
+
+  @override
+  String get weatherLayersTitle => 'Capas meteorológicas';
+
+  @override
+  String get weatherLayersSubtitle =>
+      'Capas de radar de precipitación en vivo sin clave';
+
+  @override
+  String get weatherLayerOff => 'Desactivado';
+
+  @override
+  String get weatherLayerOffDesc => 'Mapa de vuelos limpio sin radar';
+
+  @override
+  String get weatherLayerRainViewer => 'Radar global RainViewer';
+
+  @override
+  String get weatherLayerRainViewerDesc =>
+      'Compuesto global de radar de precipitación (sin clave)';
+
+  @override
+  String get weatherLayerNoaaNexrad => 'NOAA / IEM NEXRAD EE. UU.';
+
+  @override
+  String get weatherLayerNoaaNexradDesc =>
+      'Radar Doppler de alta resolución en EE. UU. (sin clave)';
+
+  @override
+  String get weatherLegendRain => 'Lluvia';
+
+  @override
+  String get weatherLegendSnow => 'Nieve';
+
+  @override
+  String get weatherLegendLight => 'Ligera';
+
+  @override
+  String get weatherLegendHeavy => 'Fuerte';
+
+  @override
+  String get weatherRadarLoading => 'Cargando radar en vivo…';
+
+  @override
+  String get weatherRadarUpdated => 'Radar en vivo activo';
+
+  @override
+  String get tooltipControlTower => 'Torre de control · Estado de aeropuertos';
+
+  @override
+  String get airportsSheetTitle => 'Estado de aeropuertos';
+
+  @override
+  String get airportsSheetSubtitle =>
+      'Retrasos FAA NAS y riesgo meteorológico Open-Meteo sin clave';
+
+  @override
+  String get airportsSearchHint => 'Buscar IATA, ciudad o aeropuerto…';
+
+  @override
+  String get airportsRegionAll => 'Todos';
+
+  @override
+  String get airportsRegionFavorites => 'Favoritos';
+
+  @override
+  String get airportsRegionNorthAmerica => 'Norteamérica';
+
+  @override
+  String get airportsRegionLatinAmerica => 'Latinoamérica';
+
+  @override
+  String get airportsRegionEurope => 'Europa';
+
+  @override
+  String get airportsRegionAsiaPacific => 'Asia-Pacífico';
+
+  @override
+  String get airportStatusNormal => 'Normal';
+
+  @override
+  String get airportStatusDelays => 'Retrasos';
+
+  @override
+  String get airportStatusDisrupted => 'Interrupciones';
+
+  @override
+  String get airportStatusUnknown => 'Toca actualizar';
+
+  @override
+  String get airportStatusMapDots => 'Puntos en mapa';
+
+  @override
+  String get airportStatusRefresh => 'Actualizar';
+
+  @override
+  String get airportStatusEmptyFavorites =>
+      'Toca ☆ en cualquier aeropuerto para fijar tus favoritos aquí.';
+
+  @override
+  String get airportStatusSourceFaa => 'FAA NAS';
+
+  @override
+  String get airportStatusSourceOpenMeteo => 'Open-Meteo';
+
+  @override
+  String get airportStatusFilterFlights => 'Filtrar vuelos';
+
+  @override
+  String airportStatusFavoriteAdded(String iata) {
+    return 'Se agregó $iata a aeropuertos favoritos.';
+  }
+
+  @override
+  String airportStatusFavoriteRemoved(String iata) {
+    return 'Se quitó $iata de aeropuertos favoritos.';
+  }
+
+  @override
+  String get airportStatusNormalOps => 'Operaciones normales';
+
+  @override
+  String yearInReviewBannerTitle(int year) {
+    return 'Tu Pasaporte $year';
+  }
+
+  @override
+  String get yearInReviewBannerAction => 'Ver Resumen del Año';
+
+  @override
+  String yearInReviewTitle(int year) {
+    return 'Resumen del Año $year';
+  }
+
+  @override
+  String get yearInReviewAllTimeTitle => 'Tarjeta de Pasaporte Histórica';
+
+  @override
+  String get yearInReviewPassportEyebrow =>
+      'PASAPORTE DE VUELOS · RESUMEN ANUAL';
+
+  @override
+  String get yearInReviewExportPng => 'Compartir / Guardar PNG';
+
+  @override
+  String get yearInReviewExporting => 'Generando PNG…';
+
+  @override
+  String yearInReviewExportedWeb(String filename) {
+    return 'Se descargó $filename.';
+  }
+
+  @override
+  String yearInReviewExportedFile(String path) {
+    return 'PNG del pasaporte guardado en $path';
+  }
+
+  @override
+  String get yearInReviewExportFailed =>
+      'No se pudo exportar la imagen del pasaporte.';
+
+  @override
+  String get yearInReviewTopAirline => 'Aerolínea principal';
+
+  @override
+  String get yearInReviewCollapseTooltip => 'Contraer aviso';
+
+  @override
+  String get yearInReviewExpandTooltip => 'Expandir Resumen del Año';
+
+  @override
+  String get navMyFlights => 'Mis Vuelos';
+
+  @override
+  String get navPassport => 'Pasaporte';
+
+  @override
+  String get navAirports => 'Aeropuertos';
+
+  @override
+  String get tooltipQuickSearch => 'Búsqueda rápida y accesos';
+
+  @override
+  String get quickSearchTitle => 'Búsqueda rápida';
+
+  @override
+  String get quickSearchHint => 'Buscar vuelos, aeropuertos, ciudades o notas…';
+
+  @override
+  String get quickSearchJumpHeader => 'ACCESO RÁPIDO';
+
+  @override
+  String get quickSearchFlightsHeader => 'VUELOS';
+
+  @override
+  String get quickSearchAirportsHeader => 'AEROPUERTOS';
+
+  @override
+  String get quickSearchNoResults =>
+      'No se encontraron vuelos, aeropuertos ni notas.';
+
+  @override
+  String get quickJumpAddFlight => 'Agregar vuelo';
+
+  @override
+  String get quickJumpScanPass => 'Escanear pase de abordar';
+
+  @override
+  String get quickJumpImportNotes => 'Importar notas / JSON';
+
+  @override
+  String get quickJumpYearInReview => 'Resumen del año';
+
+  @override
+  String get quickJumpAirportStatus => 'Estado de aeropuertos';
 }

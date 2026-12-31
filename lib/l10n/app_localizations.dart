@@ -1558,6 +1558,462 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Logged {count} flight(s) from boarding pass.'**
   String snackLoggedBoardingPass(int count);
+
+  /// No description provided for @tooltipMapStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Map Style'**
+  String get tooltipMapStyle;
+
+  /// No description provided for @tooltipWeatherLayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather Radar Layers'**
+  String get tooltipWeatherLayers;
+
+  /// No description provided for @tooltipDayNightTerminator.
+  ///
+  /// In en, this message translates to:
+  /// **'Day / Night Terminator'**
+  String get tooltipDayNightTerminator;
+
+  /// No description provided for @mapStyleSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Map Style'**
+  String get mapStyleSheetTitle;
+
+  /// No description provided for @mapStyleSheetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyless Esri basemaps'**
+  String get mapStyleSheetSubtitle;
+
+  /// No description provided for @mapStyleAdaptive.
+  ///
+  /// In en, this message translates to:
+  /// **'Adaptive Canvas'**
+  String get mapStyleAdaptive;
+
+  /// No description provided for @mapStyleAdaptiveDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-matches Dark & Light departure board themes'**
+  String get mapStyleAdaptiveDesc;
+
+  /// No description provided for @mapStyleSatellite.
+  ///
+  /// In en, this message translates to:
+  /// **'Satellite Imagery'**
+  String get mapStyleSatellite;
+
+  /// No description provided for @mapStyleSatelliteDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'High-resolution keyless Esri World Imagery'**
+  String get mapStyleSatelliteDesc;
+
+  /// No description provided for @mapStyleTerrain.
+  ///
+  /// In en, this message translates to:
+  /// **'Terrain & Physical'**
+  String get mapStyleTerrain;
+
+  /// No description provided for @mapStyleTerrainDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Topographic relief and physical elevation shading'**
+  String get mapStyleTerrainDesc;
+
+  /// No description provided for @weatherLayersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather Layers'**
+  String get weatherLayersTitle;
+
+  /// No description provided for @weatherLayersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyless live precipitation radar overlays'**
+  String get weatherLayersSubtitle;
+
+  /// No description provided for @weatherLayerOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get weatherLayerOff;
+
+  /// No description provided for @weatherLayerOffDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean vector flight map without radar overlay'**
+  String get weatherLayerOffDesc;
+
+  /// No description provided for @weatherLayerRainViewer.
+  ///
+  /// In en, this message translates to:
+  /// **'RainViewer Global Radar'**
+  String get weatherLayerRainViewer;
+
+  /// No description provided for @weatherLayerRainViewerDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Worldwide precipitation radar composite (keyless)'**
+  String get weatherLayerRainViewerDesc;
+
+  /// No description provided for @weatherLayerNoaaNexrad.
+  ///
+  /// In en, this message translates to:
+  /// **'NOAA / IEM US NEXRAD'**
+  String get weatherLayerNoaaNexrad;
+
+  /// No description provided for @weatherLayerNoaaNexradDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'High-res US Doppler reflectivity composite (keyless)'**
+  String get weatherLayerNoaaNexradDesc;
+
+  /// No description provided for @weatherLegendRain.
+  ///
+  /// In en, this message translates to:
+  /// **'Rain'**
+  String get weatherLegendRain;
+
+  /// No description provided for @weatherLegendSnow.
+  ///
+  /// In en, this message translates to:
+  /// **'Snow'**
+  String get weatherLegendSnow;
+
+  /// No description provided for @weatherLegendLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get weatherLegendLight;
+
+  /// No description provided for @weatherLegendHeavy.
+  ///
+  /// In en, this message translates to:
+  /// **'Heavy'**
+  String get weatherLegendHeavy;
+
+  /// No description provided for @weatherRadarLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading live radar…'**
+  String get weatherRadarLoading;
+
+  /// No description provided for @weatherRadarUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Radar frame ready'**
+  String get weatherRadarUpdated;
+
+  /// No description provided for @tooltipControlTower.
+  ///
+  /// In en, this message translates to:
+  /// **'Control Tower · Airport Status'**
+  String get tooltipControlTower;
+
+  /// No description provided for @airportsSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Airport Status'**
+  String get airportsSheetTitle;
+
+  /// No description provided for @airportsSheetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keyless FAA NAS delays & Open-Meteo aviation risk'**
+  String get airportsSheetSubtitle;
+
+  /// No description provided for @airportsSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search IATA, city, or airport…'**
+  String get airportsSearchHint;
+
+  /// No description provided for @airportsRegionAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get airportsRegionAll;
+
+  /// No description provided for @airportsRegionFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get airportsRegionFavorites;
+
+  /// No description provided for @airportsRegionNorthAmerica.
+  ///
+  /// In en, this message translates to:
+  /// **'North America'**
+  String get airportsRegionNorthAmerica;
+
+  /// No description provided for @airportsRegionLatinAmerica.
+  ///
+  /// In en, this message translates to:
+  /// **'Latin America'**
+  String get airportsRegionLatinAmerica;
+
+  /// No description provided for @airportsRegionEurope.
+  ///
+  /// In en, this message translates to:
+  /// **'Europe'**
+  String get airportsRegionEurope;
+
+  /// No description provided for @airportsRegionAsiaPacific.
+  ///
+  /// In en, this message translates to:
+  /// **'Asia-Pacific'**
+  String get airportsRegionAsiaPacific;
+
+  /// No description provided for @airportStatusNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get airportStatusNormal;
+
+  /// No description provided for @airportStatusDelays.
+  ///
+  /// In en, this message translates to:
+  /// **'Delays'**
+  String get airportStatusDelays;
+
+  /// No description provided for @airportStatusDisrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'Disrupted'**
+  String get airportStatusDisrupted;
+
+  /// No description provided for @airportStatusUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap refresh'**
+  String get airportStatusUnknown;
+
+  /// No description provided for @airportStatusMapDots.
+  ///
+  /// In en, this message translates to:
+  /// **'Map Dots'**
+  String get airportStatusMapDots;
+
+  /// No description provided for @airportStatusRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get airportStatusRefresh;
+
+  /// No description provided for @airportStatusEmptyFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap ☆ on any airport to pin your favorite hubs here.'**
+  String get airportStatusEmptyFavorites;
+
+  /// No description provided for @airportStatusSourceFaa.
+  ///
+  /// In en, this message translates to:
+  /// **'FAA NAS'**
+  String get airportStatusSourceFaa;
+
+  /// No description provided for @airportStatusSourceOpenMeteo.
+  ///
+  /// In en, this message translates to:
+  /// **'Open-Meteo'**
+  String get airportStatusSourceOpenMeteo;
+
+  /// No description provided for @airportStatusFilterFlights.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter Flights'**
+  String get airportStatusFilterFlights;
+
+  /// No description provided for @airportStatusFavoriteAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added {iata} to Favorite Airports.'**
+  String airportStatusFavoriteAdded(String iata);
+
+  /// No description provided for @airportStatusFavoriteRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed {iata} from Favorite Airports.'**
+  String airportStatusFavoriteRemoved(String iata);
+
+  /// No description provided for @airportStatusNormalOps.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal operations'**
+  String get airportStatusNormalOps;
+
+  /// No description provided for @yearInReviewBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your {year} Passport'**
+  String yearInReviewBannerTitle(int year);
+
+  /// No description provided for @yearInReviewBannerAction.
+  ///
+  /// In en, this message translates to:
+  /// **'View Year in Review'**
+  String get yearInReviewBannerAction;
+
+  /// No description provided for @yearInReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{year} Year in Review'**
+  String yearInReviewTitle(int year);
+
+  /// No description provided for @yearInReviewAllTimeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'All-Time Passport Card'**
+  String get yearInReviewAllTimeTitle;
+
+  /// No description provided for @yearInReviewPassportEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'FLIGHT PASSPORT · YEAR IN REVIEW'**
+  String get yearInReviewPassportEyebrow;
+
+  /// No description provided for @yearInReviewExportPng.
+  ///
+  /// In en, this message translates to:
+  /// **'Share / Save PNG'**
+  String get yearInReviewExportPng;
+
+  /// No description provided for @yearInReviewExporting.
+  ///
+  /// In en, this message translates to:
+  /// **'Rendering PNG…'**
+  String get yearInReviewExporting;
+
+  /// No description provided for @yearInReviewExportedWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded {filename}.'**
+  String yearInReviewExportedWeb(String filename);
+
+  /// No description provided for @yearInReviewExportedFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved Passport PNG to {path}'**
+  String yearInReviewExportedFile(String path);
+
+  /// No description provided for @yearInReviewExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not export Passport image.'**
+  String get yearInReviewExportFailed;
+
+  /// No description provided for @yearInReviewTopAirline.
+  ///
+  /// In en, this message translates to:
+  /// **'Top Airline'**
+  String get yearInReviewTopAirline;
+
+  /// No description provided for @yearInReviewCollapseTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse banner'**
+  String get yearInReviewCollapseTooltip;
+
+  /// No description provided for @yearInReviewExpandTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand Year in Review'**
+  String get yearInReviewExpandTooltip;
+
+  /// No description provided for @navMyFlights.
+  ///
+  /// In en, this message translates to:
+  /// **'My Flights'**
+  String get navMyFlights;
+
+  /// No description provided for @navPassport.
+  ///
+  /// In en, this message translates to:
+  /// **'Passport'**
+  String get navPassport;
+
+  /// No description provided for @navAirports.
+  ///
+  /// In en, this message translates to:
+  /// **'Airports'**
+  String get navAirports;
+
+  /// No description provided for @tooltipQuickSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Search & Jump'**
+  String get tooltipQuickSearch;
+
+  /// No description provided for @quickSearchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Search'**
+  String get quickSearchTitle;
+
+  /// No description provided for @quickSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search flights, airports, cities, or notes…'**
+  String get quickSearchHint;
+
+  /// No description provided for @quickSearchJumpHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'QUICK JUMP'**
+  String get quickSearchJumpHeader;
+
+  /// No description provided for @quickSearchFlightsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'FLIGHTS'**
+  String get quickSearchFlightsHeader;
+
+  /// No description provided for @quickSearchAirportsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'AIRPORTS'**
+  String get quickSearchAirportsHeader;
+
+  /// No description provided for @quickSearchNoResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching flights, airports, or notes.'**
+  String get quickSearchNoResults;
+
+  /// No description provided for @quickJumpAddFlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Flight'**
+  String get quickJumpAddFlight;
+
+  /// No description provided for @quickJumpScanPass.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan Boarding Pass'**
+  String get quickJumpScanPass;
+
+  /// No description provided for @quickJumpImportNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Import Notes / JSON'**
+  String get quickJumpImportNotes;
+
+  /// No description provided for @quickJumpYearInReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Year in Review'**
+  String get quickJumpYearInReview;
+
+  /// No description provided for @quickJumpAirportStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Live Airport Status'**
+  String get quickJumpAirportStatus;
 }
 
 class _AppLocalizationsDelegate

@@ -408,5 +408,123 @@
         "type": "int"
       }
     }
-  }
+  },
+  "tooltipMapStyle": "Map Style",
+  "tooltipWeatherLayers": "Weather Radar Layers",
+  "tooltipDayNightTerminator": "Day / Night Terminator",
+  "mapStyleSheetTitle": "Map Style",
+  "mapStyleSheetSubtitle": "Keyless Esri basemaps",
+  "mapStyleAdaptive": "Adaptive Canvas",
+  "mapStyleAdaptiveDesc": "Auto-matches Dark & Light departure board themes",
+  "mapStyleSatellite": "Satellite Imagery",
+  "mapStyleSatelliteDesc": "High-resolution keyless Esri World Imagery",
+  "mapStyleTerrain": "Terrain & Physical",
+  "mapStyleTerrainDesc": "Topographic relief and physical elevation shading",
+  "weatherLayersTitle": "Weather Layers",
+  "weatherLayersSubtitle": "Keyless live precipitation radar overlays",
+  "weatherLayerOff": "Off",
+  "weatherLayerOffDesc": "Clean vector flight map without radar overlay",
+  "weatherLayerRainViewer": "RainViewer Global Radar",
+  "weatherLayerRainViewerDesc": "Worldwide precipitation radar composite (keyless)",
+  "weatherLayerNoaaNexrad": "NOAA / IEM US NEXRAD",
+  "weatherLayerNoaaNexradDesc": "High-res US Doppler reflectivity composite (keyless)",
+  "weatherLegendRain": "Rain",
+  "weatherLegendSnow": "Snow",
+  "weatherLegendLight": "Light",
+  "weatherLegendHeavy": "Heavy",
+  "weatherRadarLoading": "Loading live radar…",
+  "weatherRadarUpdated": "Radar frame ready",
+  "tooltipControlTower": "Control Tower · Airport Status",
+  "airportsSheetTitle": "Airport Status",
+  "airportsSheetSubtitle": "Keyless FAA NAS delays & Open-Meteo aviation risk",
+  "airportsSearchHint": "Search IATA, city, or airport…",
+  "airportsRegionAll": "All",
+  "airportsRegionFavorites": "Favorites",
+  "airportsRegionNorthAmerica": "North America",
+  "airportsRegionLatinAmerica": "Latin America",
+  "airportsRegionEurope": "Europe",
+  "airportsRegionAsiaPacific": "Asia-Pacific",
+  "airportStatusNormal": "Normal",
+  "airportStatusDelays": "Delays",
+  "airportStatusDisrupted": "Disrupted",
+  "airportStatusUnknown": "Tap refresh",
+  "airportStatusMapDots": "Map Dots",
+  "airportStatusRefresh": "Refresh",
+  "airportStatusEmptyFavorites": "Tap ☆ on any airport to pin your favorite hubs here.",
+  "airportStatusSourceFaa": "FAA NAS",
+  "airportStatusSourceOpenMeteo": "Open-Meteo",
+  "airportStatusFilterFlights": "Filter Flights",
+  "airportStatusFavoriteAdded": "Added {iata} to Favorite Airports.",
+  "@airportStatusFavoriteAdded": {
+    "placeholders": {
+      "iata": {
+        "type": "String"
+      }
+    }
+  },
+  "airportStatusFavoriteRemoved": "Removed {iata} from Favorite Airports.",
+  "@airportStatusFavoriteRemoved": {
+    "placeholders": {
+      "iata": {
+        "type": "String"
+      }
+    }
+  },
+  "airportStatusNormalOps": "Normal operations",
+  "yearInReviewBannerTitle": "Your {year} Passport",
+  "@yearInReviewBannerTitle": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "yearInReviewBannerAction": "View Year in Review",
+  "yearInReviewTitle": "{year} Year in Review",
+  "@yearInReviewTitle": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "yearInReviewAllTimeTitle": "All-Time Passport Card",
+  "yearInReviewPassportEyebrow": "FLIGHT PASSPORT · YEAR IN REVIEW",
+  "yearInReviewExportPng": "Share / Save PNG",
+  "yearInReviewExporting": "Rendering PNG…",
+  "yearInReviewExportedWeb": "Downloaded {filename}.",
+  "@yearInReviewExportedWeb": {
+    "placeholders": {
+      "filename": {
+        "type": "String"
+      }
+    }
+  },
+  "yearInReviewExportedFile": "Saved Passport PNG to {path}",
+  "@yearInReviewExportedFile": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "yearInReviewExportFailed": "Could not export Passport image.",
+  "yearInReviewTopAirline": "Top Airline",
+  "yearInReviewCollapseTooltip": "Collapse banner",
+  "yearInReviewExpandTooltip": "Expand Year in Review",
+  "navMyFlights": "My Flights",
+  "navPassport": "Passport",
+  "navAirports": "Airports",
+  "tooltipQuickSearch": "Quick Search & Jump",
+  "quickSearchTitle": "Quick Search",
+  "quickSearchHint": "Search flights, airports, cities, or notes…",
+  "quickSearchJumpHeader": "QUICK JUMP",
+  "quickSearchFlightsHeader": "FLIGHTS",
+  "quickSearchAirportsHeader": "AIRPORTS",
+  "quickSearchNoResults": "No matching flights, airports, or notes.",
+  "quickJumpAddFlight": "Add Flight",
+  "quickJumpScanPass": "Scan Boarding Pass",
+  "quickJumpImportNotes": "Import Notes / JSON",
+  "quickJumpYearInReview": "Year in Review",
+  "quickJumpAirportStatus": "Live Airport Status"
 }

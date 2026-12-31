@@ -12,12 +12,18 @@ import '../../../core/utils/flight_notes_importer.dart';
 import '../../../core/utils/wallet_launcher.dart';
 import '../../../data/remote/google_docs_feed_service.dart';
 import '../../../domain/models/models.dart';
+import '../../airports/airport_status_controller.dart';
+import '../../airports/airports_status_sheet.dart';
 import '../../intelligence/flight_intelligence_controller.dart';
 import '../../intelligence/flight_intelligence_sheet.dart';
 import '../../live_activity/live_activity_sheet.dart';
 import '../../live_activity/live_flight_activity_controller.dart';
 import '../../map/great_circle_map_canvas.dart';
+import '../../navigation/floating_bottom_nav.dart';
 import '../../passport/passport_sheet.dart';
+import '../../passport/year_in_review_banner.dart';
+import '../../passport/year_in_review_sheet.dart';
+import '../../search/quick_search_sheet.dart';
 import '../../sync/cloud_sync_sheet.dart';
 import '../../sync/sync_controller.dart';
 import '../engine/smart_state_engine.dart';
@@ -56,6 +62,7 @@ class _FlightsDashboardScreenState
   final DraggableScrollableController _sheetController =
       DraggableScrollableController();
   bool _isSheetExpanded = true;
+  DashboardNavTab _activeTab = DashboardNavTab.flights;
 
   @override
   void initState() {
@@ -295,6 +302,74 @@ class _FlightsDashboardScreenState
     );
   }
 
+  void _selectNavTab(DashboardNavTab tab) {
+    if (_activeTab != tab) {
+      setState(() => _activeTab = tab);
+    }
+    if (_sheetController.isAttached && _sheetController.size < _midSheetSize) {
+      _sheetController.animateTo(
+        _midSheetSize,
+        duration: const Duration(milliseconds: 240),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
+
+  Future<void> _openYearInReviewSheet({int? initialYear}) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: FlightyColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => YearInReviewSheet(initialYear: initialYear),
+    );
+  }
+
+  Future<void> _openQuickSearchSheet() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: FlightyColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => QuickSearchSheet(
+        onSelectFlight: (Flight flight) {
+          setState(() => _activeTab = DashboardNavTab.flights);
+          ref.read(flightsControllerProvider.notifier).selectFlight(flight.id);
+          _collapsePartiallyForMapView();
+        },
+        onSelectAirport: (String iata) {
+          final dashboard = ref.read(flightsControllerProvider);
+          final code = iata.trim().toUpperCase();
+          final hasInFlights = dashboard.flights.any(
+            (f) =>
+                !f.isDeleted &&
+                (f.origin.iataCode.toUpperCase() == code ||
+                    f.destination.iataCode.toUpperCase() == code),
+          );
+          if (hasInFlights) {
+            setState(() => _activeTab = DashboardNavTab.flights);
+            if (!dashboard.selectedAirports.contains(code)) {
+              ref
+                  .read(flightsControllerProvider.notifier)
+                  .toggleAirportFilter(code);
+            }
+          } else {
+            _selectNavTab(DashboardNavTab.airports);
+          }
+        },
+        onAddFlight: _openAddSheet,
+        onScanBoardingPass: () => _openBoardingPassSheet(),
+        onImportNotes: _openImportSheet,
+        onOpenYearInReview: () => _openYearInReviewSheet(),
+        onOpenAirportsStatus: () => _selectNavTab(DashboardNavTab.airports),
+      ),
+    );
+  }
+
   Future<void> _openPassportSheet() async {
     await showModalBottomSheet<void>(
       context: context,
@@ -303,7 +378,12 @@ class _FlightsDashboardScreenState
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      builder: (_) => const PassportSheet(),
+      builder: (_) => PassportSheet(
+        onOpenYearInReview: () {
+          Navigator.of(context).pop();
+          _openYearInReviewSheet();
+        },
+      ),
     );
   }
 
@@ -467,6 +547,7 @@ class _FlightsDashboardScreenState
     final dashboard = ref.watch(flightsControllerProvider);
     final cloudSync = ref.watch(syncControllerProvider);
     final liveActivity = ref.watch(liveActivityControllerProvider);
+    final airportStatus = ref.watch(airportStatusControllerProvider);
     final selectedCard = ref.watch(selectedFlightCardStateProvider);
     final filteredCards = ref.watch(filteredFlightCardStatesProvider);
 
@@ -474,13 +555,18 @@ class _FlightsDashboardScreenState
       builder: (BuildContext context, BoxConstraints constraints) {
         final isWide =
             constraints.maxWidth >= FlightsDashboardScreen.wideBreakpoint;
-        final canPopNow = isWide || !_isSheetExpanded;
+        final canPopNow =
+            _activeTab == DashboardNavTab.flights && (isWide || !_isSheetExpanded);
 
         return PopScope(
           canPop: canPopNow,
           onPopInvokedWithResult: (bool didPop, Object? _) {
-            if (!didPop && !isWide) {
-              _collapseSheetToMin();
+            if (!didPop) {
+              if (_activeTab != DashboardNavTab.flights) {
+                setState(() => _activeTab = DashboardNavTab.flights);
+              } else if (!isWide) {
+                _collapseSheetToMin();
+              }
             }
           },
           child: Scaffold(
@@ -491,6 +577,7 @@ class _FlightsDashboardScreenState
               dashboard: dashboard,
               cloudSync: cloudSync,
               liveActivity: liveActivity,
+              airportStatus: airportStatus,
               selectedCard: selectedCard,
               filteredCards: filteredCards,
             ),
@@ -500,6 +587,64 @@ class _FlightsDashboardScreenState
     );
   }
 
+  Widget _buildActiveTabContent({
+    required FlightsDashboardState dashboard,
+    required FlightCardState? selectedCard,
+    required List<FlightCardState> filteredCards,
+    required ScrollController? scrollController,
+    required bool isWide,
+  }) {
+    switch (_activeTab) {
+      case DashboardNavTab.flights:
+        return _DashboardListContent(
+          dashboard: dashboard,
+          selectedCard: selectedCard,
+          filteredCards: filteredCards,
+          scrollController: scrollController,
+          bottomPadding: 96.0,
+          onImport: _openImportSheet,
+          onOpenBoardingPass: _openBoardingPassSheet,
+          onAdd: _openAddSheet,
+          onOpenWallet: _openWallet,
+          onOpenYearInReview: (int year) =>
+              _openYearInReviewSheet(initialYear: year),
+          onSelectFlight: (Flight flight) {
+            ref
+                .read(flightsControllerProvider.notifier)
+                .selectFlight(flight.id);
+            if (!isWide) {
+              _collapsePartiallyForMapView();
+            }
+          },
+          onOpenDetails: _openDetailEditSheet,
+          onOpenFlightIntel: _openFlightIntelligenceSheet,
+        );
+      case DashboardNavTab.passport:
+        return PassportSheet(
+          isEmbedded: true,
+          scrollController: scrollController,
+          bottomPadding: 96.0,
+          onViewMatchingFlights: () =>
+              setState(() => _activeTab = DashboardNavTab.flights),
+          onOpenYearInReview: () => _openYearInReviewSheet(),
+        );
+      case DashboardNavTab.airports:
+        return AirportsStatusView(
+          scrollController: scrollController,
+          bottomPadding: 96.0,
+          onFilterAirport: (String iata) {
+            final current = ref.read(flightsControllerProvider);
+            if (!current.selectedAirports.contains(iata.toUpperCase())) {
+              ref
+                  .read(flightsControllerProvider.notifier)
+                  .toggleAirportFilter(iata);
+            }
+            setState(() => _activeTab = DashboardNavTab.flights);
+          },
+        );
+    }
+  }
+
   Widget _buildBody({
     required BuildContext context,
     required BoxConstraints constraints,
@@ -507,9 +652,14 @@ class _FlightsDashboardScreenState
     required FlightsDashboardState dashboard,
     required CloudSyncState cloudSync,
     required LiveActivityState liveActivity,
+    required AirportStatusState airportStatus,
     required FlightCardState? selectedCard,
     required List<FlightCardState> filteredCards,
   }) {
+    final towerColor = airportStatus.headlineStatusLevel != null
+        ? airportStatusColor(airportStatus.headlineStatusLevel)
+        : null;
+
     final mapWidget = GreatCircleMapCanvas(
       allFlights: dashboard.scopedFlights,
       selectedCardState: selectedCard,
@@ -518,6 +668,14 @@ class _FlightsDashboardScreenState
       uniqueCountryCount: dashboard.uniqueCountryCount,
       dateSliceLabel: dashboard.activeScopeBadge,
       bottomOverlayPadding: isWide ? 0.0 : constraints.maxHeight * 0.34,
+      onOpenAirportsStatus: () => _selectNavTab(DashboardNavTab.airports),
+    );
+
+    final floatingNav = FloatingBottomNavBar(
+      activeTab: _activeTab,
+      onSelectTab: _selectNavTab,
+      onOpenQuickSearch: _openQuickSearchSheet,
+      airportsStatusDotColor: towerColor,
     );
 
     if (isWide) {
@@ -533,52 +691,52 @@ class _FlightsDashboardScreenState
                 ),
               ),
               child: SafeArea(
-                child: Column(
+                child: Stack(
                   children: <Widget>[
-                    _PanelHeaderBar(
-                      hasFlights: dashboard.hasFlights,
-                      isMobileSheet: false,
-                      hasLinkedFeed: dashboard.linkedFeedRef != null,
-                      isSyncingFeed: dashboard.isSyncingFeed,
-                      cloudSync: cloudSync,
-                      isLiveActivityActive: liveActivity.isActive,
-                      onOpenPassport: _openPassportSheet,
-                      onOpenBoardingPass: _openBoardingPassSheet,
-                      onOpenLiveActivity: _openLiveActivitySheet,
-                      onOpenFlightIntel: _openFlightIntelligenceSheet,
-                      onOpenCloudSync: _openCloudSyncSheet,
-                      onOpenLanguage: _openLanguageSheet,
-                      onOpenTheme: _openThemeSheet,
-                      onRefreshFeed: _refreshLinkedFeed,
-                      onImport: _openImportSheet,
-                      onAdd: _openAddSheet,
-                      onExportJson: _exportJson,
-                      onExportSql: _exportSql,
-                      onLoadDemo: () => ref
-                          .read(flightsControllerProvider.notifier)
-                          .loadDemoFlights(),
-                      onClear: () => ref
-                          .read(flightsControllerProvider.notifier)
-                          .clearAllFlights(),
-                    ),
-                    Expanded(
-                      child: _DashboardListContent(
-                        dashboard: dashboard,
-                        selectedCard: selectedCard,
-                        filteredCards: filteredCards,
-                        scrollController: null,
-                        onImport: _openImportSheet,
-                        onOpenBoardingPass: _openBoardingPassSheet,
-                        onAdd: _openAddSheet,
-                        onOpenWallet: _openWallet,
-                        onSelectFlight: (Flight flight) {
-                          ref
+                    Column(
+                      children: <Widget>[
+                        _PanelHeaderBar(
+                          hasFlights: dashboard.hasFlights,
+                          isMobileSheet: false,
+                          hasLinkedFeed: dashboard.linkedFeedRef != null,
+                          isSyncingFeed: dashboard.isSyncingFeed,
+                          cloudSync: cloudSync,
+                          isLiveActivityActive: liveActivity.isActive,
+                          onOpenPassport: _openPassportSheet,
+                          onOpenBoardingPass: _openBoardingPassSheet,
+                          onOpenLiveActivity: _openLiveActivitySheet,
+                          onOpenFlightIntel: _openFlightIntelligenceSheet,
+                          onOpenCloudSync: _openCloudSyncSheet,
+                          onOpenLanguage: _openLanguageSheet,
+                          onOpenTheme: _openThemeSheet,
+                          onRefreshFeed: _refreshLinkedFeed,
+                          onImport: _openImportSheet,
+                          onAdd: _openAddSheet,
+                          onExportJson: _exportJson,
+                          onExportSql: _exportSql,
+                          onLoadDemo: () => ref
                               .read(flightsControllerProvider.notifier)
-                              .selectFlight(flight.id);
-                        },
-                        onOpenDetails: _openDetailEditSheet,
-                        onOpenFlightIntel: _openFlightIntelligenceSheet,
-                      ),
+                              .loadDemoFlights(),
+                          onClear: () => ref
+                              .read(flightsControllerProvider.notifier)
+                              .clearAllFlights(),
+                        ),
+                        Expanded(
+                          child: _buildActiveTabContent(
+                            dashboard: dashboard,
+                            selectedCard: selectedCard,
+                            filteredCards: filteredCards,
+                            scrollController: null,
+                            isWide: true,
+                          ),
+                        ),
+                      ],
+                    ),
+                    Positioned(
+                      left: 14,
+                      right: 14,
+                      bottom: 12,
+                      child: floatingNav,
                     ),
                   ],
                 ),
@@ -686,29 +844,29 @@ class _FlightsDashboardScreenState
                   ),
                   const Divider(height: 1),
                   Expanded(
-                    child: _DashboardListContent(
+                    child: _buildActiveTabContent(
                       dashboard: dashboard,
                       selectedCard: selectedCard,
                       filteredCards: filteredCards,
                       scrollController: scrollController,
-                      onImport: _openImportSheet,
-                      onOpenBoardingPass: _openBoardingPassSheet,
-                      onAdd: _openAddSheet,
-                      onOpenWallet: _openWallet,
-                      onSelectFlight: (Flight flight) {
-                        ref
-                            .read(flightsControllerProvider.notifier)
-                            .selectFlight(flight.id);
-                        _collapsePartiallyForMapView();
-                      },
-                      onOpenDetails: _openDetailEditSheet,
-                      onOpenFlightIntel: _openFlightIntelligenceSheet,
+                      isWide: false,
                     ),
                   ),
                 ],
               ),
             );
           },
+        ),
+
+        // Floating Bottom Glass Nav Pill + Quick Search Button (M18)
+        Positioned(
+          left: 14,
+          right: 14,
+          bottom: 12,
+          child: SafeArea(
+            top: false,
+            child: floatingNav,
+          ),
         ),
       ],
     );
@@ -995,9 +1153,11 @@ class _DashboardListContent extends ConsumerWidget {
     required this.onOpenBoardingPass,
     required this.onAdd,
     required this.onOpenWallet,
+    required this.onOpenYearInReview,
     required this.onSelectFlight,
     required this.onOpenDetails,
     required this.onOpenFlightIntel,
+    this.bottomPadding = 28.0,
   });
 
   final FlightsDashboardState dashboard;
@@ -1008,9 +1168,11 @@ class _DashboardListContent extends ConsumerWidget {
   final VoidCallback onOpenBoardingPass;
   final VoidCallback onAdd;
   final VoidCallback onOpenWallet;
+  final ValueChanged<int> onOpenYearInReview;
   final ValueChanged<Flight> onSelectFlight;
   final ValueChanged<Flight> onOpenDetails;
   final VoidCallback onOpenFlightIntel;
+  final double bottomPadding;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -1080,6 +1242,12 @@ class _DashboardListContent extends ConsumerWidget {
                         ),
                       ),
                     ),
+
+                  // Collapsible Year-in-Review Passport Banner (M17)
+                  YearInReviewBanner(
+                    onOpenYearInReview: onOpenYearInReview,
+                  ),
+                  const SizedBox(height: 10),
 
                   // Unified Filter Bar (Time dialog, Airports dialog, active routes,
                   // All/Upcoming/Logbook tabs, and Clear All in one sleek row)
@@ -1208,7 +1376,7 @@ class _DashboardListContent extends ConsumerWidget {
         ),
         if (dashboard.hasFlights && filteredCards.isNotEmpty)
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
+            padding: EdgeInsets.fromLTRB(16, 0, 16, bottomPadding),
             sliver: SliverList.builder(
               itemCount: filteredCards.length,
               itemBuilder: (BuildContext context, int index) {
@@ -1234,7 +1402,7 @@ class _DashboardListContent extends ConsumerWidget {
             ),
           )
         else
-          const SliverToBoxAdapter(child: SizedBox(height: 28)),
+          SliverToBoxAdapter(child: SizedBox(height: bottomPadding)),
       ],
     );
   }
@@ -1257,10 +1425,10 @@ class _EmptyBoardCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: FlightyColors.surface,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: FlightyColors.border),
       ),
       child: Column(
@@ -1270,31 +1438,31 @@ class _EmptyBoardCard extends StatelessWidget {
             l10n.emptyEyebrow,
             style: FlightyTextStyles.monoCaption,
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           Text(
             l10n.emptyTitle,
             style: TextStyle(
-              fontSize: 22,
+              fontSize: 20,
               fontWeight: FontWeight.w800,
               color: FlightyColors.textPrimary,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           Text(
             l10n.emptyBody,
             style: TextStyle(
-              fontSize: 13,
-              height: 1.4,
+              fontSize: 12.5,
+              height: 1.35,
               color: FlightyColors.textSecondary,
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 10),
           FilledButton.icon(
             onPressed: onImportTap,
-            icon: const Icon(Icons.upload_file_rounded),
+            icon: const Icon(Icons.upload_file_rounded, size: 18),
             label: Text(l10n.emptyCtaImport),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Row(
             children: <Widget>[
               Expanded(
@@ -1305,12 +1473,12 @@ class _EmptyBoardCard extends StatelessWidget {
                     side: BorderSide(color: FlightyColors.border),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
-                      vertical: 10,
+                      vertical: 8,
                     ),
                   ),
                   icon: Icon(
                     Icons.qr_code_scanner_rounded,
-                    size: 17,
+                    size: 16,
                     color: FlightyColors.accent,
                   ),
                   label: Text(
@@ -1328,10 +1496,10 @@ class _EmptyBoardCard extends StatelessWidget {
                     side: BorderSide(color: FlightyColors.border),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
-                      vertical: 10,
+                      vertical: 8,
                     ),
                   ),
-                  icon: const Icon(Icons.add_rounded, size: 17),
+                  icon: const Icon(Icons.add_rounded, size: 16),
                   label: Text(
                     l10n.emptyCtaAdd,
                     overflow: TextOverflow.ellipsis,
@@ -1340,10 +1508,14 @@ class _EmptyBoardCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           TextButton.icon(
             onPressed: onLoadDemoTap,
-            icon: const Icon(Icons.play_circle_outline_rounded, size: 18),
+            style: TextButton.styleFrom(
+              visualDensity: VisualDensity.compact,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            icon: const Icon(Icons.play_circle_outline_rounded, size: 17),
             label: Text(l10n.emptyCtaDemo),
           ),
         ],

@@ -7,7 +7,6 @@ import 'package:flight_tracker/data/local/local_database_providers.dart';
 import 'package:flight_tracker/data/remote/aviation_weather_service.dart';
 import 'package:flight_tracker/data/remote/flight_enrichment_service.dart';
 import 'package:flight_tracker/domain/models/models.dart';
-import 'package:flight_tracker/features/flights/state/flights_controller.dart';
 import 'package:flight_tracker/features/intelligence/flight_intelligence_controller.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

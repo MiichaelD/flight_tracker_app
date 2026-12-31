@@ -23,8 +23,24 @@ final passportStatsProvider = Provider<PassportStats>((ref) {
 
 /// Flighty-inspired Passport & Travel Stats Logbook bottom sheet (M12)
 /// with stackable multi-airport, route, and timeframe filtering.
+///
+/// Set [isEmbedded] to `true` when rendering inline inside the M18 bottom-nav
+/// Passport tab.
 class PassportSheet extends ConsumerWidget {
-  const PassportSheet({super.key});
+  const PassportSheet({
+    super.key,
+    this.isEmbedded = false,
+    this.scrollController,
+    this.bottomPadding = 20.0,
+    this.onViewMatchingFlights,
+    this.onOpenYearInReview,
+  });
+
+  final bool isEmbedded;
+  final ScrollController? scrollController;
+  final double bottomPadding;
+  final VoidCallback? onViewMatchingFlights;
+  final VoidCallback? onOpenYearInReview;
 
   String _formatInt(int value) {
     final raw = value.toString();
@@ -205,110 +221,128 @@ class PassportSheet extends ConsumerWidget {
 
     final matchingCount = dashboard.scopedFlights.length;
 
-    return SafeArea(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.of(context).size.height * 0.90,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: <Widget>[
-              Center(
-                child: Container(
-                  width: 42,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: FlightyColors.border,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
+    final body = Padding(
+      padding: EdgeInsets.fromLTRB(
+        isEmbedded ? 16 : 20,
+        isEmbedded ? 12 : 14,
+        isEmbedded ? 16 : 20,
+        isEmbedded ? bottomPadding : 20,
+      ),
+      child: Column(
+        mainAxisSize: isEmbedded ? MainAxisSize.max : MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (!isEmbedded) ...<Widget>[
+            Center(
+              child: Container(
+                width: 42,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: FlightyColors.border,
+                  borderRadius: BorderRadius.circular(999),
                 ),
               ),
-              const SizedBox(height: 14),
+            ),
+            const SizedBox(height: 14),
+          ],
 
-              // Header
-              Row(
+          // Header
+          Row(
+            children: <Widget>[
+              Icon(
+                Icons.menu_book_rounded,
+                color: FlightyColors.amber,
+                size: 22,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      l10n.passportTitle,
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: FlightyColors.textPrimary,
+                      ),
+                    ),
+                    Text(
+                      scopeLabel.toUpperCase(),
+                      style: FlightyTextStyles.monoCaption.copyWith(
+                        color: FlightyColors.accent,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (!stats.isEmpty && onOpenYearInReview != null)
+                IconButton(
+                  tooltip: l10n.yearInReviewBannerAction,
+                  onPressed: onOpenYearInReview,
+                  icon: Icon(
+                    Icons.auto_awesome_rounded,
+                    size: 20,
+                    color: FlightyColors.amber,
+                  ),
+                ),
+              if (!stats.isEmpty)
+                IconButton(
+                  tooltip: l10n.passportCopySummary,
+                  onPressed: () =>
+                      _openShareSummaryDialog(context, stats, scopeLabel),
+                  icon: const Icon(Icons.ios_share_rounded, size: 20),
+                ),
+            ],
+          ),
+          const SizedBox(height: 14),
+
+          if (stats.isEmpty)
+            Container(
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: FlightyColors.surfaceElevated,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: FlightyColors.border),
+              ),
+              child: Column(
                 children: <Widget>[
                   Icon(
-                    Icons.menu_book_rounded,
-                    color: FlightyColors.amber,
-                    size: 22,
+                    Icons.public_rounded,
+                    size: 36,
+                    color: FlightyColors.textMuted,
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          l10n.passportTitle,
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
-                            color: FlightyColors.textPrimary,
-                          ),
-                        ),
-                        Text(
-                          scopeLabel.toUpperCase(),
-                          style: FlightyTextStyles.monoCaption.copyWith(
-                            color: FlightyColors.accent,
-                          ),
-                        ),
-                      ],
+                  const SizedBox(height: 10),
+                  Text(
+                    l10n.passportEmptyTitle,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: FlightyColors.textPrimary,
                     ),
                   ),
-                  if (!stats.isEmpty)
-                    IconButton(
-                      tooltip: l10n.passportCopySummary,
-                      onPressed: () =>
-                          _openShareSummaryDialog(context, stats, scopeLabel),
-                      icon: const Icon(Icons.ios_share_rounded, size: 20),
+                  const SizedBox(height: 6),
+                  Text(
+                    l10n.passportEmptyBody,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: FlightyColors.textSecondary,
                     ),
+                  ),
                 ],
               ),
-              const SizedBox(height: 14),
-
-              if (stats.isEmpty)
-                Container(
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    color: FlightyColors.surfaceElevated,
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: FlightyColors.border),
-                  ),
-                  child: Column(
-                    children: <Widget>[
-                      Icon(
-                        Icons.public_rounded,
-                        size: 36,
-                        color: FlightyColors.textMuted,
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        l10n.passportEmptyTitle,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: FlightyColors.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        l10n.passportEmptyBody,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: FlightyColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                )
-              else ...<Widget>[
-                Flexible(
-                  child: SingleChildScrollView(
-                    child: Column(
+            )
+          else ...<Widget>[
+            Flexible(
+              fit: isEmbedded ? FlexFit.tight : FlexFit.loose,
+              child: SingleChildScrollView(
+                controller: scrollController,
+                physics: const BouncingScrollPhysics(
+                  decelerationRate: ScrollDecelerationRate.normal,
+                  parent: AlwaysScrollableScrollPhysics(),
+                ),
+                child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: <Widget>[
                         // Embossed Flighty Passport Cover Summary Card
@@ -338,15 +372,18 @@ class PassportSheet extends ConsumerWidget {
                             children: <Widget>[
                               Row(
                                 children: <Widget>[
-                                  Text(
-                                    l10n.passportEyebrow,
-                                    style: FlightyTextStyles.monoCaption
-                                        .copyWith(
-                                      color: FlightyColors.amber,
-                                      letterSpacing: 1.2,
+                                  Expanded(
+                                    child: Text(
+                                      l10n.passportEyebrow,
+                                      style: FlightyTextStyles.monoCaption
+                                          .copyWith(
+                                        color: FlightyColors.amber,
+                                        letterSpacing: 1.2,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
-                                  const Spacer(),
+                                  const SizedBox(width: 8),
                                   Text(
                                     '${stats.earthCircumnavigations.toStringAsFixed(2)}× 🌍',
                                     style: FlightyTextStyles.monoPill.copyWith(
@@ -367,13 +404,16 @@ class PassportSheet extends ConsumerWidget {
                                     ),
                                   ),
                                   const SizedBox(width: 6),
-                                  Padding(
-                                    padding: const EdgeInsets.only(bottom: 4),
-                                    child: Text(
-                                      'MI  (${_formatInt(stats.totalKilometers.round())} KM)',
-                                      style: FlightyTextStyles.monoCaption
-                                          .copyWith(
-                                        color: FlightyColors.textSecondary,
+                                  Flexible(
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(bottom: 4),
+                                      child: Text(
+                                        'MI (${_formatInt(stats.totalKilometers.round())} KM)',
+                                        style: FlightyTextStyles.monoCaption
+                                            .copyWith(
+                                          color: FlightyColors.textSecondary,
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
                                       ),
                                     ),
                                   ),
@@ -659,7 +699,13 @@ class PassportSheet extends ConsumerWidget {
                       const SizedBox(width: 10),
                       Expanded(
                         child: FilledButton.icon(
-                          onPressed: () => Navigator.of(context).pop(),
+                          onPressed: () {
+                            if (onViewMatchingFlights != null) {
+                              onViewMatchingFlights!();
+                            } else {
+                              Navigator.of(context).pop();
+                            }
+                          },
                           icon: const Icon(Icons.filter_list_rounded, size: 18),
                           label: Text(
                             l10n.passportViewMatchingFlights(matchingCount),
@@ -679,7 +725,18 @@ class PassportSheet extends ConsumerWidget {
               ],
             ],
           ),
+        );
+
+    if (isEmbedded) {
+      return body;
+    }
+
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.90,
         ),
+        child: body,
       ),
     );
   }
